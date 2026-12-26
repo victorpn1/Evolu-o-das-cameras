@@ -81,3 +81,12 @@ Segundo o próprio catálogo, são modelos gerados por IA. Páginas em `https://
 | relogio-parede.glb | round-classroom-wall-clock |
 | rosas.glb | pink-rose-bouquet |
 | alcool.glb | lotion-pump-bottle |
+
+## Feitos para o jogo
+
+`edredom.glb`, `coberta.glb` e `cachecol.glb` são panos simulados no Blender por `ferramentas/casa/panos.py`.
+
+## Texturas da casa (Poly Haven, CC0 1.0, domínio público)
+
+Em `jogo/texturas/casa`, preparadas por `ferramentas/casa/texturas.py`: tatami_mat, clay_plaster, cherry_veneer, coated_pine,
+japanese_cedar_planks, rough_linen, oak_wood_planks, concrete_wall_008 e grey_tiles, de [Poly Haven](https://polyhaven.com).

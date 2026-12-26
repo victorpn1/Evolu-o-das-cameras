@@ -34,7 +34,7 @@ export function juntar(raiz, fora = []) {
   };
   anda(raiz);
   for (const l of lotes.values()) {
-    const geos = l.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k); g.clearGroups(); return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); });
+    const geos = l.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv", "luzv"].includes(k)) g.deleteAttribute(k); g.clearGroups(); return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); });
     const m = new THREE.Mesh(mergeGeometries(geos), l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow;
     geos.forEach(g => g.dispose()); raiz.add(m);
   }

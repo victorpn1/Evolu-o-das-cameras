@@ -8,8 +8,11 @@ import { montarMesa, LUGAR, MESA } from "./bancada3d.js";
 import { montarApartamento, ZF } from "./apartamento.js";
 import { montarVista } from "./vista3d.js";
 import { porObjetos } from "./objetos3d.js";
-import { montarMural, montarLaboratorio } from "./laboratorio3d.js";
-import { mat, caixa, cano, torno, bola, placa, grupo, pintar, madeira, juntar } from "./formas3d.js";
+import { MURAL, montarMural, montarLaboratorio } from "./laboratorio3d.js";
+import { mat, caixa, cano, torno, bola, placa, grupo, pintar, juntar } from "./formas3d.js";
+import { real, tamanhoReal, texturasProntas } from "./materiais-casa.js";
+import { porVida } from "./vida-casa.js";
+import { carregarLuz, criarLuz, marcar } from "./luz-gravada.js";
 
 const LARG = 2.6, PRATELEIRAS = [1.86, 1.56, 1.26, .96, .66], VAO = .21, POR_FILEIRA = Math.floor((LARG - .1) / VAO);
 export const CABEM = POR_FILEIRA * PRATELEIRAS.length;
@@ -76,7 +79,7 @@ function montarMiniatura(forma, antiga = false) {
 }
 
 function montarEstante(cena) {
-  const mad = mat(0xffffff, .42, 0, { map: madeira([24, 42, 30]) }), P = .3;
+  const mad = real("madeira-escura", 0xe0c8b8, 1, .85), P = .3;
   const tabua = (w, h, d, x, y, z) => caixa(cena, w, h, d, x, y, z, mad, .004);
   tabua(LARG + .06, .09, P - .03, 0, 0, -.01); tabua(LARG + .1, .034, P + .03, 0, 2.1, .008); tabua(LARG, .024, P, 0, .09, 0);
   for (const y of PRATELEIRAS) tabua(LARG, .024, P - .015, 0, y - .024, -.004);
@@ -88,7 +91,7 @@ function montarEstante(cena) {
   const brilho = pintar(8, 256, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#ffd9a0"); d.addColorStop(.3, "#a8763f"); d.addColorStop(.75, "#4b3018"); d.addColorStop(1, "#2a1a0c"); g.fillStyle = d; g.fillRect(0, 0, w, h); });
   const FUNDO = mat(0x5a3f28, .8, 0, { emissive: 0xffffff, emissiveMap: brilho, emissiveIntensity: .42 }), LED = new THREE.MeshBasicMaterial({ color: 0xffe6bd });
   topos.forEach((t, i) => { placa(cena, LARG, t - bases[i], 0, (t + bases[i]) / 2, -.14, FUNDO); const f = caixa(cena, LARG - .04, .005, .008, 0, t - .006, .118, LED, 0); f.castShadow = f.receiveShadow = false; });
-  for (const x of [-.75, .75]) { const l = new THREE.SpotLight(0xffe4bd, 5, 4, .75, .8, 1.4); l.position.set(x, 2.3, 1.35); l.target.position.set(x, 1.05, -.1); cena.add(l, l.target); }
+  for (const x of [-.75, .75]) { const l = new THREE.SpotLight(0xffe4bd, 5, 4, .75, .8, 1.4); l.position.set(x, 2.3, 1.35); l.target.position.set(x, 1.05, -.1); l.userData.fica = true; cena.add(l, l.target); }
 }
 
 // pecas: [{ id, tipo, nome, rr, n, linha2, cor, forma, antiga, modelo }] (já agrupadas e ordenadas).
@@ -96,19 +99,38 @@ function montarEstante(cena) {
 // fotos: as do save que estão no mural (campo mural = espaço).
 // pelaPorta: chega pela entrada do apartamento, e não já na sala. acordou: começa de pé ao lado da cama.
 // sombra(): pede para o jogo refazer as sombras (elas ficam paradas entre uma mudança e outra).
-export function montarCasa({ pecas, env, abrirModelo, ferramentas = [], fotos = [], sombra = () => {}, pelaPorta = false, acordou = false, chuva = false }) {
+export function montarCasa({ pecas, env, abrirModelo, ferramentas = [], fotos = [], sombra = () => {}, pelaPorta = false, acordou = false, chuva = false, hora = "noite", renderer = null, gravando = false }) {
   const cena = new THREE.Scene();
   cena.environment = env; cena.environmentIntensity = .32;
-  const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .03, 320);
+  const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .03, 520); // os prédios do horizonte ficam a até 354 m: com alcance menor, somem quando se olha direto para eles
   if (acordou) { camera.position.set(-1.2, 1.6, 1.85); camera.lookAt(.5, 1.25, -.3); } else if (pelaPorta) { camera.position.set(2.2, 1.6, 6.1); camera.lookAt(2.1, 1.5, 0); } else { camera.position.set(1.3, 1.6, 2.6); camera.lookAt(.8, 1.3, 0); }
-  const ap = montarApartamento(cena, { chuva }), vista = montarVista(cena, { chuva });
-  vista.moveis.forEach(o => o.removeFromParent()); // o que se mexe lá fora não entra na malha única
+  // "parado" é tudo o que não se mexe: recebe a luz gravada (luz-gravada.js) e vira poucas malhas
+  const parado = new THREE.Group(); cena.add(parado);
+  const ap = montarApartamento(parado, { chuva, hora }), vista = montarVista(cena, { chuva, hora });
   const solidos = [[-LARG / 2 - .05, LARG / 2 + .05, ZF, .17], [LUGAR.x - MESA.larg / 2, LUGAR.x + MESA.larg / 2, ZF, LUGAR.z + MESA.fundo / 2], ...ap.solidos];
-  const mural = montarMural(cena), lab = montarLaboratorio(cena);
-  montarEstante(cena); juntar(cena, vista.fora); cena.add(...vista.moveis); sombra();
-  const arrumarMural = (l) => mural.arrumar(l).then(sombra), pronto = Promise.all([porObjetos(cena, sombra), arrumarMural(fotos)]);
+  const mural = montarMural(parado), lab = montarLaboratorio(parado);
+  montarEstante(parado); const vida = porVida(parado, { hora, panos: ap.panos, aoPor: chegou }); cena.add(...vida.moveis);
   // plaquinha de latão no topo da estante
-  placa(cena, .62, .075, 0, 2.18, .02, mat(0xffffff, .4, .3, { map: pintar(992, 120, (g, w, h) => { g.fillStyle = "#c7a55a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#7b6028"; g.lineWidth = 5; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = "#2c2210"; g.font = "600 56px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("Minha coleção · 私のカメラ", w / 2, 80); }) }));
+  placa(parado, .62, .075, 0, 2.18, .02, mat(0xffffff, .4, .3, { map: pintar(992, 120, (g, w, h) => { g.fillStyle = "#c7a55a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#7b6028"; g.lineWidth = 5; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = "#2c2210"; g.font = "600 56px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("Minha coleção · 私のカメラ", w / 2, 80); }) }));
+  tamanhoReal(parado); marcar(parado, "c");
+  const arrumarMural = (l) => mural.arrumar(l).then(sombra); let luz = null, reflexo = null, falta = 0;
+  function chegou(o, nome) { marcar(o, nome); if (!luz) return; const l = []; o.traverse(m => m.isMesh && l.push(m)); falta += luz.aplicar(l); }
+  const pronto = (async () => {
+    const dados = gravando ? null : await carregarLuz(hora); luz = dados && criarLuz(dados, hora);
+    if (luz) { const l = []; parado.traverse(o => o.isMesh && l.push(o)); falta = luz.aplicar(l); }
+    if (!gravando) juntar(parado);
+    await Promise.all([porObjetos(parado, undefined, undefined, chegou), vida.porPanos(), texturasProntas(), arrumarMural(fotos)]);
+    if (falta) console.warn(`Luz gravada: ${falta} peças não batem (${luz.faltou()}) com a gravação. Rode ferramentas/casa/gravar.sh.`);
+    if (luz && renderer) { // as lâmpadas de verdade só servem ao que se mexe; as da casa já estão na gravação
+      const lampadas = []; parado.traverse(o => o.isLight && !o.userData.fica && lampadas.push(o)); lampadas.forEach(l => { l.dispose?.(); l.removeFromParent(); });
+      // câmeras da estante e fotos do mural mudam durante o jogo: ficam fora da gravação e ganham luz própria, que não toca no resto
+      parado.traverse(o => { if (o.isSpotLight && o.userData.fica) { o.color.set(0xfff0de); o.intensity = 10; } });
+      const m = new THREE.SpotLight(0xfff0de, hora === "noite" ? 4.5 : 5, 4, .85, .7, 1.4); m.position.set(MURAL.x, MURAL.y + .35, MURAL.z - 1.5); m.target.position.set(MURAL.x, MURAL.y, MURAL.z); cena.add(m, m.target);
+      const tira = [...vista.moveis, ...vida.moveis]; tira.forEach(o => { o.visible = false; }); reflexo = luz.refletir(renderer, cena, [[.9, 1.35, 1.1], [1.95, 1.35, 4.9], [.75, 1.4, 4.4]]); tira.forEach(o => { o.visible = true; });
+      cena.environment = reflexo.textura; cena.environmentIntensity = 1;
+    }
+    sombra();
+  })();
 
   // mesa de trabalho, à direita da estante
   let mesa = null;
@@ -151,5 +173,5 @@ export function montarCasa({ pecas, env, abrirModelo, ferramentas = [], fotos = 
   // roda do mouse: aproxima o olhar, sem andar
   function roda(dy) { camera.fov = Math.max(26, Math.min(66, camera.fov + dy * .03)); camera.updateProjectionMatrix(); }
   function redimensionar() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-  return { cena, camera, mirar, livre, chao: ap.chao, andar: vista.andar, arrumarMesa, arrumarMural, roda, redimensionar, pronto, lugarDaCama: ap.cama.position.clone().setY(.75), total: pecas.length };
+  return { cena, camera, mirar, livre, chao: ap.chao, andar(dt) { vista.andar(dt); vida.andar(dt, camera); }, arrumarMesa, arrumarMural, roda, redimensionar, pronto, lugarDaCama: ap.cama.position.clone().setY(.75), total: pecas.length, imoveis: parado, mesa: () => mesa, descartar: () => reflexo?.descartar() };
 }

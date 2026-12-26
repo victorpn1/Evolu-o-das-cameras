@@ -50,7 +50,7 @@ const olhar = (p, de, para) => p.evaluate(([de, para]) => {
         const S = loja.SAVE, ids = ["a1", "nf1", "nf3", "leicam3", "r28f", "m645", "eos40d", "nz6", "eos3000n", "sureshot80"];
         for (const id of ids) { const c = loja.FICHAS[id]; if (c) S.compras.push({ tipo: "camera", id, nome: (c.n.startsWith(c.b) ? "" : c.b + " ") + c.n, rr: c.rr, pago: 6800, valor: 14500, nota: "B", defeitos: [], inspecionado: true, testes: [], visita: 0 }); }
         Object.assign(S.compras.find(c => c.id === "a1"), { pago: 4200, valor: 11900, nota: "J", defeitos: ["vedacao"] });
-        loja.irParaCasa();
+        loja.irParaCasa(); return loja.casa().pronto;
       });
       await p.waitForTimeout(9000);
       await p.evaluate(() => { document.getElementById("casa").style.display = "none"; document.getElementById("bolso").style.display = "none"; const c = loja.casa(); c.camera.position.set(2.3, 1.6, 2.7); c.camera.lookAt(-.9, .95, .5); loja.renderer.setPixelRatio(1.5); loja.renderer.shadowMap.needsUpdate = true; loja.renderer.render(c.cena, c.camera); });

@@ -1,7 +1,8 @@
 // A mesa de trabalho no quarto, ao lado da estante: começa quase vazia e ganha cada ferramenta que você compra.
 // Olhar para a mesa e clicar abre a bancada; no notebook, abre a venda online (userData.abre).
 import * as THREE from "three";
-import { mat, caixa, cano, torno, bola, cabo, placa, grupo, pintar, madeira, juntar } from "./formas3d.js";
+import { mat, caixa, cano, torno, bola, cabo, placa, grupo, pintar, juntar } from "./formas3d.js";
+import { real, tamanhoReal } from "./materiais-casa.js";
 
 export const LUGAR = { x: 2.13, z: .02 };       // centro da mesa no quarto
 export const MESA = { larg: 1.36, fundo: .62, alt: .75 };
@@ -9,7 +10,7 @@ export const MESA = { larg: 1.36, fundo: .62, alt: .75 };
 export function montarMesa(ferramentas = []) {
   const g = new THREE.Group(); g.position.set(LUGAR.x, 0, LUGAR.z);
   const tem = (id) => ferramentas.includes(id), Y = MESA.alt;
-  const MAD = mat(0xffffff, .5, 0, { map: madeira([30, 42, 46]) }), ACO = mat(0xc4c8cc, .28, .9), ESCURO = mat(0x1c1d20, .5, .2), GRAFITE = mat(0x3b3e43, .45, .5);
+  const MAD = real("madeira-clara", 0xd0a070), ACO = mat(0xc4c8cc, .28, .9), ESCURO = mat(0x1c1d20, .5, .2), GRAFITE = mat(0x3b3e43, .45, .5);
   const BORRACHA = mat(0x18181a, .95), CLARO = mat(0xe9e5da, .45), LATAO = mat(0xc9a24d, .3, .9), VIDRO = mat(0x9fc4d8, .05, .1, { transparent: true, opacity: .45 });
   const VERMELHO = mat(0xb5342a, .45), AMARELO = mat(0xe0a92a, .45), AZUL = mat(0x2c5f93, .5);
 
@@ -121,5 +122,5 @@ export function montarMesa(ferramentas = []) {
   // caixas invisíveis para a mira
   const area = (w, h, d, x, y, z, abre) => { const a = caixa(g, w, h, d, x, y, z, new THREE.MeshBasicMaterial({ visible: false }), 0); a.castShadow = a.receiveShadow = false; a.userData.abre = abre; return a; };
   g.userData.alvos = [area(.36, .24, .3, .43, Y, .04, "online"), area(MESA.larg, .05, MESA.fundo, 0, Y - .04, 0, "bancada"), area(1.3, .9, .26, 0, Y, -.17, "bancada")];
-  return juntar(g, g.userData.alvos);
+  return juntar(tamanhoReal(g), g.userData.alvos);
 }

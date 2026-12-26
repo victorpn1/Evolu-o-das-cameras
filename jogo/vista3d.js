@@ -23,25 +23,27 @@ const daqui = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(DO_TEMPLO), PAGO
 const SKYTREE = daqui(TORRE.x, TORRE.z).setY(0); { const d = Math.hypot(SKYTREE.x - OLHO[0], SKYTREE.z - OLHO[2]), k = 300 / d; SKYTREE.set(OLHO[0] + (SKYTREE.x - OLHO[0]) * k, TORRE.alto * k + 15, OLHO[2] + (SKYTREE.z - OLHO[2]) * k); } // y: altura
 
 // chuva: chove hoje. Some a lua, as nuvens baixas devolvem a luz da cidade e a rua de pedra brilha.
-export function montarVista(cena, { chuva = false } = {}) {
+export function montarVista(cena, { chuva = false, hora = "noite" } = {}) {
+  const tarde = hora === "tarde" && !chuva;
   const acaso = gerador(0x70c10), rnd = (a, b) => a + acaso() * (b - a), sorteia = (l) => l[acaso() * l.length | 0];
   const fora = [], moveis = [], poe = (o) => { cena.add(o); fora.push(o); return o; };
   cena.background = new THREE.Color(chuva ? 0x2b2b37 : 0x0c1122); cena.fog = chuva ? new THREE.Fog(0x3d3a45, 30, 330) : new THREE.Fog(0x35343f, 90, 420);
+  if (tarde) { cena.background.set(0xc9a7a6); cena.fog = new THREE.Fog(0xd8a88e, 60, 460); }
 
   // ---------- céu com lua e estrelas ----------
   // Esfera inteira em volta da câmera: não há borda para aparecer, para onde quer que se olhe.
   const R = 300;
   const ceu = pintar(1024, 1024, (g, w, h) => {
-    const d = g.createLinearGradient(0, 0, 0, h); (chuva ? [[0, "#1c1e2a"], [.3, "#262734"], [.44, "#35333f"], [.5, "#4d4549"], [.52, "#2c2c3a"], [1, "#1a1b26"]] : [[0, "#060913"], [.25, "#0a1020"], [.34, "#121a30"], [.42, "#232a42"], [.465, "#3d3c4e"], [.49, "#5a4f56"], [.5, "#66564f"], [.52, "#2a2c40"], [1, "#171a28"]]).forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, h);
+    const d = g.createLinearGradient(0, 0, 0, h); (tarde ? [[0, "#4d76a8"], [.22, "#7d9cbf"], [.36, "#c3b3c0"], [.44, "#e8b9a6"], [.49, "#f4cda4"], [.52, "#b98f86"], [1, "#6d5a5e"]] : chuva ? [[0, "#1c1e2a"], [.3, "#262734"], [.44, "#35333f"], [.5, "#4d4549"], [.52, "#2c2c3a"], [1, "#1a1b26"]] : [[0, "#060913"], [.25, "#0a1020"], [.34, "#121a30"], [.42, "#232a42"], [.465, "#3d3c4e"], [.49, "#5a4f56"], [.5, "#66564f"], [.52, "#2a2c40"], [1, "#171a28"]]).forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, h);
   });
   const semNevoa = (o) => new THREE.MeshBasicMaterial({ fog: false, depthWrite: false, ...o });
   const domo = poe(new THREE.Mesh(new THREE.SphereGeometry(R, 48, 48), semNevoa({ map: ceu, side: THREE.BackSide }))); domo.position.set(...OLHO); domo.renderOrder = -3;
   // estrelas soltas no céu (não esticam no alto) e a lua, um disco sempre de frente para a varanda
-  if (!chuva) for (const [n, tam] of [[260, 1.4], [50, 2.2]]) { const l = []; for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), y = rnd(.1, 1), q = Math.sqrt(1 - y * y); l.push(Math.cos(a) * q * R * .97, y * R * .97, Math.sin(a) * q * R * .97); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(l, 3)); const e = poe(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff6e4, size: tam, sizeAttenuation: false, transparent: true, opacity: .6, fog: false, depthWrite: false }))); e.position.set(...OLHO); e.renderOrder = -2; }
+  if (!chuva && !tarde) for (const [n, tam] of [[260, 1.4], [50, 2.2]]) { const l = []; for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), y = rnd(.1, 1), q = Math.sqrt(1 - y * y); l.push(Math.cos(a) * q * R * .97, y * R * .97, Math.sin(a) * q * R * .97); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(l, 3)); const e = poe(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff6e4, size: tam, sizeAttenuation: false, transparent: true, opacity: .6, fog: false, depthWrite: false }))); e.position.set(...OLHO); e.renderOrder = -2; }
   const lua = poe(new THREE.Mesh(new THREE.PlaneGeometry(64, 64), semNevoa({ transparent: true, map: pintar(512, 512, (g) => {
     const r = g.createRadialGradient(256, 256, 40, 256, 256, 250); r.addColorStop(0, "rgba(255,244,214,.3)"); r.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = r; g.fillRect(0, 0, 512, 512);
     g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(256, 256, 48, 0, 7); g.fill(); g.fillStyle = "rgba(190,176,150,.35)"; for (const [x, y, q] of [[-14, -10, 13], [13, 8, 16], [-6, 21, 8]]) { g.beginPath(); g.arc(256 + x, 256 + y, q, 0, 7); g.fill(); }
-  }) }))); lua.position.set(-215, 118, -128); lua.lookAt(...OLHO); lua.renderOrder = -1; if (chuva) { fora.splice(fora.indexOf(lua), 1); lua.removeFromParent(); }
+  }) }))); lua.position.set(-215, 118, -128); lua.lookAt(...OLHO); lua.renderOrder = -1; if (chuva || tarde) { fora.splice(fora.indexOf(lua), 1); lua.removeFromParent(); }
 
   // ---------- prédios ----------
   const ANDAR = 3.1, VAO = 2.6; // uma janela da textura cobre VAO × ANDAR metros
@@ -240,7 +242,7 @@ export function montarVista(cena, { chuva = false } = {}) {
   SENSOJI.ARVORES.forEach(({ x, z, e, perene }, i) => { const p = daqui(x, z), g = !perene && i % 12 === 0; arvore(p.x, p.z, 4 * e, g ? 0x7a5e24 : sorteia(VERDES), g ? .6 : .66); });
 
   // ---------- Skytree, do outro lado do rio, com a iluminação quente ----------
-  { const { x: X, z: Z, y: H } = SKYTREE, liso = (c) => new THREE.MeshBasicMaterial({ color: c, fog: false }); SENSOJI.skytree((g, m, mx) => poe(new THREE.Mesh(g.applyMatrix4(mx), m)), { trelica: new THREE.MeshBasicMaterial({ map: SENSOJI.texSkytree(true), fog: false, color: new THREE.Color(.85, .85, .85) }), escuro: liso(0x4c4338), luz: liso(0xffeec4), antena: liso(0xc9a870) }, X, SOLO, Z, H); alertas.push([X, SOLO + H + .5, Z]); }
+  { const { x: X, z: Z, y: H } = SKYTREE, liso = (c) => new THREE.MeshBasicMaterial({ color: c, fog: false }); SENSOJI.skytree((g, m, mx) => poe(new THREE.Mesh(g.applyMatrix4(mx), m)), { trelica: new THREE.MeshBasicMaterial({ map: SENSOJI.texSkytree(!tarde), fog: false, color: new THREE.Color(.85, .85, .85) }), escuro: liso(0x4c4338), luz: liso(0xffeec4), antena: liso(0xc9a870) }, X, SOLO, Z, H); alertas.push([X, SOLO + H + .5, Z]); }
 
   // ---------- brilhos ----------
   const halo = pintar(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.3, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
@@ -249,6 +251,9 @@ export function montarVista(cena, { chuva = false } = {}) {
   const vermelhas = brilhos(alertas, 0xff2a20, 4.5, 1);
 
   for (const l of [...PREDIOS, CHEIO, FACHADA, TELHA, ...Object.values(LONAS), PLACAS, DUPLO]) { if (!l.g.length) continue; const m = new THREE.Mesh(mergeGeometries(l.g.map(g => { const s = g.index ? g.toNonIndexed() : g; s.clearGroups(); return s; })), l.m); l.g.forEach(g => g.dispose()); poe(m); }
+
+  // à tarde, o sol baixo bate de frente em tudo o que se vê daqui: as cores da noite clareiam e esquentam
+  if (tarde) { const vistos = new Set(); for (const f of fora) f.traverse(o => { const m = o.material; if (m?.color && m.fog !== false && !vistos.has(m)) { vistos.add(m); m.color.multiply(new THREE.Color(3.1, 2.25, 1.6)); } }); }
 
   // ---------- quem passeia lá embaixo ----------
   const povo = new THREE.Group(); povo.name = "pessoas"; cena.add(povo); moveis.push(povo);
