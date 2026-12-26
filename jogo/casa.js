@@ -102,7 +102,7 @@ function montarEstante(cena) {
 export function montarCasa({ pecas, env, abrirModelo, ferramentas = [], fotos = [], sombra = () => {}, pelaPorta = false, acordou = false, chuva = false, hora = "noite", renderer = null, gravando = false }) {
   const cena = new THREE.Scene();
   cena.environment = env; cena.environmentIntensity = .32;
-  const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .03, 320);
+  const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .03, 520); // os prédios do horizonte ficam a até 354 m: com alcance menor, somem quando se olha direto para eles
   if (acordou) { camera.position.set(-1.2, 1.6, 1.85); camera.lookAt(.5, 1.25, -.3); } else if (pelaPorta) { camera.position.set(2.2, 1.6, 6.1); camera.lookAt(2.1, 1.5, 0); } else { camera.position.set(1.3, 1.6, 2.6); camera.lookAt(.8, 1.3, 0); }
   // "parado" é tudo o que não se mexe: recebe a luz gravada (luz-gravada.js) e vira poucas malhas
   const parado = new THREE.Group(); cena.add(parado);
