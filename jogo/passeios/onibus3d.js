@@ -3,6 +3,7 @@
 // Olha para +x, com as rodas em y = 0 e as portas do lado -z. As marcas são inventadas.
 import * as THREE from "three";
 import * as B from "./base.js";
+import { rodar } from "../rodas.js";
 
 const C = 10.5, W = 2.48, H = 2.98, CHAO = .3, RODA = .48, EIXOS = [C / 2 - 2.55, -C / 2 + 2.75], ARCO = .62; // metros
 const { sin, cos, abs, pow, max, PI } = Math, hex = (c) => `#${new THREE.Color(c).getHexString()}`;
@@ -17,6 +18,19 @@ const vidro = (g, x, y, w, h, luz, gente = 0, r = 8) => { const gr = g.createLin
   for (let i = 0; i < gente; i++) { const a = x + w * (i + .5) / gente + sin(i * 9.1 + x) * 9, b = y + h; g.fillStyle = luz ? "#6b563c" : "#12181b"; g.beginPath(); g.arc(a, b - 52 - (i * 7) % 12, 14, 0, 7); g.fill(); g.beginPath(); g.roundRect(a - 23, b - 38, 46, 50, 12); g.fill(); g.fillStyle = luz ? "#4a5a86" : "#26324a"; g.fillRect(a + 22, b - 46, 8, 50); }
   if (!luz) { g.fillStyle = "rgba(215,232,240,.16)"; g.beginPath(); g.moveTo(x + w * .1, y + h); g.lineTo(x + w * .5, y); g.lineTo(x + w * .72, y); g.lineTo(x + w * .32, y + h); g.fill(); } g.restore(); };
 const led = (g, x, y, w, h, num, txt, sub) => { g.fillStyle = "#0b0c0d"; g.fillRect(x, y, w, h); g.fillStyle = "#ff9a2e"; g.textBaseline = "middle"; if (w < h * 3) { g.textAlign = "center"; g.font = `800 ${h * .4}px ${B.JP}`; g.fillText(num, x + w / 2, y + h * .28, w * .9); g.fillText(txt, x + w / 2, y + h * .74, w * .9); g.textBaseline = "alphabetic"; return; } g.textAlign = "left"; g.font = `900 ${h * .56}px ${B.JP}`; g.fillText(num, x + h * .16, y + h * .5, w * .26); g.textAlign = "center"; g.font = `800 ${h * .5}px ${B.JP}`; g.fillText(txt, x + w * .63, y + h * (sub ? .4 : .52), w * .66); if (sub) { g.font = `600 ${h * .2}px ${B.JP}`; g.fillText(sub, x + w * .63, y + h * .82, w * .66); } g.textBaseline = "alphabetic"; };
+
+// As quatro rodas são uma malha só, com a frente em +z como a dos carros, para girar por rodas.js: pneu, aro de aço com oito
+// furos, cubo e porcas. Cor por vértice.
+let mRoda, gRodas; function rodasDoOnibus() {
+  mRoda ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3 });
+  if (!gRodas) { const p = [], n = [], c = [], q = [], k = new THREE.Color(); let id = 0;
+    for (const e of EIXOS) for (const s of [1, -1]) { id++; const x0 = s * (W / 2), por = (geo, cor, x, y = 0, z = 0) => { geo = geo.rotateZ(-PI / 2 * s).translate(x0 + s * x, RODA + y, e + z).toNonIndexed(); k.set(cor); p.push(...geo.attributes.position.array); n.push(...geo.attributes.normal.array); for (let i = 0; i < geo.attributes.position.count; i++) { c.push(k.r, k.g, k.b); q.push(id); } };
+      por(new THREE.CylinderGeometry(RODA, RODA, .27, 26), 0x16181a, -.17); por(new THREE.CylinderGeometry(.29, .31, .05, 22), 0xb9bcc0, -.02); por(new THREE.CylinderGeometry(.12, .14, .07, 14), 0x8b9094, .01);
+      for (let i = 0; i < 8; i++) { const a = i * PI / 4, b = a + PI / 8; por(new THREE.CylinderGeometry(.022, .022, .03, 6), 0x2a2d30, .012, sin(a) * .175, cos(a) * .175); por(new THREE.CylinderGeometry(.036, .036, .012, 10), 0x0c0d0e, .003, sin(b) * .24, cos(b) * .24); } }
+    gRodas = new THREE.BufferGeometry(); for (const [nome, l, t] of [["position", p, 3], ["normal", n, 3], ["color", c, 3], ["_roda", q, 1]]) gRodas.setAttribute(nome, new THREE.Float32BufferAttribute(l, t)); }
+  const o = new THREE.Mesh(gRodas, mRoda), cor = (h) => new THREE.Color(h).toArray(), cubo = cor(0x8b9094), aro = cor(0xa4a7ab), furado = cor(0x7c7f82), pneu = cor(0x16181a);
+  o.rotation.y = PI / 2; o.castShadow = o.receiveShadow = true; o.userData = { glb: true, rodas: EIXOS.flatMap(e => [[RODA, e, RODA], [RODA, e, RODA]]), aneis: [cubo, cubo, cubo, cubo, aro, aro, furado, furado, furado, aro, pneu, pneu, pneu, pneu, pneu, pneu].flat() }; return rodar(o);
+}
 
 export function onibus({ noite = false, destino = "渋谷駅", cor = 0xc8342b, numero = "森21" } = {}) {
   const g = new THREE.Group(), L = B.criarLotes(g), c1 = hex(cor), prata = "#d9dcde", pr = B.mat(0x16181a, .75), bor = B.mat(0x101113, .9), aco = B.mat(0xb9bcc0, .35, .8), teto = B.mat(0xe4e6e7, .45, .1), cinza = B.mat(0x9ea3a7, .6, .2);
@@ -37,9 +51,7 @@ export function onibus({ noite = false, destino = "渋谷駅", cor = 0xc8342b, n
     X.forEach((x, i) => { const e = eixos.find(e => abs(x - e) < ARCO), b = e == null ? CHAO : max(CHAO, RODA + .02 + Math.sqrt(ARCO ** 2 - (x - e) ** 2)); for (const yy of [b, 2.72]) { p.push(x, yy, 0); uv.push(x / C + .5, yy / H); } if (i) { const a = i * 2 - 2; ix.push(a, a + 2, a + 3, a, a + 3, a + 1); } });
     const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals();
     L.por(q, lateral(s < 0), B.matriz(0, 0, s * W / 2, 0, s < 0 ? PI : 0, 0));
-    for (const e of EIXOS) { L.por(new THREE.CylinderGeometry(ARCO, ARCO, .5, 20, 1, true, 0, PI).rotateZ(PI / 2).rotateY(PI / 2), bor, B.matriz(e, RODA + .02, s * (W / 2 - .25))); L.bloco(e, .2, s * (W / 2 - .52), 1.3, 1.1, .04, bor);
-      L.por(new THREE.CylinderGeometry(RODA, RODA, .27, 26).rotateX(PI / 2), pr, B.matriz(e, RODA, s * (W / 2 - .17))); L.por(new THREE.CylinderGeometry(.29, .31, .05, 22).rotateX(PI / 2 * s), aco, B.matriz(e, RODA, s * (W / 2 - .02))); L.por(new THREE.CylinderGeometry(.12, .14, .07, 14).rotateX(PI / 2 * s), cinza, B.matriz(e, RODA, s * (W / 2 + .01)));
-      for (let i = 0; i < 8; i++) L.por(new THREE.CylinderGeometry(.022, .022, .03, 6).rotateX(PI / 2), pr, B.matriz(e + cos(i * PI / 4) * .2, RODA + sin(i * PI / 4) * .2, s * (W / 2 + .012))); }
+    for (const e of EIXOS) { L.por(new THREE.CylinderGeometry(ARCO, ARCO, .5, 20, 1, true, 0, PI).rotateZ(PI / 2).rotateY(PI / 2), bor, B.matriz(e, RODA + .02, s * (W / 2 - .25))); L.bloco(e, .2, s * (W / 2 - .52), 1.3, 1.1, .04, bor); }
   }
   // frente e traseira: uma chapa abaulada, com os cantos redondos e o para-brisa inclinado
   const ponta = (s, m, recuo) => { const nx = 14, ny = 10, p = [], uv = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx * 2 - 1, yy = CHAO + (2.72 - CHAO) * j / ny, k = sin(u * PI / 2); p.push(s * (C / 2 - .3 * pow(abs(k), 7) - recuo(yy)), yy, -s * k * W / 2); uv.push((k + 1) / 2, yy / H); if (i < nx && j < ny) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1); } }
@@ -60,5 +72,5 @@ export function onibus({ noite = false, destino = "渋谷駅", cor = 0xc8342b, n
   L.bloco(0, CHAO, 0, C - .7, .06, W - .1, bor); for (const s of [-1, 1]) L.bloco(s * (C / 2 - .16), CHAO - .04, 0, .22, .2, W - .5, bor);
   // espelhos nos braços: o da calçada é maior
   for (const [s, a] of [[-1, .34], [1, .26]]) { L.barra([C / 2 - .35, 2.6, s * (W / 2 - .08)], [C / 2 + .12, 2.42, s * (W / 2 + .2)], .02, pr); L.barra([C / 2 + .12, 2.42, s * (W / 2 + .2)], [C / 2 + .12, 2.2, s * (W / 2 + .2)], .018, pr); L.bloco(C / 2 + .12, 2.2 - a, s * (W / 2 + .2), .07, a, .2, pr); }
-  L.fechar(); return g;
+  L.fechar(); g.add(rodasDoOnibus()); return g;
 }
