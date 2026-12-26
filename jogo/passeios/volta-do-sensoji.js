@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { mergeVertices } from "../vendor/addons/utils/BufferGeometryUtils.js";
 import * as B from "./base.js";
 import { repetir } from "./redor-do-sensoji.js";
+import { PLANTA } from "./sensoji.js";
 import { abrir } from "../carros3d.js";
 import { onibus } from "./onibus3d.js";
 import { aoVento } from "./rastros.js";
@@ -163,7 +164,7 @@ export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est
   const L1 = [[38, -52], [44, -46], [38, -40], [45, -34], [39, -28], [46, -22], [49.6, -53], [50, -39.6], [50.4, -28]], L2 = [[39, -70], [45, -80], [38, -90], [44, -102], [37.6, -80], [40, -108], [46, -66]];
   canteiro(34, 52.4, -58, -15.6, { n: 78, fora: [...tr(L1), [35.6, -47, 1.3], [35.6, -25, 1.3]], e1: 1.05 }); canteiro(34, 50, -111, -62, { n: 86, fora: [...tr(L2), [35.6, -76, 1.3], [35.6, -98, 1.3]], e1: 1.05 });
   altas.push([38, -52, 1.2], [44, -46, 1.3], [45, -34, 1.25], [46, -22, 1.15], [49.6, -53, 1.2], [39, -70, 1.2], [45, -80, 1.3], [44, -102, 1.2]); bordos.push([38, -40, 1.1], [39, -28, 1.1], [37.6, -80, 1], [40, -108, 1]); ginkgos.push([50, -39.6, 1.3], [38, -90, 1.2]); pinhos.push([50.4, -28, 1.3], [46, -66, 1.3]);
-  for (const [z, l] of [[-47, ["浅草", "三社祭"]], [-25, ["句碑", "夏祭や"]], [-76, ["献木"]], [-98, ["記念碑"]]]) pedraEscrita(35.6, z, -PI / 2, z % 2 ? 1.6 : 1.9, l, { y: .3 }); viva(26.2, -57.4, 26.2, -19, .9); beira(25.3, -58, 25.3, -18.6, { h: .3 }); lanternas([[34.9, -54, 0, .3], [34.9, -42, 0, .3], [34.9, -30, 0, .3], [34.9, -20, 0, .3], [34.9, -66, 0, .3], [34.9, -104, 0, .3]]); assento([[32.5, -50, -PI / 2], [32.5, -36, -PI / 2], [32.5, -70, -PI / 2], [32.5, -84, -PI / 2], [28.4, -101, PI / 2]]); lampiao(28.6, -48); lampiao(28.6, -30); lampiao(32.6, -110);
+  for (const [z, l] of [[-47, ["浅草", "三社祭"]], [-25, ["句碑", "夏祭や"]], [-76, ["献木"]], [-98, ["記念碑"]]]) pedraEscrita(35.6, z, -PI / 2, z % 2 ? 1.6 : 1.9, l, { y: .3 }); for (const [a, b] of esboco ? [[-57.4, -43], [-31, -19]] : [[-57.4, -19]]) { viva(26.2, a, 26.2, b, .9); beira(25.3, a - .6, 25.3, b + .4, { h: .3 }); } lanternas([[34.9, -54, 0, .3], [34.9, -42, 0, .3], [34.9, -30, 0, .3], [34.9, -20, 0, .3], [34.9, -66, 0, .3], [34.9, -104, 0, .3]]); assento([[32.5, -50, -PI / 2], [32.5, -36, -PI / 2], [32.5, -70, -PI / 2], [32.5, -84, -PI / 2], [28.4, -101, PI / 2]]); lampiao(28.6, -48); lampiao(28.6, -30); lampiao(32.6, -110);
   canteiro(26.6, 28, -112, -96.4, { n: 7, e1: .6 }); // entre a rua lateral e o estacionamento
   viva(27.4, -112.4, 33, -112.4, 1.2); viva(-55.5, -112, -55.5, -110, 1); placa(32.7, -60.2, -PI / 2, ["本堂裏  駐車場 →", "← 二天門・浅草神社", "PARKING / NITENMON GATE"], { w: .9 });
 
@@ -259,7 +260,7 @@ export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est
     for (let i = 0; i <= n; i++) { pc(.24, .86, .24, i / n, 0); pc(.28, .05, .28, i / n, .86, M.pedra0); } for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = d / n - .24; pc(w, .16, .15, t, .02, M.pedra0); pc(w, .15, .14, t, .56); pc(.2, .4, .12, t, .17); } };
   if (!esboco) for (const q of CERCAS) mureta(...q);
   // embaixo do Kaminarimon, os postes com corrente que fecham a rua das lojas aos carros
-  { const z = 149.4, n = 6; for (let i = 0; i <= n; i++) { const x = -5.4 + i * 1.8; por(new THREE.CylinderGeometry(.075, .085, .8, 12), M.preto, x, .4, z); por(new THREE.SphereGeometry(.085, 12, 8), M.preto, x, .82, z); por(new THREE.CylinderGeometry(.13, .15, .05, 12), M.pedra, x, .025, z); if (i < n) for (let k = 0; k < 12; k++) { const t = (k + .5) / 12, h = .7 - .22 * 4 * t * (1 - t), inc = -.22 * 4 * (1 - 2 * t) / 1.8; por(new THREE.BoxGeometry(.17, .03, k % 2 ? .05 : .02), M.preto, x + t * 1.8, h, z, 0, 0, Math.atan(inc)); } } }
+  { const z = PLANTA.kaminarimon.z + 3.4, n = 6; for (let i = 0; i <= n; i++) { const x = -5.4 + i * 1.8; por(new THREE.CylinderGeometry(.075, .085, .8, 12), M.preto, x, .4, z); por(new THREE.SphereGeometry(.085, 12, 8), M.preto, x, .82, z); por(new THREE.CylinderGeometry(.13, .15, .05, 12), M.pedra, x, .025, z); if (i < n) for (let k = 0; k < 12; k++) { const t = (k + .5) / 12, h = .7 - .22 * 4 * t * (1 - t), inc = -.22 * 4 * (1 - 2 * t) / 1.8; por(new THREE.BoxGeometry(.17, .03, k % 2 ? .05 : .02), M.preto, x + t * 1.8, h, z, 0, 0, Math.atan(inc)); } } }
 
   // ---------- luz da noite: globos acesos, o clarão no chão e seis lâmpadas de verdade ----------
   const redondo = B.textura(B.tela(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.4, "rgba(255,255,255,.4)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }));

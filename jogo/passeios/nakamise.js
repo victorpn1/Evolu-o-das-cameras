@@ -57,7 +57,7 @@ function pintarAtlas(rnd, acaso) {
 const cela = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536], TINTA = (i) => cela(i % 16 * 128 + 40, 1320, 40, 40), MADEIRA = cela(0, 1412, 1200, 120);
 
 // K: { cena, L, T, M, tinta, luzente, noite, tarde, neve, rnd, acaso }. Devolve quem atende e quem compra (para gente.js) e o que não se atravessa.
-export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso }) {
+export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso, esboco }) {
   const mapa = B.textura(pintarAtlas(rnd, acaso)), mLoja = new THREE.MeshBasicMaterial({ map: mapa, vertexColors: true, color: new THREE.Color(1, 1, 1).multiplyScalar(noite ? 1.12 : tarde ? .92 : 1) });
   const atende = [], compra = [], lotes = new Map(), cor = new THREE.Color();
   // junta as peças por trecho da rua, para o que está fora da vista não ser desenhado
@@ -93,9 +93,9 @@ export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, ne
   const globo = noite ? luzente(0xfff0d0, 2.2) : tinta(0xf4f1ea, .4), mAr = tinta(0xc9ccce, .6);
   for (const s of [-1, 1]) for (let b = 0; b < 2; b++) { const a = zDaLoja(b * 9) - LARG / 2, c = zDaLoja(b * 9 + 8) + LARG / 2, zm = (a + c) / 2, C = c - a, X = s * (FRENTE + FUNDO / 2);
     T.bloco(X, 0, zm, FUNDO, .1, C, M.pedra, { metros: 2 }); T.bloco(s * (FRENTE + FUNDO - .1), .1, zm, .2, 3.3, C, M.branco); for (const e of [a, c]) { T.bloco(X, .1, e, FUNDO, 3.3, .16, M.vermE); } T.bloco(X, 3.36, zm, FUNDO + .3, .16, C + .2, M.vermE); T.bloco(s * (FRENTE - .3), 3.34, zm, .9, .12, C + .3, M.verm);
-    T.por(B.telhado(C + 1, FUNDO + 1.9, 1.75, { bico: .12, topo: .86, passos: 6 }), M.cobre, B.matriz(X, 3.5, zm, 0, PI / 2, 0), { metros: 2 }); T.bloco(X, 5.2, zm, .3, .22, C * .86, M.cumeC);
-    for (let i = 0; i <= 9; i++) { const z = a + i * LARG; T.bloco(s * (FRENTE + .02), .1, z, .24, 3.3, .22, M.verm); T.bloco(s * (FRENTE - .32), 3.46, z, .5, .5, .1, M.verm); T.por(new THREE.SphereGeometry(.17, 12, 9), globo, B.matriz(s * (FRENTE - .5), 3.18, z)); T.cilindro(s * (FRENTE - .5), 3.3, z, .02, .02, .1, M.ferro);
-      if (i < 9) { const f = s * (FRENTE + FUNDO); T.bloco(f, .1, z + 1, .08, 2.1, .9, M.porta); T.bloco(f, 1.5, z + 2.4, .06, .8, 1, M.grade); if (i % 2) { T.bloco(f + s * .22, .25, z + 2.4, .36, .62, .82, mAr); T.cilindro(f + s * .42, .56, z + 2.4, .22, .22, .02, M.ferro, { rz: PI / 2, lados: 14 }); } T.bloco(f, .1, z, .16, 3.3, .14, M.verm); } }
+    if (!esboco) { T.por(B.telhado(C + 1, FUNDO + 1.9, 1.75, { bico: .12, topo: .86, passos: 6 }), M.cobre, B.matriz(X, 3.5, zm, 0, PI / 2, 0), { metros: 2 }); T.bloco(X, 5.2, zm, .3, .22, C * .86, M.cumeC); }
+    for (let i = 0; i <= 9; i++) { const z = a + i * LARG; T.bloco(s * (FRENTE + .02), .1, z, .24, 3.3, .22, M.verm); if (!esboco) T.bloco(s * (FRENTE - .32), 3.46, z, .5, .5, .1, M.verm); T.por(new THREE.SphereGeometry(.17, 12, 9), globo, B.matriz(s * (FRENTE - (esboco ? .98 : .5)), 3.18, z)); T.cilindro(s * (FRENTE - (esboco ? .98 : .5)), 3.3, z, .02, .02, .1, M.ferro);
+      if (i < 9 && !esboco) { const f = s * (FRENTE + FUNDO); T.bloco(f, .1, z + 1, .08, 2.1, .9, M.porta); T.bloco(f, 1.5, z + 2.4, .06, .8, 1, M.grade); if (i % 2) { T.bloco(f + s * .22, .25, z + 2.4, .36, .62, .82, mAr); T.cilindro(f + s * .42, .56, z + 2.4, .22, .22, .02, M.ferro, { rz: PI / 2, lados: 14 }); } T.bloco(f, .1, z, .16, 3.3, .14, M.verm); } }
     }
   // enfeites da estação, em arcos por cima da rua
   const flor = tinta(neve ? 0xffffff : tarde ? 0xe08a5a : 0xf0a8bc, .9), verde = tinta(0x55763c, .9), fio = tinta(0x2f3b52, .6); for (let i = 1; i < QUANTAS; i += 3) { const z = zDaLoja(i) + LARG / 2; for (let k = 0; k < 8; k++) { const f = (u) => [(u * 2 - 1) * (FRENTE - .3), 3.6 + Math.sin(u * PI) * 1.5, z]; T.barra(f(k / 8), f((k + 1) / 8), .035, fio); for (const o of [0, .5]) { const [x, y] = f((k + o) / 8); T.por(new THREE.IcosahedronGeometry(.13, 0), (k + o * 2) % 3 ? flor : verde, B.matriz(x + rnd(-.1, .1), y + rnd(-.16, .05), z + rnd(-.1, .1), rnd(0, 3))); } } }
@@ -109,12 +109,12 @@ export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, ne
 
 // ---------- a cidade em volta: fileiras de prédios com lojas no térreo, na beira do terreno, e a avenida depois do Kaminarimon ----------
 export function montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta, esboco }) {
-  const C = criarCidade(cena, L, { rnd, acaso, noite, tarde, neve }), baixo = { alto: [9, 21], larg: [8, 14], placas: 1, topos: .12 }, [x0, x1, z0, z1] = PLANTA.terreno, asfalto = tinta(neve ? 0xcfd6dc : 0x55565a, .95), guia = tinta(neve ? 0xe6ebf0 : 0xa9a69e, .95), zK = PLANTA.kaminarimon.z;
+  const C = criarCidade(cena, L, { rnd, acaso, noite, tarde, neve }), baixo = { alto: [9, 21], larg: [8, 14], placas: 1, topos: .12 }, [xt, x1, z0, z1] = PLANTA.terreno, x0 = esboco ? -146 : xt, asfalto = tinta(neve ? 0xcfd6dc : 0x55565a, .95), guia = tinta(neve ? 0xe6ebf0 : 0xa9a69e, .95), zK = PLANTA.kaminarimon.z;
   C.fila([x0 - 11, z1 + 20], [x0 - 11, z0 - 12], 12, baixo); C.fila([x1 + 11, z0 - 12], [x1 + 11, z1 + 12], 12, baixo); C.fila([x0 - 11, z0 - 11], [x1 + 11, z0 - 11], 12, baixo);
-  if (!esboco) C.fila([x1 + 11, 108], [50, 108], 11, { ...baixo, alto: [8, 15] }); if (!esboco) C.fila([50, 88], [13.6, 88], 11, { ...baixo, alto: [8, 15] }); C.fila([-13.6, 97], [x0 - 11, 97], 11, { ...baixo, alto: [8, 15] });
+  if (!esboco) C.fila([x1 + 11, 108], [50, 108], 11, { ...baixo, alto: [8, 15] }); if (!esboco) C.fila([50, 88], [13.6, 88], 11, { ...baixo, alto: [8, 15] }); C.fila([esboco ? -34 : -13.6, 97], [x0 - 11, 97], 11, { ...baixo, alto: [8, 15] });
   // a rua das lojas tem prédios atrás, dos dois lados, até a avenida; e a avenida fecha com uma fileira alta
   if (!esboco) C.fila([12.6, 90], [12.6, zK - 4], 11, { ...baixo, alto: [8, 13], placas: 0 }); if (!esboco) C.fila([-12.6, zK - 4], [-12.6, 99], 11, { ...baixo, alto: [8, 13], placas: 0 });
-  C.fila([-7.4, zK + 3], [-70, zK + 3], 12, baixo); C.fila([70, zK + 3], [7.4, zK + 3], 12, baixo); C.fila([-70, zK + 3 - 12], [-70, zK + 3], 12, baixo);
+  C.fila([esboco ? -31 : -7.4, zK + 3], [-70, zK + 3], 12, baixo); C.fila([70, zK + 3], [esboco ? 31 : 7.4, zK + 3], 12, baixo); C.fila([-70, zK + 3 - 12], [-70, zK + 3], 12, baixo);
   C.fila([80, zK + 30], [-80, zK + 30], 14, { alto: [16, 34], larg: [9, 16], placas: 2, topos: .4 });
   T.bloco(0, -.185, zK + 17, 190, .2, 17, asfalto); for (const z of [zK + 7, zK + 27.4]) T.bloco(0, -.14, z, 190, .22, 4.4, guia); for (let i = -20; i <= 20; i++) T.bloco(i * 4.4, .016, zK + 17, 2.2, .01, .16, tinta(0xe9e6de, .9)); for (let i = 0; i < 9; i++) T.bloco(-4.4 + i * 1.1, .016, zK + 17, .55, .012, 14, tinta(0xe9e6de, .9)); // avenida, faixa e calçadas
   for (const [x, z, w, d] of [[x0 - 5, -15, 8, 230], [x1 + 5, -15, 8, 230], [-14, z0 - 5, 200, 8]]) T.bloco(x, -.185, z, w, .2, d, asfalto);

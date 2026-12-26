@@ -25,6 +25,8 @@ import { montarBarracas, montarVarais, montarRedor, vidaNoChao, chaoDoRedor, PAS
 import { criarProntos } from "./prontos.js";
 import { vestir, medir, prontas } from "../materiais-templo.js";
 import { luzDoTemplo } from "../luz-templo.js";
+import { montarPorFora } from "./salao-por-fora.js";
+import { montarLojasPorFora } from "./nakamise-por-fora.js";
 import { montarEsboco, limpa } from "./esboco-do-sensoji.js";
 import { pisa } from "./chao-do-templo.js";
 import { canteiroRedondo, montarVolta, chaoDaVolta, naVolta, POMBOS } from "./volta-do-sensoji.js";
@@ -40,7 +42,7 @@ const FUMO = PLANTA.incensario, VARAIS = [[-10.6, -7.6, 0], [10.6, -7.6, 0], [-9
 const PATIO = [-32.4, 26.4, -17.2, 47.6];
 
 export function montar({ cena, renderer, sit }) {
-  rascunho.limpa = sit.esboco ? limpa : null;
+  rascunho.limpa = sit.esboco ? limpa : null; PLANTA.kaminarimon.z = sit.esboco ? 152 : 146; if (sit.esboco) { VARAIS[0] = [-14.6, -3.4, 0]; VARAIS[1] = [14.6, -3.4, 0]; }
   const noite = sit.hora === "noite", tarde = sit.hora === "tarde", neve = sit.tempo === "neve", chuva = sit.tempo === "chuva", est = sit.estacao;
   const acaso = gerador(145), rnd = (a, b) => a + acaso() * (b - a), L = B.criarLotes(cena), anim = [];
   const ceu = B.ceuELuz(cena, renderer, { hora: sit.hora, tempo: sit.tempo, giro: tarde ? 235 : 118, alcance: 52, centro: [-6, 0, 14], mudar: noite ? { alto: 0x070b18, meio: 0x161c30, hor: 0x54494f, amb: .6 } : {} }); // o céu da noite é o que se vê da varanda
@@ -57,7 +59,7 @@ export function montar({ cena, renderer, sit }) {
   for (const n of ["verm", "vermE", "grade", "porta"]) vestir(M[n], "laca"); vestir(M.branco, "reboco"); vestir(M.madeira, "tabua"); M.pedra = vestir(cor("pedra", .95), "granito"); M.pedra0 = vestir(B.mat(neve ? 0xc9ced2 : 0xa29f96, .95), "granito"); vestir(M.bronze, "granito", { soRelevo: true, relevo: .5 });
   M.arame = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .6, map: B.textura(B.tela(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.strokeStyle = "rgba(96,84,70,.85)"; g.lineWidth = 6; for (const [a, b, c, d] of [[0, 0, 64, 32], [64, 32, 128, 0], [64, 32, 64, 96], [64, 96, 0, 128], [64, 96, 128, 128]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } })) }); M.arame.map.repeat.set(30, 26); // a tela dos nichos do portão
   let zona = "salao", destino = L; const T = { por(g, m, mx = null, o = {}) { if (m.userData.veste) { g = g.index ? g.toNonIndexed() : g.clone(); if (mx) g.applyMatrix4(mx); if (!g.attributes.normal) g.computeVertexNormals(); medir(g, m.userData.veste); mx = null; o = { ...o, metros: 0 }; } if (!m.vertexColors) { destino.por(g, m, mx, o); return; } const q = g.index ? g.toNonIndexed() : g.clone(); if (mx) q.applyMatrix4(mx); if (!q.attributes.normal) q.computeVertexNormals(); destino.por(S.iluminar(q, zona), m, null, o); } }; Object.assign(T, B.formas(T.por));
-  S.construir(T, M, { zona: (n) => { zona = n; } });
+  S.construir(T, M, { zona: (n) => { zona = n; }, porFora: !!sit.esboco });
 
   // ---------- chão: lajes claras no caminho do meio, pedrisco nos lados, cerca viva em volta ----------
   const lajes = B.textura(B.tela(1024, 1024, (g) => { g.fillStyle = neve ? "#dfe5ea" : "#8d8a83"; g.fillRect(0, 0, 1024, 1024); for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { const v = rnd(-11, 11) + (neve ? 58 : 0); g.fillStyle = `rgb(${178 + v},${175 + v},${167 + v})`; g.fillRect(i * 256 + (j % 2) * 128 + 3, j * 128 + 3, 250, 122); } for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${acaso() < .5 ? "255,255,255" : "40,38,34"},${rnd(.02, .09)})`; g.fillRect(rnd(0, 1024), rnd(0, 1024), rnd(1, 4), rnd(1, 3)); } }), true);
@@ -72,14 +74,15 @@ export function montar({ cena, renderer, sit }) {
   const agua = chuva && chaoMolhado(cena, 0, { forca: .85 }); if (agua) agua.molhar(mLaje, mPedrisco);
   const folhagem = criarFolhagem(cena, { neve, est, rnd, corpo: (g, mx) => T.por(g, mSebe, mx, { metros: 1.4 }) });
   const mSebe = new THREE.MeshStandardMaterial({ map: neve ? B.chaoTex("#c9d6d2", ["#eef3f4", "#5a7350", "#dfe8e8"], rnd) : B.chaoTex("#30451f", ["#40592a", "#223315", "#4c6a34"], rnd), roughness: 1 }), sebe = (x0, z0, x1, z1) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2, w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); T.bloco(x, 0, z, w + 1, .3, d + 1, M.pedra0, { metros: 2 }); folhagem.sebe(x, .3, z, w + .7, .95, d + .7); };
-  const [X0, X1, Z0, Z2] = PATIO; sebe(X1 + .6, Z0 - .6, X1 + .6, PASSAGENS.leste[0][0]); sebe(X1 + .6, PASSAGENS.leste[0][1], X1 + .6, PASSAGENS.leste[1][0]); sebe(X1 + .6, PASSAGENS.leste[1][1], X1 + .6, Z2 + .6); if (!sit.esboco) { sebe(20.4, Z0 - .6, X1 + .6, Z0 - .6); sebe(X0 - .6, Z0 - .6, -20.4, Z0 - .6); } sebe(X0 - .6, Z0 - .6, X0 - .6, PASSAGENS.oeste[0]); if (sit.esboco) { sebe(X0 - .6, 0, X0 - .6, 5); sebe(X0 - .6, 14, X0 - .6, 19); } else sebe(X0 - .6, PASSAGENS.oeste[1], X0 - .6, 19); sebe(16, Z2 + .6, X1 + .6, Z2 + .6); sebe(X0 - .6, Z2 + .6, -30, Z2 + .6);
+  const [X0, X1, Z0, Z2] = PATIO; sebe(X1 + .6, Z0 - .6, X1 + .6, PASSAGENS.leste[0][0]); sebe(X1 + .6, PASSAGENS.leste[0][1], X1 + .6, PASSAGENS.leste[1][0]); sebe(X1 + .6, PASSAGENS.leste[1][1], X1 + .6, Z2 + .6); if (!sit.esboco) { sebe(20.4, Z0 - .6, X1 + .6, Z0 - .6); sebe(X0 - .6, Z0 - .6, -20.4, Z0 - .6); } sebe(X0 - .6, Z0 - .6, X0 - .6, PASSAGENS.oeste[0]); if (sit.esboco) { sebe(X0 - .6, -.4, X0 - .6, 2); sebe(X0 - .6, 15, X0 - .6, 19); } else sebe(X0 - .6, PASSAGENS.oeste[1], X0 - .6, 19); sebe(16, Z2 + .6, X1 + .6, Z2 + .6); sebe(X0 - .6, Z2 + .6, -30, Z2 + .6);
 
   // ---------- frente do salão ----------
   zona = "salao";
   for (let i = 0; i < DEG.n; i++) T.bloco(0, i * DEG.e, (DEG.z0 - i * DEG.passo + Z1) / 2, DEG.m * 2, DEG.e, DEG.z0 - i * DEG.passo - Z1, M.pedra, { metros: 2.2 });
   for (const s of [-1, 1]) { T.por(new THREE.BoxGeometry(.5, .5, Math.hypot(DEG.z0 - Z1, PISO) + .4), M.pedra, B.matriz(s * (DEG.m + .25), PISO / 2 + .25, (DEG.z0 + Z1) / 2, Math.atan2(PISO, DEG.z0 - Z1), 0, 0), { metros: 2 }); T.bloco(s * (DEG.m + .25), 0, (DEG.z0 + Z1) / 2 - 1.2, .48, PISO * .5, 4, M.pedra); }
   for (const x of [-2.4, 2.4]) { const r = .035, z0 = DEG.z0 + .2, z1 = Z1 - .1; T.barra([x, .95, z0], [x, PISO + .95, z1], r, M.polido); for (const [z, y] of [[z0, 0], [(z0 + z1) / 2, chao(0, (z0 + z1) / 2)], [z1, PISO]]) T.bloco(x, y, z, .06, .97 + (z === z0 || z === z1 ? 0 : .02), .06, M.ferro); } // corrimões
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (DEG.m + 1.2 + i * 1.35); T.bloco(x, PISO, Z1 - .3, .14, 1.1, .14, M.verm); if (i < 8) for (const h of [.35, .7, 1]) T.bloco(x + s * .675, PISO + h, Z1 - .3, 1.35, .08, .08, M.verm); } // guarda-corpo vermelho dos dois lados
+  if (sit.esboco) montarPorFora({ T, M, tinta, noite, neve });
+  if (!sit.esboco) for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (DEG.m + 1.2 + i * 1.35); T.bloco(x, PISO, Z1 - .3, .14, 1.1, .14, M.verm); if (i < 8) for (const h of [.35, .7, 1]) T.bloco(x + s * .675, PISO + h, Z1 - .3, 1.35, .08, .08, M.verm); } // guarda-corpo vermelho dos dois lados
   // colunas da varanda (kōhai) e da parede, vigas e plaquinhas brancas entre elas
   const coluna = (x, z, r, h) => { T.cilindro(x, PISO, z, r, r, h, M.verm, { lados: 18 }); T.cilindro(x, PISO, z, r * 1.25, r * 1.35, .22, M.ouro, { lados: 18 }); };
   const VAOS = [-17, -12.6, -8, -2.9, 2.9, 8, 12.6, 17];
@@ -168,7 +171,7 @@ export function montar({ cena, renderer, sit }) {
   const cantos = B.criarLotesPorCanto(cena, (x, z) => z < -50 ? (x < -28 ? "danjuro" : x < 28 ? "atras" : "leste-n") : z < 34 ? "leste" : x < 30 ? "budas" : x < 55 ? "heinai" : "benten"), volta = (destino = cantos, montarVolta({ esboco: sit.esboco, cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, neve, chuva, folhagem, prontos })); destino = L; if (!sit.gravar) volta.pessoas();
 
   // ---------- fora do templo: a rua das lojas e o bairro (nakamise.js), o hotel alto a oeste e a Skytree ----------
-  zona = "redor"; const rua = montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso }); montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta, esboco: sit.esboco }); if (sit.esboco) montarEsboco({ cena, L, T, M, tinta }); B.predios(cena, [[-255, 24, 16, 46, 82]], { noite, tarde, semente: 12, y: -.2 });
+  zona = "redor"; const rua = montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso, esboco: sit.esboco }); montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta, esboco: sit.esboco }); if (sit.esboco) { montarEsboco({ cena, L, T, M, tinta, piso: mLaje }); montarLojasPorFora({ T, L, M, tinta, luzente, noite, neve }); }; B.predios(cena, [[-255, 24, 16, 46, 82]], { noite, tarde, semente: 12, y: -.2 });
   { const { x, z, alto } = PLANTA.skytree, k = 330 / Math.hypot(x, z), claro = noite ? { emissive: 0xffffff, emissiveIntensity: .75 } : {}, trelica = S.texSkytree(noite); S.skytree(L.por, { trelica: new THREE.MeshStandardMaterial({ map: trelica, roughness: .6, ...claro, ...(noite ? { emissiveMap: trelica } : {}) }), escuro: tinta(noite ? 0x4c4338 : 0x9fb0be, .6), luz: noite ? B.aceso(0xffeec4, 1) : tinta(0xe8eef2, .5), antena: noite ? B.aceso(0xd9b878, .9) : tinta(0xd5dde3, .5) }, x * k, -1, z * k, alto * k); }
 
   // ---------- gente ----------

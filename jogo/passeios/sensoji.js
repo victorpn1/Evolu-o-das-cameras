@@ -57,7 +57,7 @@ export function iluminar(g, zona, cor = null) {
 // ---------- o templo ----------
 // L: { por, bloco, cilindro, barra } (base.js); M: um material para cada nome de CORES, mais telha, cobre e forro. zona(nome) avisa
 // de qual prédio são as peças que vêm a seguir, para a luz. fino: mais recortes nas curvas, para quem chega perto.
-export function construir(L, M, { fino = true, zona = () => {} } = {}) {
+export function construir(L, M, { fino = true, porFora = false, zona = () => {} } = {}) {
   const { por, bloco, cilindro, barra } = L, cubo = new THREE.BoxGeometry(1, 1, 1), N = fino ? 24 : 10;
   const apagado = cubo.clone().setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(72).fill(.6), 3)); // peça do alto, aonde chega menos luz
   function geo(faces) { // faces: [[colunas, fileiras, (u: -1 a 1, t: 0 a 1) => [x, y, z, texU, texV, sombra], de baixo?]]
@@ -118,7 +118,7 @@ export function construir(L, M, { fino = true, zona = () => {} } = {}) {
     bloco(0, 0, (zP + FUNDO - 3) / 2, LARG + 5, PISO, zP - FUNDO + 3, M.pedra, { metros: 3 });
     for (const s of [-1, 1]) { bloco(s * LARG / 2, PISO, meio, .3, 8.4, F, M.branco); for (let i = 0; i <= 7; i++) bloco(s * (LARG / 2 + .05), PISO, FRENTE - i * F / 7, .55, 8.4, .5, M.verm); for (let i = 0; i < 7; i++) if (i % 2) bloco(s * (LARG / 2 + .2), PISO + 1.2, FRENTE - (i + .5) * F / 7, .12, 3, 2.8, M.grade); else bloco(s * (LARG / 2 + .2), PISO, FRENTE - (i + .5) * F / 7, .1, 4.6, 3.2, M.vermE); for (const [y, a] of [[.1, .4], [4.9, .4], [6.7, .35]]) bloco(s * (LARG / 2 + .06), PISO + y, meio, .5, a, F, M.verm); }
     bloco(0, PISO, FUNDO, LARG, 8.4, .3, M.vermE); for (let i = 0; i <= 7; i++) bloco((i / 7 - .5) * LARG, PISO, FUNDO - .1, .5, 8.4, .5, M.verm);
-    for (const s of [-1, 1]) for (const h of [.45, .95]) bloco(s * (LARG / 2 + 2.4), PISO + h - .05, (zP + FUNDO - 3) / 2, .1, .1, zP - FUNDO + 2.6, M.verm);
+    if (!porFora) for (const s of [-1, 1]) for (const h of [.45, .95]) bloco(s * (LARG / 2 + 2.4), PISO + h - .05, (zP + FUNDO - 3) / 2, .1, .1, zP - FUNDO + 2.6, M.verm);
     aguas(x, ALTO, z, w, d, H, { cume: 27, k: .38, bico: 1.7 }); forro(x, ALTO, z, w, d, LARG + .5, F + .5, 1.1, 1.7, { maos: .3, sobe: .7, pz: meio - z });
     // o avanço sobre a escadaria (kōhai): a água da frente continua, mais baixa, por cima de quem sobe
     const z0 = -17.3, z1 = -11.3, y0 = ALTO + .82, y1 = ALTO - .5, W = 19.6, alt = (t) => y1 + (y0 - y1) * (1 - t) ** 1.5, sup = (u, t, dy, a, l) => [u * W / 2, alt(t) + ponta(u, .5) * t + dy, z0 + (z1 - z0) * t, u * W / 2 / 2.4, a, l];
