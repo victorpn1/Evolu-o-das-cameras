@@ -40,7 +40,7 @@ export function canteiroRedondo({ T, M, mTerra, rnd, x, z, r }) {
   const n = round(2 * PI * r / .3); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, l = PI * r / n * rnd(.94, 1.04), h = rnd(.34, .5), g = new THREE.CylinderGeometry(l * .86, l, h, 9, 3), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const X = p.getX(k), Y = p.getY(k), Z = p.getZ(k), q = 1 + .06 * sin(X * 23 + i * 3 + Y * 9) + .05 * cos(Z * 19 + i * 7); p.setXYZ(k, X * q, Y + (Y > h * .4 ? .03 * sin(X * 17 + i) - hypot(X, Z) * .12 : 0), Z * q); } g.computeVertexNormals(); T.por(g, i % 3 ? M.pedra0 : M.pedra, B.matriz(x + cos(a) * r, h / 2 - .03, z + sin(a) * r, rnd(-.07, .07), rnd(0, 6), rnd(-.07, .07)), { metros: .7 }); }
   const t = new THREE.CircleGeometry(r, 26, 0, 2 * PI).rotateX(-PI / 2); T.por(t, mTerra, B.matriz(x, .2, z), { metros: 2 }); T.por(new THREE.SphereGeometry(r * .8, 18, 6, 0, 2 * PI, 0, PI / 2).scale(1, .16, 1), mTerra, B.matriz(x, .2, z), { metros: 2 });
 }
-export const POMBOS = [[-13, -63.6, 7], [13.6, 68.2, 6], [-46, -95.4, 5]];
+export const POMBOS = [[-13, -63.6, 7], [13.4, 69.3, 6], [-46, -95.4, 5]];
 
 export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, tarde, neve, chuva, folhagem, prontos, mPedrisco, C }) {
   const anim = [], espera = [], atende = [], brilhos = [], flores = [], solo = [];
@@ -296,7 +296,7 @@ export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est
     ...(noite ? [] : [[-9.2 + 3.8, -74.6, -PI / 2, 12]]), ...fora.parados]; // quem lê a pedra escrita
   const pessoas = () => { for (const [x, z, g, k, o = {}] of parados) { const { quem, ...r } = o; B.pessoa(cena, x, chaoDaVolta(x, z), z, g, r.quimono ? B.QUIMONOS[k % B.QUIMONOS.length] : B.roupa(k), r); if (quem) { const m = aoVento(seda(new THREE.MeshStandardMaterial({ roughness: .9, map: B.letreiro(["銀杏観光"], { w: 256, h: 160, fundo: "#e8b32a", cor: "#1d2f55" }) })), 2.62, .12), q = B.criarLotes(cena), F = B.formas((a, b, c, d) => q.por(a, b, c, d)); F.barra([x + .1, .95, z - .3], [x + .1, 2.62, z - .3], .009, inox, { lados: 5 }); q.por(new THREE.PlaneGeometry(.42, .27, 5, 3), m, B.matriz(x + .32, 2.47, z - .3)); q.fechar(); } } };
   const caminhos = [{ pts: [[-30.6, -63.6], [0, -63.4], [30, -63.6]], n: qts(7), larg: 2, vel: .6 }, { pts: [[-31.4, -56], [-31.4, -89.6], [-46, -89.8], [-46, -94.6]], n: qts(4), larg: 1, vel: .6 }, { pts: [[29.9, -108], [29.9, -14]], n: qts(5), larg: 1, vel: .65 }, { pts: [[28, -89.8], [-28, -89.8]], n: qts(3), larg: .7, vel: .6 }, { pts: [[-5.4, -64], [-5.4, -89]], n: qts(1), larg: .3, vel: .5 },
-    { pts: [[4, 68], [10.6, 69.2], [19.4, 69.2], [44.6, 66]], n: qts(7), larg: .3, vel: .65 }, { pts: [[44.7, 37], [44.7, 86]], n: qts(5), larg: 1.2, vel: .6 }, { pts: [[45, 84.2], [51, 84.2], [58, 84.2], [66, 85.2], [73.6, 85.4]], n: qts(3), larg: .4, vel: .45 }, ...fora.caminhos];
+    { pts: [[4, 68], [10.6, 69.8], [19.4, 69.8], [44.6, 66]], n: qts(7), larg: .3, vel: .65 }, { pts: [[44.7, 37], [44.7, 86]], n: qts(5), larg: 1.2, vel: .6 }, { pts: [[45, 84.2], [51, 84.2], [58, 84.2], [66, 85.2], [73.6, 85.4]], n: qts(3), larg: .4, vel: .45 }, ...fora.caminhos];
 
   // ---------- som: o sino que se vê, os pássaros do bosque, o bambu e as moedas; quando o sino toca, a tora balança ----------
   const sino = { nomes: ["sino-templo"], x: 60.4, z: 93, alcance: 170, vol: 1.3, cada: [70, 130] }; let vez, toque = -99;
