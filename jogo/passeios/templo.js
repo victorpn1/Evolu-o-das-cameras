@@ -25,7 +25,8 @@ import { montarBarracas, montarVarais, montarRedor, vidaNoChao, chaoDoRedor, PAS
 import { criarProntos } from "./prontos.js";
 import { vestir, medir, prontas } from "../materiais-templo.js";
 import { luzDoTemplo } from "../luz-templo.js";
-import { montarVolta, chaoDaVolta, naVolta, POMBOS } from "./volta-do-sensoji.js";
+import { pisa } from "./chao-do-templo.js";
+import { canteiroRedondo, montarVolta, chaoDaVolta, naVolta, POMBOS } from "./volta-do-sensoji.js";
 import { criarFolhagem } from "./folhagem.js";
 import { conchaEsquecida, papelDoMenino, marcasDeUso, aoVento } from "./rastros.js";
 
@@ -62,7 +63,7 @@ export function montar({ cena, renderer, sit }) {
     for (let j = 0; j < 12; j++) { const y = j * 1024 / 12; for (let x = -(j * 53 % 90); x < 1024;) { const w = 74 + (j * 37 + Math.round(x + 90) * 13) % 58, v = rnd(-15, 15) + (neve ? 66 : 0) - (acaso() < .1 ? 20 : 0), [r, q, k] = [148 + v + rnd(-5, 6), 142 + v, 133 + v + rnd(-5, 4)]; g.fillStyle = `rgb(${r},${q},${k})`; g.fillRect(x + 2, y + 2, w - 4, 1024 / 12 - 4); g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(x + 2, y + 2, w - 4, 3); g.fillStyle = "rgba(0,0,0,.1)"; g.fillRect(x + 2, y + 1024 / 12 - 6, w - 4, 4); x += w; } }
     for (let i = 0; i < 15000; i++) { g.fillStyle = `rgba(${acaso() < .5 ? "255,250,240" : "30,28,24"},${rnd(.03, .13)})`; g.fillRect(rnd(0, 1024), rnd(0, 1024), rnd(1, 4), rnd(1, 3)); } if (!neve) for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(74,92,46,${rnd(.1, .35)})`; g.fillRect(rnd(0, 1024), (acaso() * 12 | 0) * 1024 / 12 - 3, rnd(6, 38), 5); } }), true), mPedrisco = new THREE.MeshStandardMaterial({ map: calcada, roughness: chuva ? .4 : .93 });
   if (!neve) { mPedrisco.color.set(0xa3a099); vestir(mPedrisco, "calcada"); mLaje.color.set(0x9f9b92); vestir(mLaje, "laje"); if (chuva) { mPedrisco.roughness = .5; mLaje.roughness = .45; } }
-  T.bloco(-14, -.2, -15, 196, .2, 200, mPedrisco, { metros: 6 }); T.bloco(0, -.19, 135, 10.4, .2, 290, mLaje, { metros: 7 }); T.bloco(-8, -.19, 16.8, 50, .195, 4.4, mLaje, { metros: 7 }); T.bloco(0, -.19, -10, 24, .195, 4, mLaje, { metros: 7 });
+  T.bloco(-14, -.2, -15, 196, .2, 200, mPedrisco, { metros: 6 }); T.bloco(-14, -.2, 119.8, 196, .195, 69.6, mPedrisco, { metros: 6 }); T.bloco(0, -.19, 135, 10.4, .2, 290, mLaje, { metros: 7 }); T.bloco(-8, -.19, 16.8, 50, .195, 4.4, mLaje, { metros: 7 }); T.bloco(0, -.19, -10, 24, .195, 4, mLaje, { metros: 7 });
   T.por(new THREE.CircleGeometry(900, 40).rotateX(-Math.PI / 2), tinta(neve ? 0xdfe5ea : 0x8b8a84, 1), B.matriz(0, -.22, 0), { sombra: false });
   { // manchas largas: por onde se pisa mais fica claro, nos cantos junta pó e umidade
     const [a, b, c, d] = PATIO, m = new THREE.MeshStandardMaterial({ map: B.textura(B.tela(1024, 1024, (g) => { for (let i = 0; i < 150; i++) { const x = rnd(0, 1024), y = rnd(0, 1024), r = rnd(20, 130), q = g.createRadialGradient(x, y, 0, x, y, r), t = acaso(); q.addColorStop(0, `rgba(${t < .5 ? "38,34,30" : t < .75 ? "96,78,54" : "214,206,190"},${rnd(.06, .22)})`); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); } for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(28,26,24,${rnd(.12, .3)})`; g.beginPath(); g.ellipse(rnd(0, 1024), rnd(0, 1024), rnd(1.5, 6), rnd(1, 4), rnd(0, 3), 0, 7); g.fill(); } })), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, opacity: neve ? .35 : 1 }), o = new THREE.Mesh(new THREE.PlaneGeometry(b - a, d - c).rotateX(-Math.PI / 2), m); o.position.set((a + b) / 2, .008, (c + d) / 2); o.receiveShadow = true; cena.add(o); }
@@ -117,7 +118,11 @@ export function montar({ cena, renderer, sit }) {
   const gravadas = [], fixa = (x, y, z, c, f, d) => gravadas.push({ pos: [x, y, z], cor: new THREE.Color(c).toArray().map(k => k * f), alcance: d, queda: 1.6 }); // estas só existem na gravação (luz-templo.js)
   fixa(0, PISO + 4.6, -32.9, 0xffd2a0, noite ? 60 : 62, 18); fixa(0, PISO + 5.4, -25, 0xffdcb4, noite ? 62 : 58, 20); for (const s of [-1, 1]) { fixa(s * 11.2, PISO + 2.8, -28.6, 0xffe2bc, noite ? 22 : 24, 10); fixa(s * 11.2, PISO + 5.4, -24.4, 0xffdcb4, noite ? 40 : 40, 14); fixa(s * 5.6, 5.4, 54.4, 0xffdcb4, noite ? 20 : 16, 16); fixa(s * 8.1, 4.4, 58.1, 0xfff0dc, noite ? 46 : 60, 8); } // a última é a luz do nicho do guardião
   if (noite) for (const [x, y, z, f, d] of [[0, PISO + 4, FRENTE + 7, 90, 30], [0, 3.6, 27, 60, 24], [0, 4.6, 48, 70, 24]]) luz(x, y, z, 0xffb070, f, d);
-  const postes = [[-20.6, 21], [-29.6, 12], [18.4, 13.4]]; for (const [x, z] of postes) { T.cilindro(x, 0, z, .07, .11, 4.6, M.ferro); for (const [a, b] of [[.45, 0], [-.45, 0], [0, .45], [0, -.45]]) { T.barra([x, 4.2, z], [x + a, 4.45, z + b], .03, M.ferro); T.por(new THREE.SphereGeometry(.19, 12, 9), noite ? luzente(0xffdca8, 1.6) : tinta(0xf0ece2, .5), B.matriz(x + a, 4.65, z + b)); } if (noite) luz(x, 5.2, z, 0xffc890, 130, 34); }
+  const postes = [[-20.6, 21], [-29.6, 12], [18.4, 13.4]]; for (const [x, z] of postes) { // ferro fundido: pé em degraus, haste fina, quatro braços em curva com o globo encaixado no copo, e um globo no alto
+    const perfil = [[.3, 0], [.3, .1], [.25, .14], [.25, .5], [.19, .56], [.15, .7], [.17, .76], [.1, .84], [.075, 2.4], [.09, 2.43], [.09, 2.5], [.065, 2.54], [.055, 4], [.1, 4.04], [.1, 4.12], [.05, 4.16], [.045, 4.55], [.12, 4.62], [.13, 4.68], [0, 4.68]], globo = noite ? luzente(0xffdca8, 1.6) : tinta(0xf0ece2, .35);
+    T.por(new THREE.LatheGeometry(perfil.map(p => new THREE.Vector2(...p)), 16), M.ferro, B.matriz(x, 0, z)); T.por(new THREE.SphereGeometry(.2, 18, 14), globo, B.matriz(x, 4.86, z)); T.cilindro(x, 5.05, z, .015, .05, .1, M.ferro, { lados: 8 });
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, p = (r, y) => new THREE.Vector3(x + Math.cos(a) * r, y, z + Math.sin(a) * r); T.por(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p(.03, 3.7), p(.2, 3.62), p(.42, 3.72), p(.56, 3.95), p(.56, 4.1)]), 14, .022, 7), M.ferro); const o = p(.56, 0); T.cilindro(o.x, 4.08, o.z, .12, .04, .09, M.ferro, { lados: 12 }); T.por(new THREE.SphereGeometry(.17, 16, 12), globo, B.matriz(o.x, 4.31, o.z)); T.cilindro(o.x, 4.47, o.z, .012, .045, .08, M.ferro, { lados: 8 }); } }
+  if (noite) for (const [x, z] of postes) { luz(x, 5.2, z, 0xffc890, 130, 34); }
 
   const incensario = montarIncensario({ cena, T, ...FUMO, noite, rnd, acaso }); anim.push(incensario); // o caldeirão de incenso (jōkōro), com a fumaça
 
@@ -146,8 +151,9 @@ export function montar({ cena, renderer, sit }) {
   zona = "portao"; for (const s of [-1, 1]) T.por(new THREE.PlaneGeometry(.62, .36), new THREE.MeshStandardMaterial({ map: B.letreiro(["仁王尊像"], { w: 384, h: 224, fundo: "#c9a26a", cor: "#2a1c12", fonte: B.MINCHO }), roughness: .8 }), B.matriz(s * 9.72, 1.96, PLANTA.portao.z + 4.16));
 
   // ---------- árvores: as do pátio têm canteiro de pedra; as de longe são só a copa ----------
+  const mTerra = new THREE.MeshStandardMaterial({ map: B.chaoTex(neve ? "#dfe5ea" : "#5d4c37", neve ? ["#eef2f5", "#c8d0d6"] : ["#6d5a42", "#4a3c2b", "#776449"], rnd), roughness: 1 });
   const perto = [], jardim = [], longe = [], medias = [], canteiros = []; for (const a of S.ARVORES) if (naVolta(a.x, a.z, -1.4)) continue; else if (Math.hypot(a.x + 3, a.z - 15) < 45) perto.push(a); else if (a.z > -60 && a.z < 50 && a.x > -80 && a.x < 80) jardim.push(a); else if (a.x > -56 && a.x < 56 && (a.z < -60 && a.z > -113 || a.z > 50)) continue; else if (a.x > -82 && a.x < 86 && (a.z < -50 || a.x > 50) && a.z > -124 && a.z < 112) medias.push(a); else longe.push(a);
-  for (const { x, z } of perto) if (x > X0 && x < X1 && z > Z0 && z < Z2) { canteiros.push([x, z]); T.bloco(x, 0, z, 2.3, .38, 2.3, M.pedra0, { metros: 2 }); for (const [a, b, e] of [[-.6, .5, .5], [.55, .6, .42], [.5, -.6, .5], [-.55, -.5, .4]]) folhagem.moita(x + a, .5, z + b, e); }
+  for (const { x, z } of perto) if (x > X0 && x < X1 && z > Z0 && z < Z2) { canteiros.push([x, z]); canteiroRedondo({ T, M, mTerra, rnd, x, z, r: 1.45 }); for (const [a, b, e] of [[-.75, .5, .5], [.62, .72, .44], [.68, -.62, .5], [-.62, -.7, .42], [-1, -.1, .32]]) folhagem.moita(x + a, .36 + e * .3, z + b, e); }
   const lug = (l) => l.map(({ x, z, e }) => [x, 0, z, e * 1.25]), folha = neve ? "neve" : null;
   B.arvores(cena, lug(perto.filter(a => a.perene)), { folha: folha || "verde", semente: 21, densidade: .7 }); B.arvores(cena, lug(perto.filter(a => !a.perene)), { forma: est === 0 ? "sakura" : "alta", folha: folha || ["sakura", "verde", "seca", null][est], semente: 22, densidade: .7 });
   // no jardim e a leste: pinheiros podados, bordos e cedros
@@ -177,24 +183,17 @@ export function montar({ cena, renderer, sit }) {
   if (chuva) chover(cena, { luz: noite ? .5 : .85, coberto: [[-18, 18, -48, FRENTE + 3, ALTO], [-11, 11, S.PLANTA.portao.z - 4, S.PLANTA.portao.z + 4, 7], [-8, 8, S.PLANTA.kaminarimon.z - 3, S.PLANTA.kaminarimon.z + 3, 6]] }); // o salão e os dois portões são cobertos
 
   // ---------- por onde se anda ----------
-  const obst = [...redor.obst, ...volta.obst, ...volta.parados.map(([x, z]) => [x, z, .32]), ...compram.map(([x, z]) => [x, z, .3]), ...rezando.map(([x, z]) => [x, z, .35]), ...parados.map(([x, z]) => [x, z, .35]), ...[-8, -2.9, 2.9, 8].map(x => [x, FRENTE + 2.2, .46]), ...VAOS.map(x => [x, FRENTE, .44]), ...postes.map(([x, z]) => [x, z, .14]), [-2.4, Z1 - .1, .12], [2.4, Z1 - .1, .12]];
-  const caixas = [[-17, -12.6, -21.3, -20.8], [12.6, 17, -21.3, -20.8], ...rua.caixas, ...redor.caixas, ...volta.caixas, [FUMO.x - MEIO, FUMO.x + MEIO, FUMO.z - MEIO, FUMO.z + MEIO], ...PLANTA.barracas.map(({ x, z, w, d }) => [x - w / 2 + .85, x + w / 2 - .85, z - d / 2 + .5, z + d / 2 - .5]), ...canteiros.map(([x, z]) => [x - 1.18, x + 1.18, z - 1.18, z + 1.18]), ...VARAIS.map(([x, z]) => [x - 1.8, x + 1.8, z - .16, z + .16]), [-29.62, -19.58, 44.75, 48]]; // incensário, balcões, árvores, papéis e a casinha perto do portão
-  { const { x, z, w, d } = PLANTA.fonte; caixas.push([x - 2.45, x + 2.45, z - 2.45, z + 2.45]); for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) if (u || v) obst.push([x + u * (w / 2 - 1.7), z + v * (d / 2 - 1.7), .28]); }
-  // o pátio, o salão, o vão do portão com a rua das lojas, o jardim e o lado leste: anda-se na soma deles
-  const noSalao = (x, z, r) => Math.abs(x) < 16.5 - r && z < (Math.abs(x) > DEG.m - .3 ? Z1 - .45 - r : Z1 + .1) && z > (Math.abs(x) > 6.4 ? -26.6 + r : CAIXA.z + CAIXA.d / 2 + r);
-  const naEscada = (x, z, r) => Math.abs(x) < DEG.m - r && z <= DEG.z0 + 1 && z >= Z1 - .2 && Math.abs(Math.abs(x) - 2.4) > .07 + r;
-  const noPatio = (x, z, r) => x > X0 + r && x < X1 - r && z > Z0 + r && z < Z2 - r && !(z < DEG.z0 + .35 + r && Math.abs(x) < DEG.m + .5 + r);
-  const naRua = (x, z, r) => z > Z2 - 1 && z < FIM && (z < 64 ? Math.abs(x) < 2.2 - r : z < 72 ? Math.abs(x) < 5.3 - r : Math.abs(x) < 5.25 - r);
-  function livre(x, z, r = .25) {
-    if (!(noPatio(x, z, r) || noSalao(x, z, r) || naEscada(x, z, r) || naRua(x, z, r) || redor.livre(x, z, r) || volta.livre(x, z, r))) return false;
-    return !caixas.some(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r) && !obst.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + r * .5);
-  }
+  const parou = [...volta.parados.map(([x, z]) => [x, z, .32]), ...compram.map(([x, z]) => [x, z, .3]), ...rezando.map(([x, z]) => [x, z, .35]), ...parados.map(([x, z]) => [x, z, .35])];
+  // Por onde se anda está gravado do próprio cenário (chao-do-templo.js): só para o jogador o que ele vê. Aqui entram as pessoas paradas, que mudam com a hora.
+  const livre = (x, z, r = .25) => pisa(x, z, r) && !parou.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + r * .5);
   const vida = vidaNoChao({ cena, T, M, tinta, noite, neve, chuva, est, rnd, acaso, livre, pombos: noite || chuva ? [] : POMBOS });
   folhagem.fechar({ noite }); L.fechar(); cantos.fechar(); const gravada = sit.gravar ? null : luzDoTemplo(noite); gravada?.ligar(cena);
-  // a sombra do sol cobre uns 100 m: no pátio fica parada; na rua das lojas, atrás do salão e na colina de Benten ela vai junto, em saltos
-  { const { sol, dir } = ceu, casa = sol.target.position.clone(), c = casa.clone(), f = new THREE.Vector3(), salto = (v) => Math.round(v / 4) * 4, lim = THREE.MathUtils.clamp;
-    cena.onBeforeRender = (r, _, cam) => { const S = r.shadowMap; if (!S.needsUpdate && !S.autoUpdate) return; const x = cam.matrixWorld.elements[12], z = cam.matrixWorld.elements[14]; cam.getWorldDirection(f); c.z = z < -56 ? lim(casa.z + salto(z - f.z * 6 - casa.z), -84, -60) : casa.z + lim(salto(z + Math.sign(f.z) * 16 - 14 - casa.z), 0, 146); c.x = casa.x + salto(Math.abs(x - casa.x) > 24 ? x - casa.x - Math.sign(x - casa.x) * 14 : 0);
-      if (c.equals(sol.target.position)) return; sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 90); sol.updateMatrixWorld(); sol.target.updateMatrixWorld(); }; }
+  // A sombra do sol cobre um quadrado de 104 m, que vai à frente de quem olha. Ele anda de texel em texel do próprio mapa de sombra: assim nada pisca nem some a cada passo.
+  { const { sol, dir } = ceu, c = new THREE.Vector3(), f = new THREE.Vector3(), lado = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), cima = new THREE.Vector3().crossVectors(dir, lado).normalize();
+    cena.onBeforeRender = (r, _, cam) => { const S = r.shadowMap, e = cam.matrixWorld.elements; cam.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+      const longe = THREE.MathUtils.clamp(14 / Math.tan(cam.fov * Math.PI / 360), 26, 70), px = 104 / sol.shadow.mapSize.x, em = (v) => Math.round(v / px) * px; c.set(e[12] + f.x * longe, 0, e[14] + f.z * longe);
+      if (!S.needsUpdate && !S.autoUpdate) { if (c.distanceTo(sol.target.position) < 9) return; S.needsUpdate = true; } // virou a cabeça: refaz já, sem esperar a vez
+      const a = em(c.dot(lado)), b = em(c.dot(cima)), d = c.dot(dir); c.copy(lado).multiplyScalar(a).addScaledVector(cima, b).addScaledVector(dir, d); sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 90); sol.updateMatrixWorld(); sol.target.updateMatrixWorld(); }; }
   const pontos = [...feira.sorte, ...salao.sorte];
   return {
     pronto: Promise.all([prontos.pronto(), redor.pronto(), vida.pronto(), prontas(), guardioes, volta.pronto(), gravada?.pronto]).then(() => gravada?.ligar(cena)), ceu, ev: ceu.ev, inicio: { x: .6, z: 43, giro: 0 }, saida: [0, 0, 49.6], volta: true, assuntos: volta.assuntos, espelhos: agua ? [agua] : [], chao, livre, caixa: CAIXA, sorte: pontos, varais,

@@ -64,7 +64,8 @@ const borda = (x, z) => liso(-x, 33.2, 37) * liso(x, -78, -73) * (1 - liso(z, 7,
 function solo(x, z) { // a altura do chão do jardim, sem a ponte
   const b = borda(x, z), t = trilha(x, z), [d, w] = perto(RIACHO, x, z); let y = b * (SOLO + (.16 + .1 * sin(x * .9) * cos(z * .7)) * liso(t, 1.3, 4)); y = y + (.03 - y) * (1 - liso(d, w * .72, w * 1.12)); return y;
 }
-const chaoDoJardim = (x, z) => naPonte(x, z) ? SOLO + PONTE.alto * sin((z - PONTE.z1) / (PONTE.z0 - PONTE.z1) * PI) : borda(x, z) * SOLO;
+const chaoDoJardim = (x, z) => naPonte(x, z) ? SOLO + PONTE.alto * sin((z - PONTE.z1) / (PONTE.z0 - PONTE.z1) * PI) : solo(x, z);
+export const naAgua = (x, z) => { if (x > -33 || x < -75 || z > 0 || z < -40 || naPonte(x, z)) return false; const [d, w] = perto(RIACHO, x, z); return d < w * .8 + .1; };
 // ---------- o lado leste ----------
 const CORREDOR = [25.6, 67.4, -10, -1], SUBIDA = [54.8, 60.2, -58, -9], DESCANSO = [25.6, 46, 17, 35];
 const dentro = ([a, b, c, d], x, z, r) => x > a + r && x < b - r && z > c + r && z < d - r;
