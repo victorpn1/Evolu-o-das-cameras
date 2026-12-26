@@ -1,6 +1,7 @@
 // O mural de fotos da sala e o laboratório montado no banheiro: só os modelos. As regras e a tela ficam em revelacao.js.
 import * as THREE from "three";
 import { mat, caixa, cano, torno, bola, cabo, placa, grupo, pintar, madeira } from "./formas3d.js";
+import { real } from "./materiais-casa.js";
 import { blobDaFoto } from "./fotos.js";
 import { VAGAS, COLUNAS } from "./revelacao.js";
 
@@ -10,7 +11,7 @@ export const MURAL = { x: -1.575, y: 1.525, z: 3.25, larg: 1.9, alt: 1.02 };
 export const BANHEIRA = { x0: -.45, x1: .29, y: .55, z0: 4.22, z1: 4.6, parede: -.45, fio: 1.95 };
 
 export function montarMural(cena) {
-  const { x, y, z, larg: L, alt: A } = MURAL, g = grupo(cena, x, y, z, Math.PI), MOLD = mat(0xffffff, .5, 0, { map: madeira([26, 44, 30]) });
+  const { x, y, z, larg: L, alt: A } = MURAL, g = grupo(cena, x, y, z, Math.PI), MOLD = real("madeira-escura", 0xe0c8b8);
   const cortica = pintar(1024, 550, (c, w, h) => { c.fillStyle = "#b98a54"; c.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { c.fillStyle = `hsla(${26 + Math.random() * 12},${35 + Math.random() * 20}%,${28 + Math.random() * 42}%,.35)`; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 5, 1 + Math.random() * 3); } });
   caixa(g, L, A, .014, 0, -A / 2, .007, mat(0xffffff, .95, 0, { map: cortica }), 0);
   for (const s of [-1, 1]) { caixa(g, L + .07, .04, .032, 0, s * (A / 2 + .015) - .02, .016, MOLD, .004); caixa(g, .04, A, .032, s * (L / 2 + .015), -A / 2, .016, MOLD, .004); }

@@ -37,14 +37,15 @@ const PASSEIOS = require("./fotos-dos-passeios.json"); // lugar, dia, hora, inst
   for (const x of PASSEIOS) if (!so.length || so.includes(x[0])) await passeio(...x);
   const y0 = await p.evaluate(() => loja.escada.chao(6.9));
   if (!so.length || so.includes("estacao")) await foto("estacao", [8.9, 1.6 + y0, 8.3], [7.7, 1.5 + y0, 4]);
+  // A casa de tarde, com o sol, e a cama à noite: cada hora tem a sua luz gravada.
+  const emCasa = (minutos) => p.evaluate(async (m) => { if (m) loja.SAVE.minutos = m; loja.irParaCasa(); await loja.casa().pronto; await loja.aquecer(); }, minutos);
+  if (!so.length || so.includes("casa")) { await emCasa(0); await foto("casa", [2.3, 1.6, 2.7], [-.9, 1.0, .5]); await p.evaluate(() => loja.voltarDaCasa()); }
+  if (!so.length || so.includes("cama")) { await emCasa(2000); await foto("cama", [-.15, 1.55, 1.15], [-1.95, .3, 2.85], .4); await p.evaluate(() => { loja.voltarDaCasa(); loja.SAVE.minutos = 0; }); } // luz baixa: hora de dormir
   if (so.length) { await b.close(); return; }
   await foto("loja", [.05, 1.6, -.4], [0, 1.3, -5]);
   const y = await p.evaluate(() => loja.escada.chao(6.3));
   await foto("rua", [.08, 1.6 + y, 6.3], [.0, 1.75 + y, 0]);
-  await p.evaluate(async () => { loja.irParaCasa(); await loja.aquecer(); });
-  await foto("casa", [2.3, 1.6, 2.7], [-.9, 1.0, .5]);
-  await foto("cama", [-.15, 1.55, 1.15], [-1.95, .3, 2.85], .4); // luz baixa: hora de dormir
-  await p.evaluate(async () => { loja.voltarDaCasa(); await loja.aquecer(); loja.viajarParaTecnica(); });
+  await p.evaluate(async () => { await loja.aquecer(); loja.viajarParaTecnica(); });
   await p.waitForFunction(() => loja.casa()?.tecnica && !document.getElementById("carga").classList.contains("ver"), null, { polling: 200, timeout: 60000 });
   await foto("tecnica", [.95, 1.6, -.5], [0, 1.25, -3]);
   await b.close();
