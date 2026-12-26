@@ -74,6 +74,16 @@ export function criarLotes(cena, { juntar = false } = {}) {
   return { por, ...formas(por), fechar };
 }
 
+// Lotes separados por canto (regiao(x, z) devolve o nome do canto): o canto que não aparece na tela não é desenhado.
+export function criarLotesPorCanto(cena, regiao, opcoes) {
+  const cantos = new Map(), onde = new THREE.Box3(), c = new THREE.Vector3();
+  function por(geo, m, mx = null, o) {
+    if (mx) c.setFromMatrixPosition(mx); else onde.setFromBufferAttribute(geo.attributes.position).getCenter(c);
+    const k = regiao(c.x, c.z); if (!cantos.has(k)) cantos.set(k, criarLotes(cena, opcoes)); cantos.get(k).por(geo, m, mx, o);
+  }
+  return { por, ...formas(por), fechar: () => cantos.forEach(l => l.fechar()) };
+}
+
 // Reescreve os lotes: vários materiais viram poucos (ver criarLotes).
 function juntarLotes(lotes) {
   const novos = new Map(), placas = [], original = THREE.Material.prototype.onBeforeCompile, tinge = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); };
@@ -165,6 +175,12 @@ export function ceuELuz(cena, renderer, { hora, tempo, giro = 60, alcance = 40, 
   return { P, sol, dir, ev: P.ev, noite, fechado, corNevoa, u };
 }
 
+// Lugar comprido: o mapa de sombra do sol anda com quem joga ao longo de z, de 4 em 4 m, a partir do centro dado em ceuELuz
+export function solSegue(cena, { sol, dir }, ate) {
+  const c = sol.target.position.clone(), de = c.z, f = new THREE.Vector3();
+  cena.onBeforeRender = (r, _, cam) => { if (!r.shadowMap.needsUpdate) return; cam.getWorldDirection(f); c.z = THREE.MathUtils.clamp(de + Math.round((cam.matrixWorld.elements[14] + Math.sign(f.z) * 16 - 14 - de) / 4) * 4, de, ate); if (c.z === sol.target.position.z) return; sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 90); sol.updateMatrixWorld(); sol.target.updateMatrixWorld(); };
+}
+
 // ---------- vento nas folhas e panos ----------
 function aoVento(m, forca) {
   m.onBeforeCompile = (s) => {
@@ -189,6 +205,7 @@ const FOLHAS = {
   momiji: { cores: ["#d8301c", "#e8502a", "#b81f18", "#f07a2c"], tinta: [0xffffff, 0xffd9b0, 0xffb9a0, 0xffe7a0] },
   verde: { cores: ["#5f8f3a", "#7aa648", "#466f2c", "#94b85c"], tinta: [0xffffff, 0xdfeccf, 0xcfe0c0] },
   broto: { cores: ["#8fb95a", "#a9cc6e", "#7aa648", "#c3dc8a"], tinta: [0xffffff, 0xf3ffd9] },
+  ginkgo: { cores: ["#f0c42c", "#e3ad1e", "#f7d95a", "#cf9a1c"], tinta: [0xffffff, 0xfff0c0, 0xffe39a] },
   seca: { cores: ["#b07a3a", "#c98f45", "#8f5f2c", "#d9a75a"], tinta: [0xffffff, 0xffe6c0] },
   pinho: { cores: ["#2f5a36", "#3f6f42", "#24472b", "#4f7f4a"], tinta: [0xffffff, 0xe0ecd8] },
   neve: { cores: ["#ffffff", "#eef4fa", "#dfe9f3", "#f7fbff"], tinta: [0xffffff] },

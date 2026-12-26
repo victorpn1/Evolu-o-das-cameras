@@ -9,6 +9,7 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { novoCarro } from "./carros3d.js";
 import { gente as multidao } from "./gente.js";
+import { Q as qualidade } from "./qualidade.js";
 import { ESTACAO, chaoDaEstacao } from "./escada.js";
 
 export const PRACA = 21.3;          // a partir deste x a rua se abre no cruzamento
@@ -251,7 +252,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
   function andarCarros(dt) {
     for (const c of carros) {
       if (!c.g.visible) {
-        c.espera -= dt; if (c.espera > 0) continue;
+        c.espera -= dt; if (c.espera > 0 || carros.indexOf(c) >= Math.round(carros.length * qualidade().carros)) continue;
         c.caminho = CAMINHOS[VOLTAS[carros.indexOf(c) % 3][c.vez % VOLTAS[carros.indexOf(c) % 3].length]]; c.s = EIXO; c.v = c.caminho.vel(EIXO);
         porNoCaminho(c); if (carros.some(o => o !== c && o.g.visible && o.g.position.distanceTo(c.g.position) < 9)) { c.espera = 1; continue; }
         c.vez++; c.trocar?.(); c.g.visible = true; if (c.caminho.paradas[0].em - c.s < 6) c.v = 0; // nasce parado no sinal
@@ -262,7 +263,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
       for (const o of carros) { if (o === c || !o.g.visible) continue; const x = o.g.position.x - g.position.x, z = o.g.position.z - g.position.z, frente = x * ux + z * uz; if (frente > 0 && frente < 26 && Math.abs(x * uz - z * ux) < 1.7) alvo = Math.min(alvo, Math.sqrt(5 * Math.max(0, frente - (c.g.userData.comprimento + o.g.userData.comprimento || 8.8) / 2 - 1))); }
       c.v = alvo > c.v ? Math.min(alvo, c.v + 2.4 * dt) : Math.max(alvo, c.v - 9 * dt); if (c.v < .03) c.v = 0;
       c.s += c.v * dt; if (c.s > k.L - EIXO) { g.visible = false; c.espera = 1.5 + c.vez % 3; continue; }
-      porNoCaminho(c); for (const r of g.userData.rodas || []) r.rotation.z -= c.v * dt / .32;
+      porNoCaminho(c);
     }
   }
 

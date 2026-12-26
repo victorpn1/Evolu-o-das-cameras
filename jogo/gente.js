@@ -1,14 +1,15 @@
-// A gente do jogo: bonecos low poly, como o Mori-san, e o jeito de cada um. Serve à rua da loja, à loja e aos passeios.
+// A gente do jogo e o jeito de cada um. Serve à rua da loja, à loja e aos passeios.
 //
-// corpo:   tipos, roupas e juntas ficam em corpos.js. Uma multidão custa um ou dois desenhos por tipo.
+// corpo:   tipos e juntas ficam em corpos.js, a malha em figurino.js. Uma multidão custa até quatro desenhos por tipo.
 // caminho: onde cada um está é função do tempo (posicionar), porque a foto redesenha a cena em vários instantes (disparo.js).
 // jeito:   reagir(), uma vez por quadro, muda só o que é da pessoa: o ritmo do relógio dela, o desvio para o lado, o olhar e o gesto.
 import * as THREE from "three";
 import { gerador } from "./estoque.js";
-import { TIPOS, QUIMONOS, matriz, vestir, corpoDe, novoMaterial, lote, mudou, colorir } from "./corpos.js";
+import { TIPOS, QUIMONOS, PASSADA, matriz, vestir, corpoDe, lote, mudou, colorir } from "./corpos.js";
+import { Q } from "./qualidade.js";
 export { TIPOS, QUIMONOS, corpoDe };
 
-const PI = Math.PI, { clamp, smoothstep } = THREE.MathUtils, PERTO = 9; // até aqui, a malha com todos os detalhes
+const _um = new THREE.Vector3(), PI = Math.PI, { clamp, smoothstep } = THREE.MathUtils;
 
 const ROUPAS = [
   { camisa: 0x2f3b52, calca: 0x23262e, cabelo: 0x17130f }, { camisa: 0xd9d2c4, calca: 0x3b4a63, cabelo: 0x2a1d14 }, { camisa: 0xa8473a, calca: 0x2a2a2e, cabelo: 0x120f0d }, { camisa: 0x5d7a5a, calca: 0x8a7a5f, cabelo: 0x3a2616 },
@@ -19,12 +20,12 @@ export const roupa = (i) => ROUPAS[i % ROUPAS.length];
 let visita = null; export const convidar = (tipo) => { visita = tipo; };
 
 // ---------- gestos ----------
-// [ombro direito, ombro esquerdo, cotovelo direito, cotovelo esquerdo, cintura, celular, braço direito aberto, cabeça para baixo]; t: segundos desde que começou
+// [ombro direito, ombro esquerdo, cotovelo direito, cotovelo esquerdo, cintura, mão direita (1 celular, 2 paz, 3 aberta), braço direito aberto, cabeça para baixo]; t: segundos desde que começou
 const GESTOS = {
   nada: () => [0, 0, 0, 0, 0, 0, 0, 0],
   celular: (t) => [.62, 0, 1.35, 0, 0, 1, -.1, .38 + .04 * Math.sin(t * .8)],
   foto: () => [1.2, 1.2, .55, .7, 0, 1, -.22, -.05],
-  aceno: (t) => [.2, 0, .3, 0, 0, 0, 2.35 + .22 * Math.sin(t * 9), 0],
+  aceno: (t) => [.2, 0, .3, 0, 0, 3, 2.35 + .22 * Math.sin(t * 9), 0],
   paz: () => [.75, 0, 1.95, 0, 0, 2, .35, 0],
   tapa: () => [1.75, 0, 1.15, 0, .1, 0, -.35, .3],
   reverencia: (t) => [0, 0, .1, .1, .5 * Math.sin(Math.min(1, t / 1.3) * PI), 0, 0, .25],
@@ -32,6 +33,13 @@ const GESTOS = {
   pensa: (t) => [.7, .45, 2.05, 1.5, .04, 0, -.25, .22 + .05 * Math.sin(t * .7)],
   olhaBaixo: (t) => [.5, .5, .9, .9, .16, 0, -.1, .5 + .06 * Math.sin(t * .6)],
 };
+// o cotovelo nunca fica reto; quem veste quimono anda com as mãos à frente (mole)
+const cotovelo = (dobra, mole) => Math.max(dobra + .08, mole);
+// Sombra de contato: em todo lugar, a mancha escura nos pés prende a pessoa ao chão, também à sombra, à noite e onde o sol gravado não alcança.
+let _mancha = null; function mancha() {
+  if (_mancha) return _mancha; const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), d = g.createRadialGradient(32, 32, 2, 32, 32, 32); for (const [k, a] of [[0, .62], [.3, .5], [.62, .18], [1, 0]]) d.addColorStop(k, `rgba(0,0,0,${a})`); g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+  return _mancha = { geo: new THREE.PlaneGeometry(.86, .74).rotateX(-PI / 2), mat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+}
 const DURA = { reverencia: 1.4, aceno: 2.6 };
 
 // ---------- a multidão ----------
@@ -45,7 +53,7 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   function novo(dados, tipo = r() < quimonos ? `q${r() * 2 | 0}` : um(urna)) {
     const T = TIPOS[tipo], p = { ...dados, tipo, alt: (T.alt || 1) * rnd(.93, 1.05), ...vestir(tipo, r), sorte: r(), curioso: r(), timido: r() < .22, // quem é a pessoa
       tp: 0, t0: null, ritmo: 1, off: 0, vira: 0, yaw: 0, pitch: 0, g: GESTOS.nada(), gesto: "nada", tg: 0, para: rnd(8, 45), ate: 0, olha: 0, paciencia: 0, cede: -99, x: 0, z: 0, giro: 0, anda: 0 };
-    if (!grupos.has(tipo)) grupos.set(tipo, []); grupos.get(tipo).push(p); todos.push(p); return p;
+    if (!grupos.has(tipo)) grupos.set(tipo, []); grupos.get(tipo).push(p); todos.push(p); p.vez = (dados.lider?.vez ?? todos.length * .618) % 1; return p;
   }
   let rota = null; for (const c of caminhos) {
     if (c.pose) { for (let i = 0; i < c.n; i++) novo({ pose: c.pose, i, parado: !!c.parado, atende: !!c.atende }, c.tipo?.(i)); continue; }
@@ -62,11 +70,11 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
     const eu = { ...rota, fase: rota.total * .35, vel: .95, lado: .31 }, com = TIPOS[visita].com, p = novo(eu, visita); visita = null; Object.assign(p, { alt: 1.02, para: 6 });
     if (com) p.par = Object.assign(novo({ ...eu, lado: -.27, lider: p, modelo: true }, com), { alt: .98 }); for (const q of [p, p.par]) if (q) Object.assign(q, { timido: false, curioso: .9 });
   }
-  const mt = novoMaterial(), lotes = []; let k = 0;
+  const lotes = []; let k = 0;
   for (const [tipo, g] of grupos) {
     if (!g.length) continue; k++;
     const op = { ...TIPOS[tipo].op, braco: chuva ? "guarda" : "solto", guardaChuva: chuva ? GC[k % GC.length] : null, cachecol: neve ? GC[(k + 2) % GC.length] : null };
-    lotes.push({ g, idoso: op.idoso ? 1 : 0, os: [false, true].map(longe => { const o = lote(corpoDe(op, longe), mt, g.length); o.castShadow = sombra; cena.add(o); return o; }) });
+    lotes.push({ g, idoso: op.idoso ? 1 : 0, mole: op.quimono ? .9 : .08, passada: op.quimono ? PASSADA.quimono : PASSADA.solta, os: [0, 1, 2].map((nivel) => { const o = lote(op, nivel, g.length); o.castShadow = sombra; cena.add(o); return o; }) });
   }
   // onde a pessoa está no instante t, sem o desvio
   const hora = (p, t) => p.t0 === null ? t : p.tp + (t - p.t0) * p.ritmo;
@@ -79,20 +87,29 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
     const vira = volta < dt ? smoothstep(volta, -dt, dt) - 1 : volta > T * 2 - dt ? smoothstep(volta - T * 2, -dt, dt) + 1 : smoothstep(volta - T, -dt, dt);
     return { x: seg[2].x + dx * u - dz / c * lado, z: seg[2].y + dz * u + dx / c * lado, giro: Math.atan2(dx, dz) + vira * PI, d, anda: p.t0 === null ? 1 : Math.min(1, p.ritmo * 1.2) };
   }
+  // Na qualidade baixa e na média, só uma parte de quem está de passagem sai de casa. Quem tem o que fazer ali (vendedor, retrato, visita) fica sempre.
+  const some = (p) => p.vez > Q().gente && !p.parado && !p.fixo && !p.modelo && !p.par?.modelo && !p.conversa && !(p.t0 < p.posa) && !["victor", "tuanny"].includes(p.tipo);
+  // Quem está longe e fora do campo de visão não precisa ser desenhado (de perto, a sombra dele ainda pode aparecer). olho: de quem joga (reagir)
+  let pes = null;
+  let olho = null; const naVista = (x, z) => { if (!olho) return true; const a = x - olho.x, b = z - olho.z, d = Math.hypot(a, b); return d < 12 || a * olho.dx + b * olho.dz > d * olho.cos; };
   const M = new THREE.Matrix4();
   function posicionar(t) {
-    for (const { g, os, idoso } of lotes) {
-      os[0].count = os[1].count = 0;
+    const zoom = olho?.zoom || 1, perto = Q().perto * zoom, colado = Q().traco * zoom, sombraViva = sombra && Q().passo > 0;
+    let nPes = 0; if (sombra && !pes) { const s = mancha(); pes = new THREE.InstancedMesh(s.geo, s.mat, todos.length); pes.frustumCulled = false; pes.userData.pessoas = true; cena.add(pes); }
+    for (const { g, os, idoso, mole, passada } of lotes) {
+      for (const o of os) o.count = 0;
       g.forEach((p) => {
-        const q = base(p, t), f = q.d * 4.4 / p.alt, nx = Math.cos(q.giro), nz = -Math.sin(q.giro), x = q.x + nx * p.off, z = q.z + nz * p.off, giro = q.giro + p.vira, G = p.g;
+        const q = base(p, t), f = q.d * passada / p.alt, nx = Math.cos(q.giro), nz = -Math.sin(q.giro), x = q.x + nx * p.off, z = q.z + nz * p.off, giro = q.giro + p.vira, G = p.g;
         p.bx = q.x; p.bz = q.z; p.x = x; p.z = z; p.giro = q.giro; p.anda = q.anda; p.y = q.y ?? chao(x, z);
-        const o = os[p.d > PERTO ? 1 : 0], a = o.geometry.attributes, i = o.count++;
-        const vivo = Math.sin(t * 1.5 + p.sorte * 40), e = p.alt * (q.esc ?? 1);
-        o.setMatrixAt(i, M.copy(matriz(x, p.y + Math.abs(Math.sin(f)) * .02 * q.anda, z, 0, giro, (1 - q.anda) * vivo * .008, e * p.largo, e, e * p.largo))); colorir(a, i, p);
-        a.ia.setXYZW(i, Math.sin(f) * q.anda, Math.cos(f) * q.anda, p.yaw, p.pitch + G[7] + .06 * idoso); a.ib.setXYZW(i, G[0], G[1], G[2] + .08, G[3] + .08); a.ic.setXYZ(i, G[4] + .14 * idoso + vivo * .006, G[5], G[6]);
+        p.some = some(p); if (p.some || !naVista(x, z)) return;
+        const o = os[p.d > perto ? 2 : p.d > colado ? 1 : 0], a = o.geometry.attributes, i = o.count++;
+        const vivo = Math.sin(t * 1.5 + p.sorte * 40), e = p.alt * (q.esc ?? 1); if (pes) pes.setMatrixAt(nPes++, matriz(x, p.y + .015, z, 0, giro, 0, e, 1, e));
+        o.setMatrixAt(i, M.copy(matriz(x, p.y + (mole > .5 ? Math.abs(Math.cos(f)) * .008 : Math.abs(Math.sin(f)) * .02) * q.anda, z, 0, giro, (1 - q.anda) * vivo * .008, e * p.largo, e, e * p.largo))); colorir(a, i, p);
+        a.ia.setXYZW(i, Math.sin(f) * q.anda, Math.cos(f) * q.anda, p.yaw, p.pitch + G[7] + .06 * idoso); a.ib.setXYZW(i, G[0], G[1], cotovelo(G[2], mole * (1 - clamp(G[6], 0, 1))), cotovelo(G[3], mole)); a.ic.setXYZ(i, G[4] + .14 * idoso + vivo * .006, G[5], G[6]);
       });
-      for (const o of os) { o.visible = o.count > 0; if (o.visible) mudou(o); }
+      for (const o of os) { o.castShadow = sombraViva; o.visible = o.count > 0; if (o.visible) mudou(o); }
     }
+    if (pes) { pes.count = nPes; pes.visible = nPes > 0; pes.instanceMatrix.needsUpdate = true; }
   }
 
   // ---------- o jeito ----------
@@ -101,21 +118,23 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   const para = (p, o) => { const a = Math.atan2(o.x - p.x, o.z - p.z) - p.giro; return Math.atan2(Math.sin(a), Math.cos(a)); }; // quanto p vira para ficar de frente para o
   function gesto(p, nome, t = p.t0 ?? 0) { if (p.gesto !== nome) { p.gesto = nome; p.tg = t; } }
   function reagir(t, j, livre = null) {
-    const perto = [];
+    const perto = [], h = Math.hypot(j.dx, j.dz), abre = Math.max(Math.atan(.727 * innerWidth / innerHeight), j.erguida ? j.abre : 0) + .17; // olhando muito para cima ou para baixo, vale todo mundo
+    olho = h > .75 && abre < 1.5 ? { x: j.x, z: j.z, dx: j.dx / h, dz: j.dz / h, cos: Math.cos(abre), zoom: j.erguida ? Math.max(1, .7 / Math.tan(j.abre)) : 1 } : null;
     for (const p of todos) {
       const dt = p.t0 === null ? 0 : clamp(t - p.t0, 0, 40); p.tp = p.t0 === null ? t : p.tp + dt * p.ritmo; p.t0 = t; p.dt = Math.min(dt, .1);
       p.d = Math.hypot(p.x - j.x, p.z - j.z); if (p.d < 26) perto.push(p); else { p.ritmo = 1; p.vira = p.off = 0; if (p.gesto !== "nada" && !p.fixo) { gesto(p, "nada", t); p.g = GESTOS.nada(); } }
     }
     for (const p of perto) {
-      const sx = Math.sin(p.giro), cx = Math.cos(p.giro), rx = j.x - p.x, rz = j.z - p.z, frente = rx * sx + rz * cx, ladoJ = (j.x - p.bx) * cx - (j.z - p.bz) * sx; // ladoJ: onde está o jogador, na régua do desvio
+      const sx = Math.sin(p.giro), cx = Math.cos(p.giro), rx = j.x - p.x, rz = j.z - p.z;
       const rumo = Math.atan2(rx, rz) - p.giro, ang = Math.atan2(Math.sin(rumo), Math.cos(rumo)), livreDe = !p.pose, anda = p.anda > .1, quer = { ritmo: 1, off: 0, vira: 0 }; let alvoGesto = null, encara = false;
       if (p.gesto in DURA && t - p.tg > DURA[p.gesto]) gesto(p, "nada", t);
 
       if (p.conversa || t < p.posa) { quer.ritmo = 0; quer.vira = ang; quer.off = p.off; encara = true; if (!p.conversa) alvoGesto = p.timido ? "nada" : "paz"; }
       else if (!p.fixo) { // fixo: quem manda no caminho e no gesto é outro (fregueses.js)
-        // desvia de quem joga: escolhe o lado mais perto por onde dá para passar; sem saída, espera um pouco
-        if (anda && frente > -.3 && frente < 2.6 && Math.abs(ladoJ - p.off) < .6 && t > p.cede) {
-          const lim = livre ? 1.25 : .5, ops = [ladoJ - .66, ladoJ + .66].filter(c => Math.abs(c) < lim && (!livre || (livre(p.bx + cx * c, p.bz - sx * c) && livre(p.bx + cx * c + sx * .7, p.bz - sx * c + cx * .7)))).sort((a, b) => Math.abs(a - p.off) - Math.abs(b - p.off));
+        // desvia de quem joga e de quem anda com ele (clientes, encontros.js): escolhe o lado mais perto por onde dá para passar; sem saída, espera um pouco
+        for (const o of anda && t > p.cede ? [j, ...(cena.userData.clientes || [])] : []) {
+          const frente = (o.x - p.x) * sx + (o.z - p.z) * cx, ladoO = (o.x - p.bx) * cx - (o.z - p.bz) * sx; if (frente < -.3 || frente > 2.6 || Math.abs(ladoO - p.off) >= .6) continue; // ladoO: onde o outro está, na régua do desvio
+          const lim = livre ? 1.25 : .5, ops = [ladoO - .66, ladoO + .66].filter(c => Math.abs(c) < lim && (!livre || (livre(p.bx + cx * c, p.bz - sx * c) && livre(p.bx + cx * c + sx * .7, p.bz - sx * c + cx * .7)))).sort((a, b) => Math.abs(a - p.off) - Math.abs(b - p.off));
           if (ops.length) quer.off = ops[0]; else if (livreDe && frente > 0 && frente < 1.2) { quer.ritmo = 0; encara = true; p.paciencia += p.dt; if (p.paciencia > 3.5) { p.cede = t + 4; p.paciencia = 0; } }
           if (frente > 0 && frente < 1.1 && ops.length && Math.abs(ops[0] - p.off) > .35 && livreDe) quer.ritmo = .35;
         }
@@ -158,16 +177,16 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
       const olhando = encara || (nota && t - p.olha < 1.4 + 1.6 * p.curioso), yaw = olhando ? clamp(ang - p.vira, -1.15, 1.15) : p.yawAlvo ?? (anda ? .12 : .5) * Math.sin(t * .45 + p.sorte * 30), v = (k) => 1 - Math.exp(-p.dt * k);
       if (!(p.gesto in DURA) && !p.fixo) gesto(p, p.conversa ? p.falando ? "fala" : "nada" : alvoGesto || "nada", t);
       p.yaw += ((p.gesto === "celular" ? 0 : yaw) - p.yaw) * v(5); p.pitch += ((olhando ? clamp((p.y + 1.55 * p.alt - (j.y ?? p.y + 1.6)) / Math.max(.7, p.d), -.5, .5) : 0) - p.pitch) * v(5);
-      const G = GESTOS[p.gesto](t - p.tg); for (let i = 0; i < 8; i++) p.g[i] = i === 5 ? p.g[2] > .3 ? G[5] : 0 : p.g[i] + (G[i] - p.g[i]) * v(7);
+      const G = GESTOS[p.gesto](t - p.tg); for (let i = 0; i < 8; i++) p.g[i] = i === 5 ? p.g[2] > .25 ? G[5] : 0 : p.g[i] + (G[i] - p.g[i]) * v(7);
       p.ritmo += (quer.ritmo - p.ritmo) * v(6); if (p.ritmo < .02 && !quer.ritmo) p.ritmo = 0; p.off += clamp((quer.off - p.off) * v(3.2), -1.1 * p.dt, 1.1 * p.dt); p.vira += (quer.vira - p.vira) * v(4);
     }
   }
   // Quem está na frente de quem joga, perto o bastante para conversar. Quem está atravessando a rua não para. vale(p): opcional, deixa de fora quem não está em cena.
   function alcance(j, ate = 2.3, vale = null) {
-    let m = null, melhor = .9; for (const p of todos) { if (vale && !vale(p)) continue; if (p.pose && (!p.parado || p.anda > .1)) continue; const x = p.x - j.x, z = p.z - j.z, d = Math.hypot(x, z); if (d > ate || d < .1) continue; const c = (x * j.dx + z * j.dz) / d / Math.hypot(j.dx, j.dz); if (c > melhor) { melhor = c; m = p; } } return m;
+    let m = null, melhor = .9; for (const p of todos) { if (p.some || vale && !vale(p)) continue; if (p.pose && (!p.parado || p.anda > .1)) continue; const x = p.x - j.x, z = p.z - j.z, d = Math.hypot(x, z); if (d > ate || d < .1) continue; const c = (x * j.dx + z * j.dz) / d / Math.hypot(j.dx, j.dz); if (c > melhor) { melhor = c; m = p; } } return m;
   }
   // Quem está parado não deixa você passar por dentro dele. (x, z): para onde você vai; (de, dez): onde está.
-  const barra = (x, z, de, dez) => todos.some(p => (p.ritmo < .3 || p.anda < .1) && !(p.t0 < p.cede) && Math.abs(p.x - x) < .36 && Math.hypot(p.x - x, p.z - z) < .36 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - de, p.z - dez));
+  const barra = (x, z, de, dez) => todos.some(p => !p.some && (p.ritmo < .3 || p.anda < .1) && !(p.t0 < p.cede) && Math.abs(p.x - x) < .36 && Math.hypot(p.x - x, p.z - z) < .36 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - de, p.z - dez));
   posicionar(0); const trocar = (p) => Object.assign(p, vestir(p.tipo, r)); // quem saiu de cena volta como outra pessoa
   const povo = { posicionar, reagir, trocar, gesto, alcance, barra, todos }; (cena.userData.povo ||= []).push(povo); return povo;
 }
@@ -176,17 +195,20 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
 export function pessoa(cena, x, y, z, giro, r, { fala = null, ...opcoes } = {}) {
   // quem não traz roupa e penteado escolhidos ganha um dos que combinam, sempre o mesmo naquele lugar
   const k = Math.floor(Math.abs(Math.sin(x * 7.1 + z * 3.7)) * 60), PRONTAS = r.saia ? [["cardigan", "longo"], ["camisa", "rabo"], ["vestido", "coque"], ["moletom", "chanel"]] : [["jaqueta", "curto"], ["moletom", "ondulado"], ["camisa", "risca"], ["acolchoado", "topete"], ["camiseta", "curto"]], [veste, penteado] = PRONTAS[k % PRONTAS.length];
-  const o = lote(corpoDe({ veste, penteado: opcoes.quimono ? k % 3 ? "coque" : "curto" : penteado, saia: r.saia, ...opcoes }), novoMaterial(), 1), a = o.geometry.attributes, I = new THREE.Matrix4(), ocupado = opcoes.braco && opcoes.braco !== "solto" && opcoes.braco !== "guarda";
-  o.setMatrixAt(0, I); colorir(a, 0, { cor: r.camisa ?? 0xffffff, calca: r.calca ?? 0x23262e, cabelo: r.cabelo, pele: opcoes.pele ?? [0xe3b190, 0xf0c5a6, 0xd8a27e][k % 3], estampa: r.estampa ?? (opcoes.quimono ? k % 2 * 6 : veste === "camisa" ? k % 4 : 0), acento: r.faixa ?? 0xe8e6e0 }); a.ib.setXYZW(0, 0, 0, .08, .08); o.position.set(x, y, z); o.rotation.y = giro; cena.add(o);
+  const op = { veste, penteado: opcoes.quimono ? k % 3 ? "coque" : "curto" : penteado, saia: r.saia, ...opcoes }, o = new THREE.Group(), os = [], I = new THREE.Matrix4(), ocupado = opcoes.braco && opcoes.braco !== "solto" && opcoes.braco !== "guarda", mole = op.quimono ? .9 : .08; let m = null;
+  const cores = { cor: r.camisa ?? 0xffffff, calca: r.calca ?? 0x23262e, cabelo: r.cabelo, pele: opcoes.pele ?? [0xe3b190, 0xf0c5a6, 0xd8a27e][k % 3], estampa: r.estampa ?? (opcoes.quimono ? k % 2 * 6 : veste === "camisa" ? k % 4 : 0), acento: r.faixa ?? 0xe8e6e0 };
+  const versao = (nivel) => { if (!os[nivel]) { const l = os[nivel] = lote(op, nivel, 1); l.setMatrixAt(0, I); colorir(l.geometry.attributes, 0, cores); l.geometry.attributes.ib.setXYZW(0, 0, 0, cotovelo(0, mole), cotovelo(0, mole)); o.add(l); } m = os[nivel]; for (const l of os) if (l) l.visible = l === m; };
+  const pes = new THREE.Mesh(mancha().geo, mancha().mat); pes.position.y = .015; pes.userData.pessoas = true; o.add(pes); for (const nivel of [0, 1, 2]) versao(nivel); o.position.set(x, y, z); o.rotation.y = giro; o.userData.pessoas = true; cena.add(o);
   const p = { tipo: opcoes.quimono ? "q0" : "comum", o, x, z, y, alt: 1, giro, sorte: Math.abs(Math.sin(x * 12.9 + z * 78.2)), yaw: 0, pitch: 0, vira: 0, g: GESTOS.nada(), gesto: "nada", tg: 0, t: 0, timido: false };
   p.curioso = 1 - p.sorte;
   function posicionar() {}
   function reagir(t, j) {
-    const dt = clamp(t - p.t, 0, .1), v = (k) => 1 - Math.exp(-dt * k); p.t = p.t0 = t; const rumo = Math.atan2(j.x - x, j.z - z) - giro, ang = Math.atan2(Math.sin(rumo), Math.cos(rumo)), d = Math.hypot(j.x - x, j.z - z); if (d > 26) return;
+    const dt = clamp(t - p.t, 0, .1), v = (k) => 1 - Math.exp(-dt * k); p.t = p.t0 = t; const rumo = Math.atan2(j.x - x, j.z - z) - giro, ang = Math.atan2(Math.sin(rumo), Math.cos(rumo)), d = Math.hypot(j.x - x, j.z - z), zoom = j.erguida ? Math.max(1, .7 / Math.tan(j.abre)) : 1;
+    versao(d > Q().perto * zoom ? 2 : d > Q().traco * zoom ? 1 : 0); if (d > 26) return;
     const olha = !ocupado && (p.conversa || (d < 3.4 && Math.abs(ang) < 1.5 && (t * .1 + p.sorte) % 1 < .55)), G = GESTOS[p.gesto = p.conversa && p.falando && !ocupado ? "fala" : j.erguida && d < 4.5 && olha && !p.timido && p.curioso > .4 ? "paz" : "nada"](t);
     p.vira += ((p.conversa ? ang : 0) - p.vira) * v(4); p.yaw += ((olha ? clamp(ang - p.vira, -1.1, 1.1) : ocupado ? 0 : .3 * Math.sin(t * .4 + p.sorte * 20)) - p.yaw) * v(4); for (let i = 0; i < 8; i++) p.g[i] += (G[i] - p.g[i]) * v(7);
-    I.makeRotationY(p.vira); o.setMatrixAt(0, I); o.instanceMatrix.needsUpdate = true;
-    a.ia.setXYZW(0, 0, 0, p.yaw, p.g[7]); a.ib.setXYZW(0, p.g[0], p.g[1], p.g[2] + .08, p.g[3] + .08); a.ic.setXYZ(0, p.g[4] + .008 * Math.sin(t * 1.5), p.gesto === "paz" && p.g[2] > .9 ? 2 : 0, p.g[6]); a.ia.needsUpdate = a.ib.needsUpdate = a.ic.needsUpdate = true;
+    const a = m.geometry.attributes; I.makeRotationY(p.vira); m.setMatrixAt(0, I);
+    a.ia.setXYZW(0, 0, 0, p.yaw, p.g[7]); a.ib.setXYZW(0, p.g[0], p.g[1], cotovelo(p.g[2], mole * (1 - clamp(p.g[6], 0, 1))), cotovelo(p.g[3], mole)); a.ic.setXYZ(0, p.g[4] + .008 * Math.sin(t * 1.5), p.gesto === "paz" && p.g[2] > .9 ? 2 : 0, p.g[6]); mudou(m);
   }
   const alcance = (j, ate = 2.3) => { if (fala === false || ocupado) return null; const dx = x - j.x, dz = z - j.z, d = Math.hypot(dx, dz); return d < ate && d > .1 && (dx * j.dx + dz * j.dz) / d / Math.hypot(j.dx, j.dz) > .9 ? p : null; };
   (cena.userData.povo ||= []).push({ posicionar, reagir, gesto() {}, alcance, barra: () => false, todos: [p] }); return o;

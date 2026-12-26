@@ -174,7 +174,7 @@ export function montar({ cena, renderer, sit }) {
   const agua = B.espelho(cena, new THREE.PlaneGeometry(880, 106).rotateX(-Math.PI / 2).translate(0, 0, MARGEM - 53), Y, { cor: noite ? 0x060a12 : neve || chuva ? 0x35434a : 0x27454c, ondas: chuva ? .22 : .11, forca: 1.5, luz: ceu.fechado || noite ? null : ceu.P.sol, dirSol: ceu.dir });
   return {
     alcancar: [["Margem do rio", -10, MARGEM + 1.2], ["Fim do calçadão à direita", FIM - 1, 0], ["Fim do calçadão à esquerda", 1 - FIM, 0]],
-    pronto: prontos.pronto(), ceu, ev: ceu.ev, inicio: { x: 19.6, z: RUA + 1.1, giro: .62 }, ponto: true, saida: R.saida, assuntos, espelhos: piso ? [agua, piso] : [agua], chao,
+    pronto: prontos.pronto(), ceu, ev: ceu.ev, inicio: { x: 19.6, z: RUA + 1.1, giro: .62 }, ponto: true, saida: R.saida, assuntos, mirantes: { Torre: [22, -1] }, espelhos: piso ? [agua, piso] : [agua], chao,
     posicionar(t) { povo.posicionar(t); for (const f of anim) f(t); },
     livre(x, z, r = .25) {
       if (obst.some(([a, b, k]) => Math.hypot(x - a, z - b) < k + r * .6)) return false;

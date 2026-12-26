@@ -60,6 +60,8 @@ function mudar(novo) {
   try { localStorage.setItem(CHAVE, JSON.stringify(gosto)); } catch { }
   aplicar();
 }
+// Para a tela de ajustes (ajustes.js)
+export const musica = { gosto: () => ({ ...gosto }), mudar: (novo) => { liberada = true; mudar(novo); } };
 const alternar = () => { liberada = true; mudar({ ligada: !gosto.ligada }); };
 
 botao.addEventListener("click", () => { botao.blur(); alternar(); });

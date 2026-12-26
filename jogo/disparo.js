@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { TEMPO } from "./passeios/base.js";
 import { naFoto, noOlho } from "./passeios/chuva.js";
 import { evCamera } from "./camera-foto.js";
+import { antesDoQuadro } from "./qualidade.js";
 
 const VERT = `varying vec2 q; void main(){ q = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const quadroTela = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), cenaTela = new THREE.Scene(), camTela = new THREE.Camera(); quadroTela.frustumCulled = false; cenaTela.add(quadroTela);
@@ -59,14 +60,14 @@ export function criarDisparo({ renderer, lugar, cena, camera }) {
     leitura.ev = lugar.ev + THREE.MathUtils.clamp((s / w - Math.log2(.17)) * .55, -2.2, 2.2);
     const c = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 0; i++) c.push(lido[((GRADE.h / 2 + j) * GRADE.w + GRADE.w / 2 + i) * 4 + 1]); c.sort((a, b) => a - b); leitura.dist = c[1];
   }
-  let vis = null;
+  let vis = null, quadros = 0;
   // Prepara a câmera 3D para a foto: ângulo, meia quadro virado, etc.
   const cam = new THREE.PerspectiveCamera(50, 1.5, camera.near, camera.far);
   // Desenha o visor num retângulo da tela (pixels CSS). v: { rx, ry, rw, rh, focal, altMm, asp, n, foco, modo, folga, ... }
   function visor(v) {
     const pr = renderer.getPixelRatio(), W = Math.max(64, Math.round(v.rw * pr)), H = Math.max(64, Math.round(v.rh * pr)); if (!vis || vis.width !== W || vis.height !== H) { vis?.depthTexture.dispose(); vis?.dispose(); vis = alvoHDR(W, H); }
     cam.position.copy(camera.position); cam.quaternion.copy(camera.quaternion); cam.fov = fovDe(v.altMm, v.focal) * 1; if (v.folga) cam.fov = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * v.folga) * 180 / Math.PI; cam.aspect = v.asp; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    for (const e of lugar.espelhos) e.refletir(renderer, cam);
+    antesDoQuadro(renderer, cena, cam, quadros++); for (const e of lugar.espelhos) e.refletir(renderer, cam);
     renderer.setRenderTarget(vis); renderer.clear(); renderer.render(cena, cam);
     u.cor.value = vis.texture; u.prof.value = vis.depthTexture; u.asp.value = v.asp; u.foco.value = v.foco; u.k.value = kDisco(v.focal, v.n, v.foco, v.altMm); u.maxr.value = Math.min(.05, Math.max(.001, u.k.value * 1.2, Math.abs(u.k.value * (v.foco - .8) / .8))); u.giro.value = 0;
     uv.modo.value = v.modo; uv.ganho.value = v.ganho; uv.escuro.value = v.escuro; uv.prisma.value = v.prisma ? 1 : 0; uv.ruido.value = v.ruido || 0; uv.sujo.value = v.sujo || 0; uv.pb.value = 0;

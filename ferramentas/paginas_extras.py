@@ -74,6 +74,7 @@ def pagina_creditos(P, assets):
     mint, google, haven = [], [], []
     for p in ("jogo/modelos/casa/CREDITOS.md", "jogo/modelos/rua/CREDITOS.md"):
         for sec, ls in ler(p).items():
+            if sec.startswith("Museu de Arte de Cleveland"): continue  # os dois Niō: parágrafo próprio, com o número de cada peça
             alvo = mint if sec.startswith("Mint") else google if sec.startswith("Google Scanned") else haven if sec.startswith("Poly Haven") else None
             assert alvo is not None, f"origem nova em {p}: {sec}. Inclua em ferramentas/paginas_extras.py"
             alvo += [l["Original"] for l in ls]
@@ -85,6 +86,7 @@ def pagina_creditos(P, assets):
 <div><dt>Fotos das câmeras</dt><dd>Wikipédia e Wikimedia Commons. O autor e a licença aparecem junto de cada foto, quando a fonte informa.</dd></div>
 <div><dt>Letras</dt><dd>{link("https://fonts.google.com/specimen/Fraunces", "Fraunces")}, {link("https://fonts.google.com/specimen/DM+Sans", "DM Sans")} e {link("https://fonts.google.com/specimen/Space+Grotesk", "Space Grotesk")}, licença SIL Open Font.</dd></div>
 <div><dt>Cenas em 3D</dt><dd>{link("https://threejs.org", "Three.js")}, licença MIT. Também é a base do jogo.</dd></div>
+<div><dt>Física do jogo</dt><dd>{link("https://rapier.rs", "Rapier")}, da Dimforge, licença Apache 2.0. Move as peças nos caixotes de junk.</dd></div>
 <div><dt>Preços vistos</dt><dd>Anúncios e lojas citados na ficha de cada câmera.</dd></div></dl></section>
 <section id="jogo"><h2>Câmeras 3D do jogo</h2><p>{len(cams)} foram geradas com o {link("https://www.meshy.ai", "Meshy")}.</p><ul class="ll">{"".join(cams)}</ul>
 <p>Outras {len(prontas)} são modelos prontos do {link("https://sketchfab.com", "Sketchfab")}, licença {link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}. Todos foram modificados: posição, tamanho, menos triângulos e textura menor, além do que está anotado em cada um.</p><ul class="ll">{"".join(prontas)}</ul>
@@ -94,7 +96,8 @@ def pagina_creditos(P, assets):
 <details><summary>Ver os {len(google)} objetos</summary><ul class="ll cod">{nomes(google, lambda n: esc(n.replace("_", " ")))}</ul></details>
 <p><b>{link("https://github.com/mintdotgg/free-3d-models", "Mint")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. {len(mint)} modelos, gerados por IA segundo o próprio catálogo.</p>
 <details><summary>Ver os {len(mint)} modelos</summary><ul class="ll cod">{nomes(mint, lambda n: link("https://mint.gg/free-3d-models/" + n, n.replace("-", " ")))}</ul></details>
-<p><b>{link("https://polyhaven.com", "Poly Haven")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. {len(haven)} modelos, nas versões leves da coleção {link("https://github.com/ChrisWu132/real-3d-models", "real-3d-models")}.</p>
+<p><b>{link("https://www.clevelandart.org", "Museu de Arte de Cleveland")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. Os dois guardiões Niō do portão do Sensō-ji ({link("https://sketchfab.com/3d-models/edc2b197b0114e11b5815eb07cbf5f7a", "1972.158.1")} e {link("https://sketchfab.com/3d-models/e639779b520a415d982d77e3823687d4", "1972.158.2")}), pintados e reduzidos para o jogo.</p>
+<p><b>{link("https://polyhaven.com", "Poly Haven")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. {len(haven)} modelos, nas versões leves da coleção {link("https://github.com/ChrisWu132/real-3d-models", "real-3d-models")}. Também as 9 texturas da casa do jogo (tatame, reboco, madeiras, piso, pedra, concreto e linho) e as 5 do Sensō-ji (madeira, reboco, granito, calçamento e laje).</p>
 <details><summary>Ver os {len(haven)} modelos</summary><ul class="ll cod">{nomes(haven, lambda n: link("https://polyhaven.com/a/" + n, n.replace("_", " ")))}</ul></details></section>
 <section><h2>Músicas e sons do jogo</h2><p>As músicas são originais, escritas para o jogo. Os sons que não estão nesta lista também foram criados para ele.</p>{sons}</section>
 <section><h2>Fotos e lugares</h2><p>As fotos do rolo esquecido são do autor do site, tiradas no Japão. Os cenários dos passeios são versões simplificadas de lugares reais. A planta do Sensō-ji (posição dos prédios e das árvores) vem do {link("https://www.openstreetmap.org/copyright", "OpenStreetMap")}, © colaboradores do OpenStreetMap, licença ODbL, por meio do {link("https://overturemaps.org", "Overture Maps")}. A loja, a oficina e as pessoas são inventadas.</p></section>

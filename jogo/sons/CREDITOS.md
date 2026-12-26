@@ -22,6 +22,8 @@ O que não está nas tabelas foi criado para o jogo pelos programas de `ferramen
 | Chuva | XeonFolf | CC0 | https://opengameart.org/content/amb-rain-loop-1 |
 | Passos | Fantozzi | CC0 | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone |
 | Estrada, metal e madeira | rubberduck | CC0 | https://opengameart.org/content/100-cc0-sfx-2 |
+| Peças remexidas no caixote (pacote game-sound-effects) | autores do OpenGameArt | CC0 | https://www.npmjs.com/package/game-sound-effects |
+| Batidas leves das peças do caixote (Impact Sounds) | Kenney | CC0 | https://kenney.nl/assets/impact-sounds |
 
 ## Sinal sonoro dos semáforos (freesound)
 

@@ -3,6 +3,7 @@
 // o modelo enquanto ele está fora da vista. Cada arquivo só é baixado quando o carro vai aparecer.
 import * as THREE from "three";
 import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
+import { rodar } from "./rodas.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 
 // peso: quantas vezes aparece em relação aos outros; faróis e lanternas: [altura, distância do meio]; teto: cor do luminoso
@@ -45,7 +46,7 @@ export function novoCarro({ fora, texHalo }) {
   const par = (m, t) => [-1, 1].map(s => { const o = new THREE.Sprite(m); o.scale.setScalar(t); o.userData.s = s; g.add(o); return o; });
   const luz = (cor) => new THREE.SpriteMaterial({ map: texHalo, color: new THREE.Color(...cor), blending: THREE.AdditiveBlending, depthWrite: false }), branca = luz([2.6, 2.45, 2.05]), vermelha = luz([2.4, .12, .06]), farois = par(branca, .62), miolos = par(branca, .26), lanternas = par(vermelha, .46);
   const luminoso = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()); luminoso.visible = false; g.add(luminoso);
-  g.add(lata); g.userData.rodas = []; g.userData.comprimento = 4.5; g.visible = false; fora.add(g);
+  g.add(lata); g.userData.comprimento = 4.5; g.visible = false; fora.add(g);
 
   const raio = new THREE.Raycaster(), caixa = new THREE.Box3(), v = new THREE.Vector3();
   function vestir(nome, modelo) {
@@ -59,7 +60,7 @@ export function novoCarro({ fora, texHalo }) {
       const t = new THREE.Box3(); o.traverse(m => { if (m.isMesh) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).y > topo - .06) t.expandByPoint(v); } });
       t.getSize(v); luminoso.scale.set(v.z + .015, .07, v.x + .015); t.getCenter(v); luminoso.position.set(v.z, topo - .03, -v.x); luminoso.material.color.setRGB(...(c.teto === "taxi" ? [1.9, 1.5, .5] : [1.7, .08, .06]));
     }
-    o.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); o.rotation.y = Math.PI / 2; lata.add(o);
+    o.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); rodar(o); o.rotation.y = Math.PI / 2; lata.add(o);
     clarao.position.x = meio + 2.4; g.userData.comprimento = meio * 2; g.userData.modelo = nome;
   }
   let atual = null, proximo = null;

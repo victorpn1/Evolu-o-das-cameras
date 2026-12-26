@@ -34,7 +34,7 @@ export function ceuAberto(caixas, px, py, pz, nx, ny, nz, alcance = 1.4, raios =
 // luzes: [{ x, y, z, cor, forca }]; ambiente: cor da luz que vem de todo lado
 export function criarAssado({ luzes = [], ambiente = 0x808080, alcance = 1.4 } = {}) {
   const lotes = new Map(), caixas = [], amb = new THREE.Color(ambiente), ls = luzes.map(l => ({ ...l, c: new THREE.Color(l.cor ?? 0xffffff).multiplyScalar(l.forca ?? 1) }));
-  const _c = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _nm = new THREE.Matrix3();
+  const _c = new THREE.Color(), _k = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _nm = new THREE.Matrix3();
   const lote = (m) => lotes.get(m) || lotes.set(m, { p: [], n: [], u: [], c: [], k: [], i: [] }).get(m);
   // k: 0 = luz completa (com sombra), 1 = luz sem sombra (miudezas), 2 = brilha sozinho (a cor sai como está)
   const vertice = (L, x, y, z, nx, ny, nz, u, v, c, k) => { L.p.push(x, y, z); L.n.push(nx, ny, nz); L.u.push(u, v); L.c.push(c.r, c.g, c.b); L.k.push(k); };
@@ -72,10 +72,10 @@ export function criarAssado({ luzes = [], ambiente = 0x808080, alcance = 1.4 } =
       if (faces.includes("Y")) a.folha(m, "+y", mx, y1, mz, w, d, liso); if (faces.includes("y")) a.folha(m, "-y", mx, y0, mz, w, d, liso);
       if (oclui) caixas.push([x0, x1, y0, y1, z0, z1]);
     },
-    // Qualquer geometria, posta por uma matriz
+    // Qualquer geometria, posta por uma matriz. Se ela já traz cor no vértice, vale a dela
     geo(m, g, matriz, { cor = 0xffffff, luz = 1, ganho = 1 } = {}) {
-      const L = lote(m), b = L.p.length / 3, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, c = _c.set(cor).multiplyScalar(ganho).clone(); _nm.getNormalMatrix(matriz);
-      for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(matriz); _n.fromBufferAttribute(N, i).applyMatrix3(_nm).normalize(); vertice(L, _v.x, _v.y, _v.z, _n.x, _n.y, _n.z, U ? U.getX(i) : 0, U ? U.getY(i) : 0, c, luz); }
+      const L = lote(m), b = L.p.length / 3, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, K = g.attributes.color, c = _c.set(cor).multiplyScalar(ganho).clone(); _nm.getNormalMatrix(matriz);
+      for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(matriz); _n.fromBufferAttribute(N, i).applyMatrix3(_nm).normalize(); vertice(L, _v.x, _v.y, _v.z, _n.x, _n.y, _n.z, U ? U.getX(i) : 0, U ? U.getY(i) : 0, K ? _k.fromBufferAttribute(K, i).multiply(c) : c, luz); }
       if (g.index) for (let i = 0; i < g.index.count; i++) L.i.push(b + g.index.getX(i)); else for (let i = 0; i < P.count; i++) L.i.push(b + i);
     },
     cano(m, p, q, r, o = {}, lados = 8) {

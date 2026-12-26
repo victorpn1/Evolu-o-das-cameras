@@ -5,26 +5,31 @@ import * as THREE from "three";
 import { mergeGeometries } from "./vendor/addons/utils/BufferGeometryUtils.js";
 import { gerador } from "./estoque.js";
 import { criarAssado, ceuAberto } from "./assado.js";
+import { CANETA } from "./letras.js";
 
 const acaso = gerador(0x51a7), rnd = (a, b) => a + acaso() * (b - a), um = (l) => l[acaso() * l.length | 0];
 const FONTE = `"Hiragino Sans","Yu Gothic","Noto Sans JP","Segoe UI",sans-serif`;
-export const LETRA_DE_MAO = `"Klee One","Hiragino Maru Gothic ProN","UD Digi Kyokasho N-R","Segoe Print",${FONTE}`;
+export const LETRA_DE_MAO = CANETA;
 const tela = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const graos = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${acaso() < .5 ? "255,255,255" : "0,0,0"},${acaso() * a})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(1, 3), rnd(1, 3)); } };
 
 // ---------- texturas ----------
-// Vinil cinza em placas de 45 cm, riscado e encardido por anos de gente passando. A figura cobre 1,8 m.
+// Vinil cinza-claro liso, com a emenda das mantas quase sumida, riscado e encardido por anos de gente passando. A figura cobre 1,8 m.
 export const texVinil = () => tela(1024, 1024, (g, w, h) => {
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = 146 + (i * 5 + j * 3) % 4 * 4; g.fillStyle = `rgb(${v},${v},${v - 3})`; g.fillRect(i * 256, j * 256, 256, 256); }
-  graos(g, w, h, 42000, .1);
-  g.filter = "blur(14px)"; for (let i = 0; i < 34; i++) { g.fillStyle = `rgba(52,46,38,${rnd(.04, .13)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(30, 150), rnd(16, 60), rnd(0, 3), 0, 7); g.fill(); } g.filter = "none";
-  for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(30,28,26,${rnd(.08, .32)})`; g.lineWidth = rnd(1, 4); const x = rnd(0, w), y = rnd(0, h), a = rnd(0, 6.3), l = rnd(10, 90); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + rnd(-8, 8), y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-  g.strokeStyle = "rgba(48,45,42,.75)"; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 256, 0); g.lineTo(i * 256, h); g.moveTo(0, i * 256); g.lineTo(w, i * 256); g.stroke(); }
+  g.fillStyle = "#8d9294"; g.fillRect(0, 0, w, h); graos(g, w, h, 30000, .06);
+  g.filter = "blur(18px)"; for (let i = 0; i < 40; i++) { g.fillStyle = acaso() < .7 ? `rgba(58,52,44,${rnd(.04, .12)})` : `rgba(235,240,242,${rnd(.05, .12)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(30, 170), rnd(16, 70), rnd(0, 3), 0, 7); g.fill(); } g.filter = "none";
+  for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(34,32,30,${rnd(.03, .13)})`; g.lineWidth = rnd(1.5, 6); const x = rnd(0, w), y = rnd(0, h), a = rnd(0, 6.3), l = rnd(10, 90); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + rnd(-8, 8), y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  g.strokeStyle = "rgba(60,58,56,.4)"; g.lineWidth = 2; g.beginPath(); g.moveTo(512, 0); g.lineTo(512, h); g.moveTo(0, 1); g.lineTo(w, 1); g.stroke();
+});
+// Carpete cinza-escuro da entrada: laço curto, mais claro e achatado onde todo mundo pisa. A figura cobre 1 m.
+export const texCarpete = () => tela(512, 512, (g, w, h) => {
+  g.fillStyle = "#54575c"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = rnd(-22, 22); g.fillStyle = v > 0 ? `rgba(200,204,210,${v / 110})` : `rgba(0,0,0,${-v / 70})`; g.fillRect(x + (y / 4 % 2) * 2, y, 3, 3); }
+  g.filter = "blur(16px)"; for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${acaso() < .5 ? "150,146,138" : "20,18,16"},${rnd(.08, .16)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(20, 90), rnd(14, 50), rnd(0, 3), 0, 7); g.fill(); } g.filter = "none";
 });
 // Fundo dos armários: chapa escura, clara só perto das fitas de luz dos lados e do alto.
 export const texFundoArmario = () => tela(256, 256, (g, w, h) => {
-  g.fillStyle = "#3b3d41"; g.fillRect(0, 0, w, h); const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, "rgba(255,255,255,.8)"); l.addColorStop(.05, "rgba(240,245,255,.42)"); l.addColorStop(.2, "rgba(200,210,225,.1)"); l.addColorStop(.5, "rgba(8,9,12,.4)"); l.addColorStop(.8, "rgba(200,210,225,.1)"); l.addColorStop(.95, "rgba(240,245,255,.42)"); l.addColorStop(1, "rgba(255,255,255,.8)"); g.fillStyle = l; g.fillRect(0, 0, w, h);
-  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.35)"); g.fillStyle = v; g.fillRect(0, 0, w, h); graos(g, w, h, 1500, .08);
+  g.fillStyle = "#26282b"; g.fillRect(0, 0, w, h); const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, "rgba(255,255,255,.85)"); l.addColorStop(.035, "rgba(240,245,255,.4)"); l.addColorStop(.12, "rgba(200,210,225,.09)"); l.addColorStop(.5, "rgba(4,5,7,.6)"); l.addColorStop(.88, "rgba(200,210,225,.09)"); l.addColorStop(.965, "rgba(240,245,255,.4)"); l.addColorStop(1, "rgba(255,255,255,.85)"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.35)"); g.fillStyle = v; g.fillRect(0, 0, w, h);
 });
 
 // Fotos coladas pela loja: cenas pequenas, em cor ou preto e branco. Inventadas, como as de um álbum velho.
@@ -46,13 +51,13 @@ export function foto(w = 300, h = 220) {
 
 // Mural: fotos lado a lado, meio tortas, cobrindo a parede. vazios: retângulos [x, y, w, h] em metros, do canto de cima à esquerda.
 export function texMural(larg, alt, vazios = []) {
-  const K = 420, fotos = Array.from({ length: 14 }, () => foto().image);
+  const K = 420, N = 33, fotos = Array.from({ length: N }, () => foto().image);
   return tela(larg * K | 0, alt * K | 0, (g) => {
     for (let y = .01, k = 0; y < alt - .1;) {
       const h = rnd(.125, .165); for (let x = .01; ;) {
         const em = acaso() < .22, w = em ? h * .72 : h * rnd(1.28, 1.42); if (x + w > larg - .01) break; let coube = false;
         if (!vazios.some(([a, b, c, d]) => x < a + c + .01 && x + w > a - .01 && y < b + d + .01 && y + h > b - .01) && y + h < alt) {
-          coube = true; g.save(); g.translate((x + w / 2) * K, (y + h / 2) * K); g.rotate(rnd(-.045, .045)); const W = w * K, H = h * K, f = fotos[k++ * 5 % 14];
+          coube = true; g.save(); g.translate((x + w / 2) * K, (y + h / 2) * K); g.rotate(rnd(-.045, .045)); const W = w * K, H = h * K, f = fotos[k++ * 5 % N];
           if (acaso() < .16) { g.fillStyle = "#17130f"; g.fillRect(-W / 2, -H / 2, W, H); g.drawImage(f, em ? 80 : 0, 0, em ? 158 : 300, 220, -W / 2 + 7, -H / 2 + 7, W - 14, H - 14); } else g.drawImage(f, em ? 80 : 0, 0, em ? 158 : 300, 220, -W / 2, -H / 2, W, H);
           if (acaso() < .3) { g.fillStyle = "rgba(236,226,190,.75)"; g.fillRect(-14, -H / 2 - 7, 28, 14); } g.restore();
         } x += coube ? w + rnd(.004, .016) : .02;
@@ -100,18 +105,31 @@ export function caixaDePapelao() {
   for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; u.setXY(k, (q[f][0] + .004 + u.getX(k) * .992) / 2, 1 - (q[f][1] + 1 - (.004 + u.getY(k) * .992)) / 2); }
   return { geo: g, mat: new THREE.MeshStandardMaterial({ map, roughness: .92 }) };
 }
-// Caixinha de produto fotográfico (câmera, lente, filme): branca com tarja, tingida por instância.
-export function caixinha() {
-  const map = tela(512, 256, (g) => { g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 256); g.fillStyle = "rgba(20,20,24,.88)"; g.fillRect(0, 0, 256, 74); g.fillStyle = "#fff"; g.font = `900 44px ${FONTE}`; g.textAlign = "center"; g.fillText("MORI 35", 128, 54); g.fillStyle = "#1c1c20"; g.font = `800 36px ${FONTE}`; g.fillText("f/1.8 レンズ", 128, 130); g.fillStyle = "rgba(20,20,24,.5)"; g.fillRect(24, 160, 208, 8); g.fillRect(24, 182, 150, 8); g.beginPath(); g.arc(384, 118, 66, 0, 7); g.fillStyle = "rgba(20,20,24,.82)"; g.fill(); g.beginPath(); g.arc(384, 118, 40, 0, 7); g.fillStyle = "rgba(90,120,190,.9)"; g.fill(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 236, 512, 20); });
-  const g = new THREE.BoxGeometry(1, 1, 1), u = g.attributes.uv; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i, lado = f === 4 || f === 5 ? 0 : 1; u.setXY(k, f === 2 || f === 3 ? .03 : (lado + .01 + u.getX(k) * .98) / 2, f === 2 || f === 3 ? .3 : u.getY(k)); }
+// Caixinha de produto fotográfico, em quatro desenhos (lente, filme, flash e câmera), tingida por instância. Marcas inventadas.
+export function caixinha(k = 0) {
+  const T = (g, t, x, y, tam, cor, larg = 220) => { g.font = `900 ${tam}px ${FONTE}`; g.fillStyle = cor; g.textAlign = "center"; g.fillText(t, x, y, larg); };
+  const map = tela(512, 256, (g) => {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 256);
+    if (k === 0) { g.fillStyle = "rgba(20,20,24,.88)"; g.fillRect(0, 0, 256, 74); T(g, "MORI 35", 128, 54, 44, "#fff"); T(g, "f/1.8 レンズ", 128, 130, 36, "#1c1c20"); g.fillStyle = "rgba(20,20,24,.5)"; g.fillRect(24, 160, 208, 8); g.fillRect(24, 182, 150, 8); g.beginPath(); g.arc(384, 118, 66, 0, 7); g.fillStyle = "rgba(20,20,24,.82)"; g.fill(); g.beginPath(); g.arc(384, 118, 40, 0, 7); g.fillStyle = "rgba(90,120,190,.9)"; g.fill(); }
+    else if (k === 1) { for (const x of [0, 256]) { g.fillStyle = "rgba(20,24,30,.9)"; g.beginPath(); g.moveTo(x, 256); g.lineTo(x, 130); g.lineTo(x + 256, 60); g.lineTo(x + 256, 256); g.fill(); } T(g, "フィルム", 128, 66, 46, "#1c1c20"); T(g, "FILM 100", 128, 206, 50, "#fff"); T(g, "24枚撮", 384, 60, 40, "#1c1c20"); T(g, "MORI", 384, 214, 60, "#fff"); }
+    else if (k === 2) { g.fillStyle = "#2a2c30"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#fff"; g.fillRect(0, 176, 512, 12); g.fillRect(0, 196, 512, 5); T(g, "ストロボ", 128, 78, 50, "#fff"); T(g, "AUTO 28", 128, 140, 42, "#fff"); g.fillStyle = "#fff"; g.fillRect(330, 46, 108, 62); g.fillStyle = "#2a2c30"; for (let i = 0; i < 6; i++) g.fillRect(334 + i * 18, 50, 3, 54); T(g, "電池別売", 384, 150, 30, "#fff"); }
+    else { g.strokeStyle = "rgba(20,20,24,.75)"; g.lineWidth = 5; g.strokeRect(14, 14, 228, 228); g.strokeRect(270, 14, 228, 228); T(g, "写真機", 128, 86, 58, "#1c1c20"); T(g, "MORI CAMERA", 128, 132, 27, "#1c1c20"); g.fillStyle = "#f4f1e6"; g.fillRect(52, 158, 152, 60); T(g, "No." + (100 + k * 37), 128, 198, 32, "#444"); g.fillStyle = "rgba(20,20,24,.82)"; g.beginPath(); g.roundRect(310, 86, 148, 92, 12); g.fill(); g.fillRect(350, 68, 66, 24); g.fillStyle = "#dfe6ea"; g.beginPath(); g.arc(384, 134, 32, 0, 7); g.fill(); g.fillStyle = "#1b2436"; g.beginPath(); g.arc(384, 134, 20, 0, 7); g.fill(); }
+    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 236, 512, 20); g.fillStyle = "rgba(255,250,235,.25)"; g.fillRect(0, 0, 512, 5); graos(g, 512, 256, 500, .06);
+  });
+  const g = new THREE.BoxGeometry(1, 1, 1), u = g.attributes.uv; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const n = f * 4 + i, lado = f === 4 || f === 5 ? 0 : 1; u.setXY(n, f === 2 || f === 3 ? .03 : (lado + .01 + u.getX(n) * .98) / 2, f === 2 || f === 3 ? (k === 2 ? .8 : .3) : u.getY(n)); }
   return { geo: g, mat: new THREE.MeshStandardMaterial({ map, roughness: .6 }) };
 }
 export const CORES_CAIXINHA = [0xf2c230, 0xf5f3ec, 0xd9dcdf, 0xc9362c, 0xe9e2cf, 0x3f7f56, 0x3a5fa8, 0xf2c230].map(c => new THREE.Color(c));
-// Saquinho plástico amassado: transparente, com vincos que pegam a luz.
+// Saquinho plástico amassado: quase invisível no meio e branco nos vincos, que é onde a luz bate.
 export function plasticoAmassado() {
+  const map = tela(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = "rgba(226,234,240,.13)"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { const x = rnd(0, w), y = rnd(0, h), r = rnd(14, 60), a = rnd(0, 6.3); g.fillStyle = `rgba(255,255,255,${rnd(.04, .38)})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + rnd(.2, .9)) * r, y + Math.sin(a + rnd(.2, .9)) * r); g.fill(); }
+    g.lineCap = "round"; for (let i = 0; i < 150; i++) { let x = rnd(0, w), y = rnd(0, h), a = rnd(0, 6.3); const f = acaso() < .2; g.strokeStyle = `rgba(255,255,255,${f ? rnd(.6, 1) : rnd(.15, .5)})`; g.lineWidth = f ? rnd(2, 5) : rnd(1, 2); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) { a += rnd(-.6, .6); x += Math.cos(a) * rnd(8, 34); y += Math.sin(a) * rnd(8, 34); g.lineTo(x, y); } g.stroke(); }
+  });
   const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3(), alto = new Map();
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`; if (!alto.has(k)) alto.set(k, .84 + acaso() * .16); v.multiplyScalar(alto.get(k)); p.setXYZ(i, v.x, v.y, v.z); }
-  g.computeVertexNormals(); return { geo: g, mat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .12, metalness: .1, flatShading: true, transparent: true, opacity: .26, depthWrite: false, envMapIntensity: 2.6 }) };
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`; if (!alto.has(k)) alto.set(k, .82 + acaso() * .18); v.multiplyScalar(alto.get(k)); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return { geo: g, mat: new THREE.MeshStandardMaterial({ map, color: 0xffffff, roughness: .16, metalness: 0, flatShading: true, transparent: true, depthWrite: false, envMapIntensity: 2.2 }) };
 }
 // Bandeira de pano: uma folha com ondas.
 const MOLDES = [0, 1, 2].map(k => { const g = new THREE.PlaneGeometry(1, 1, 10, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * 7 + k * 2.1) * .035 * (.65 - y) + Math.sin(x * 15 + y * 3 + k) * .008); } g.computeVertexNormals(); return g; });
@@ -151,7 +169,7 @@ export function montarFundos({ cena, FUNDO }) {
   cx(1.36, 1.74, 0, .34, z0 - .85, z0 - .45); cx(1.36, 1.7, .345, .62, z0 - .82, z0 - .5); cx(2.24, 2.56, 0, .3, z1 + .3, z1 + .72);
   A.cano(cor, [1.95, teto, z0 - 1.15], [1.95, 1.96, z0 - 1.15], .006, { cor: 0x222222 }); A.geo(cor, new THREE.SphereGeometry(.05, 14, 10), new THREE.Matrix4().makeTranslation(1.95, 1.9, z0 - 1.15), { cor: 0xffd890, luz: 2, ganho: 2.4 });
   // batente
-  for (const x of [x0, x1]) A.caixa(cor, x - .03, x + .03, 0, alto + .03, z0 - .1, z0 + .02, { cor: 0xffffff, ganho: .9, luz: 2 }); A.caixa(cor, x0 - .03, x1 + .03, alto, alto + .05, z0 - .1, z0 + .02, { cor: 0xffffff, ganho: .85, luz: 2 });
+  for (const x of [x0, x1]) A.caixa(cor, x - .03, x + .03, 0, alto + .03, z0 - .1, z0 + .02, { cor: 0xffffff, ganho: .72, luz: 2 }); A.caixa(cor, x0 - .03, x1 + .03, alto, alto + .05, z0 - .1, z0 + .02, { cor: 0xffffff, ganho: .68, luz: 2 });
   A.fechar(cena);
   // noren curto, em duas folhas
   const l = (x1 - x0 - .08) / 2; for (const i of [0, 1]) { const m = new THREE.Mesh(pano(i), new THREE.MeshStandardMaterial({ map: tela(256, 256, (g) => { g.fillStyle = "#1f3358"; g.fillRect(0, 0, 256, 256); graos(g, 256, 256, 2200, .1); g.font = `900 170px ${FONTE}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#efe8d6"; g.fillText("森写"[i], 128, 136); }), roughness: .95, side: THREE.DoubleSide })); m.scale.set(l, .34, 1); m.position.set(x0 + .04 + l * (i + .5), alto - .19, z0 + .06); m.castShadow = true; m.receiveShadow = true; m.userData.nome = "noren"; cena.add(m); }

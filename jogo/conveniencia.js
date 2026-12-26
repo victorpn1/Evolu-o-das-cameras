@@ -7,6 +7,7 @@ import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { CONVENIENCIA } from "./escada.js";
 import { gerador } from "./estoque.js";
 import { criarAssado } from "./assado.js";
+import { estatua } from "./corpos.js";
 import { tela, textura, JP } from "./passeios/base.js";
 
 const AZUL = "#1273c4", SOL = "#ffc62e";
@@ -111,16 +112,13 @@ export function montarConveniencia(escada) {
     B(xBalcao - .33, xBalcao - .3, 2.06, 2.5, 1.5, 4.0, 0x2b3035); A.folha(menu, "-x", xBalcao - .334, y + 2.28, 2.75, 2.4, .4, { ...G, ganho: 1.1 }); }
 
   // ---------- gente parada: o atendente e um leitor de revistas ----------
-  function pessoa(x, z, giro, { roupa, listra, calca = 0x23272f, cabelo = 0x17120f, le = false }) {
-    const B0 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), giro), new THREE.Vector3(1, 1, 1)), p = (g, cor, a, b, c, rx = 0, rz = 0) => A.geo(M.cor, g, B0.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(a, b, c), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1))), { cor });
-    const torno = (pts) => new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), 16).scale(1, 1, .68), pele = 0xe2b48f;
-    for (const s of [-1, 1]) { p(new THREE.CylinderGeometry(.08, .058, .8, 10), calca, s * .085, .44, 0); p(new THREE.BoxGeometry(.09, .07, .24), 0x1a1a1c, s * .085, .035, .04); }
-    p(torno([[0, .8], [.17, .8], [.18, .95], [.175, 1.15], [.195, 1.32], [.17, 1.42], [.07, 1.47]]), roupa, 0, 0, 0); if (listra) for (const s of [-1, 1]) p(new THREE.CylinderGeometry(.188, .183, .5, 16, 1, true, s * .55 - .12, .24).scale(1, 1, .69), listra, 0, 1.09, .004);
-    p(new THREE.CylinderGeometry(.045, .05, .1, 10), pele, 0, 1.49, 0); p(new THREE.SphereGeometry(.1, 16, 12).scale(.88, 1.12, .95), pele, 0, 1.61, .01, le ? .3 : .05); p(new THREE.SphereGeometry(.112, 16, 12, 0, 7, 0, 1.75).scale(.92, 1.08, .98), cabelo, 0, 1.632, -.016, -.16); for (const s of [-1, 1]) p(new THREE.SphereGeometry(.011, 8, 6), 0x1b1512, s * .034, le ? 1.585 : 1.615, le ? .102 : .1);
-    for (const s of [-1, 1]) { p(new THREE.CapsuleGeometry(.047, .24, 3, 8), roupa, s * .215, 1.24, .02, .12, s * .1); p(new THREE.CapsuleGeometry(.036, .22, 3, 8), le ? roupa : pele, s * (le ? .17 : .19), le ? 1.09 : 1.02, .14, 1.25, -s * .3); p(new THREE.SphereGeometry(.04, 8, 6), pele, s * (le ? .12 : .15), le ? 1.13 : 1.05, .27); }
-    if (le) for (const s of [-1, 1]) p(new THREE.BoxGeometry(.15, .22, .006).rotateY(-s * .25), s < 0 ? 0xf5f1e6 : 0xe9e2cc, s * .075, 1.2, .3, -.55);
+  function pessoa(x, z, giro, op, cores, pose = {}) {
+    const e = 1 / 1.75 * 1.72, B0 = (a = 0, b = 0, c = 0, rx = 0, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), giro), new THREE.Vector3(e, e, e)).multiply(new THREE.Matrix4().compose(new THREE.Vector3(a, b, c), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1)));
+    A.geo(M.cor, estatua(op, { pele: 0xe2b48f, cabelo: 0x17120f, calca: 0x23272f, ...cores }, pose), B0());
+    if (pose.le) for (const s of [-1, 1]) A.geo(M.cor, new THREE.BoxGeometry(.16, .23, .006).translate(s * .08, 0, 0), B0(0, 1.16, .39, -.6, s * -.22), { cor: s < 0 ? 0xf5f1e6 : 0xe9e2cc });
   }
-  pessoa(xBalcao + .56, 3.45, -Math.PI / 2 + .35, { roupa: 0x9ed2f5, listra: 0xffffff }); pessoa(-10.35, 4.55, 0, { roupa: 0x5b4a3a, calca: 0x2c3a52, le: true }); pessoa(-9.45, 2.35, -Math.PI / 2, { roupa: 0x6d2430, cabelo: 0x2c1f17 });
+  const LENDO = { braco: .52, dobra: 1.3, cabeca: .34, le: true };
+  pessoa(xBalcao + .56, 3.45, -Math.PI / 2 + .35, { veste: "camisa", penteado: "curto", sapato: 0x1a1a1c }, { cor: 0x9ed2f5 }, { braco: .3, dobra: 1.1 }); pessoa(-10.35, 4.55, 0, { veste: "camiseta", manga: "longa", penteado: "ondulado" }, { cor: 0x5b4a3a, calca: 0x2c3a52 }, LENDO); pessoa(-9.45, 2.35, -Math.PI / 2, { veste: "cardigan", penteado: "chanel", bolsa: 0x3a2a20 }, { cor: 0x6d2430, cabelo: 0x2c1f17 });
 
   // ---------- frente: alumínio, vidro, adesivos ----------
   const al = 0xb4babd, S = { luz: 1, ganho: .8 }; const montantes = [x0 + .03, -10.8, -9.3, porta[0], porta[1], x1 - .03];

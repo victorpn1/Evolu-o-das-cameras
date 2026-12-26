@@ -5,15 +5,16 @@
 // O botão "Sons" fica ao lado da música, e a escolha é salva no navegador.
 const CHAVE = "kameraMori.sons";
 const NOMES = ["irasshaimase", "arigatou", "arigatou-gozaimashita", "disparo-espelho", "disparo-espelho-lento", "disparo-central", "disparo-central-lento",
-  "foto-espelho", "foto-cortina", "foto-compacta", "flash", "mudo", "palma-1", "palma-2"];
+  "foto-espelho", "foto-cortina", "foto-compacta", "flash", "mudo", "palma-1", "palma-2", "toque-1", "toque-2", "toque-3", "remexer"];
 const VOLUME = .8;
-let ligados = true; try { ligados = localStorage.getItem(CHAVE) !== "0"; } catch { }
+let ligados = true, volume = 1; try { ligados = localStorage.getItem(CHAVE) !== "0"; volume = Math.min(1, Math.max(0, parseFloat(localStorage.getItem(CHAVE + ".volume") ?? 1))) || 0; } catch { }
+const nivel = () => ligados ? VOLUME * volume ** 2 : 0; // ao quadrado, como na música: o meio da barra soa como metade
 
 // O navegador só libera som depois de um clique ou tecla: os arquivos (uns 300 KB) são baixados no primeiro.
 let ctx = null, saida = null; const audios = {};
 function preparar() {
   if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
-  ctx = new AudioContext(); saida = ctx.createGain(); saida.gain.value = ligados ? VOLUME : 0; saida.connect(ctx.destination);
+  ctx = new AudioContext(); saida = ctx.createGain(); saida.gain.value = nivel(); saida.connect(ctx.destination);
   for (const n of NOMES) fetch(new URL(`./sons/${n}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).then(a => { audios[n] = a; })
     .catch(e => console.warn("som não carregou:", n, e));
 }
@@ -35,6 +36,12 @@ export function tocar(nome, quem) {
   return ms;
 }
 
+// Batida curta, com volume e altura próprios, sem mexer no resto (peças do caixote de junk).
+export function tocarLeve(nome, vol = 1, altura = 1) {
+  const a = audios[nome]; if (!a || !ligados) return;
+  const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = a; f.playbackRate.value = altura; g.gain.value = vol; f.connect(g).connect(saida); f.start();
+}
+
 // O som de um teste (inspecao.js) nesta peça. Devolve quanto ele dura, ou 0 se o teste é silencioso.
 let doTeste = null;
 export function tocarTeste(teste, est) {
@@ -51,8 +58,10 @@ export function pararTeste() { try { doTeste?.stop(); } catch { } doTeste = null
 
 const botao = document.createElement("button"); botao.type = "button"; botao.id = "sons"; botao.title = "Ligar ou desligar a voz do vendedor, as câmeras, os passos e o som dos lugares";
 const rotulo = () => { botao.textContent = ligados ? "Sons ligados" : "Sons desligados"; botao.setAttribute("aria-pressed", ligados); };
-botao.addEventListener("click", () => {
-  ligados = !ligados; botao.blur(); rotulo(); if (saida) saida.gain.value = ligados ? VOLUME : 0;
-  try { localStorage.setItem(CHAVE, ligados ? "1" : "0"); } catch { }
-});
+function mudar(novo) {
+  ({ ligados, volume } = { ligados, volume, ...novo }); rotulo(); if (saida) saida.gain.value = nivel();
+  try { localStorage.setItem(CHAVE, ligados ? "1" : "0"); localStorage.setItem(CHAVE + ".volume", volume); } catch { }
+}
+export const sons = { gosto: () => ({ ligados, volume }), mudar }; // para a tela de ajustes (ajustes.js)
+botao.addEventListener("click", () => { botao.blur(); mudar({ ligados: !ligados }); });
 rotulo(); addEventListener("load", () => document.getElementById("musica")?.append(botao)); // depois de a música montar a caixa dela
