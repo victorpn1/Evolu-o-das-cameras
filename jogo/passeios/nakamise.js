@@ -59,7 +59,7 @@ const cela = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536],
 // K: { cena, L, T, M, tinta, luzente, noite, tarde, neve, rnd, acaso }. Devolve quem atende e quem compra (para gente.js) e o que não se atravessa.
 export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso }) {
   const mapa = B.textura(pintarAtlas(rnd, acaso)), mLoja = new THREE.MeshBasicMaterial({ map: mapa, vertexColors: true, color: new THREE.Color(1, 1, 1).multiplyScalar(noite ? 1.12 : tarde ? .92 : 1) });
-  const caixas = [], atende = [], compra = [], lotes = new Map(), cor = new THREE.Color();
+  const atende = [], compra = [], lotes = new Map(), cor = new THREE.Color();
   // junta as peças por trecho da rua, para o que está fora da vista não ser desenhado
   let trecho = null; const em = (g, mx, [u, v, w, h], luz = 1, sombra = 0) => { g = g.index ? g.toNonIndexed() : g; const uv = g.attributes.uv, p = g.attributes.position, c = new Float32Array(p.count * 3); g.computeBoundingBox(); const { min, max } = g.boundingBox; for (let i = 0; i < p.count; i++) { uv.setXY(i, u + uv.getX(i) * w, v + uv.getY(i) * h); const n = g.attributes.normal, k = luz * (1 - sombra * (1 - (p.getY(i) - min.y) / Math.max(.001, max.y - min.y))) * (.78 + .22 * Math.max(0, n.getY(i)) + .1 * Math.max(0, n.getZ(i))); c.set([k, k * (noite ? .94 : .97), k * (noite ? .84 : .92)], i * 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); trecho.push(g.applyMatrix4(mx)); };
   function loja(s, i, k, fechada) {
@@ -96,7 +96,7 @@ export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, ne
     T.por(B.telhado(C + 1, FUNDO + 1.9, 1.75, { bico: .12, topo: .86, passos: 6 }), M.cobre, B.matriz(X, 3.5, zm, 0, PI / 2, 0), { metros: 2 }); T.bloco(X, 5.2, zm, .3, .22, C * .86, M.cumeC);
     for (let i = 0; i <= 9; i++) { const z = a + i * LARG; T.bloco(s * (FRENTE + .02), .1, z, .24, 3.3, .22, M.verm); T.bloco(s * (FRENTE - .32), 3.46, z, .5, .5, .1, M.verm); T.por(new THREE.SphereGeometry(.17, 12, 9), globo, B.matriz(s * (FRENTE - .5), 3.18, z)); T.cilindro(s * (FRENTE - .5), 3.3, z, .02, .02, .1, M.ferro);
       if (i < 9) { const f = s * (FRENTE + FUNDO); T.bloco(f, .1, z + 1, .08, 2.1, .9, M.porta); T.bloco(f, 1.5, z + 2.4, .06, .8, 1, M.grade); if (i % 2) { T.bloco(f + s * .22, .25, z + 2.4, .36, .62, .82, mAr); T.cilindro(f + s * .42, .56, z + 2.4, .22, .22, .02, M.ferro, { rz: PI / 2, lados: 14 }); } T.bloco(f, .1, z, .16, 3.3, .14, M.verm); } }
-    caixas.push([Math.min(s * (FRENTE - .1), s * (FRENTE + FUNDO)), Math.max(s * (FRENTE - .1), s * (FRENTE + FUNDO)), a, c]); }
+    }
   // enfeites da estação, em arcos por cima da rua
   const flor = tinta(neve ? 0xffffff : tarde ? 0xe08a5a : 0xf0a8bc, .9), verde = tinta(0x55763c, .9), fio = tinta(0x2f3b52, .6); for (let i = 1; i < QUANTAS; i += 3) { const z = zDaLoja(i) + LARG / 2; for (let k = 0; k < 8; k++) { const f = (u) => [(u * 2 - 1) * (FRENTE - .3), 3.6 + Math.sin(u * PI) * 1.5, z]; T.barra(f(k / 8), f((k + 1) / 8), .035, fio); for (const o of [0, .5]) { const [x, y] = f((k + o) / 8); T.por(new THREE.IcosahedronGeometry(.13, 0), (k + o * 2) % 3 ? flor : verde, B.matriz(x + rnd(-.1, .1), y + rnd(-.16, .05), z + rnd(-.1, .1), rnd(0, 3))); } } }
   // a travessa: calçamento, muretas e uma loja de cada lado ao fundo; a vista para nos prédios
@@ -104,7 +104,7 @@ export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, ne
   for (const s of [-1, 1]) { T.barra([s * (FRENTE + 1.6), .7, zT - .9], [s * (FRENTE + 1.6), .7, zT + .9], .03, M.ferro); T.barra([s * (FRENTE + 1.6), .7, zT - .9], [s * (FRENTE + 1.6), .7, zT - VAO / 2], .03, M.ferro); T.barra([s * (FRENTE + 1.6), .7, zT + .9], [s * (FRENTE + 1.6), .7, zT + VAO / 2], .03, M.ferro); }
   // a lanterna do Kaminarimon
   { const { x, z } = PLANTA.kaminarimon, y = 1.75; T.por(B.geoLanterna(1.6, 3.7, true), new THREE.MeshStandardMaterial({ map: B.texLanterna("雷門", "#c9281c", "#120d0b", "#1c1511"), roughness: .75, emissive: 0xff3a1c, emissiveIntensity: noite ? .5 : .14 }), B.matriz(x, y, z, 0, -PI / 2, 0)); B.fundoDeLanterna(T, x, y, z, 1.6, { ouro: M.ouro, escuro: M.preto }); T.cilindro(x, y + 3.66, z, .8, .9, .24, M.ouro, { lados: 28 }); }
-  return { caixas, atende, compra };
+  return { atende, compra };
 }
 
 // ---------- a cidade em volta: fileiras de prédios com lojas no térreo, na beira do terreno, e a avenida depois do Kaminarimon ----------
