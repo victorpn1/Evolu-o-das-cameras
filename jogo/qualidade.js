@@ -8,11 +8,11 @@ import * as THREE from "three";
 // res: [mínima, máxima] em pixels desenhados por pixel da tela; o jogo anda entre as duas conforme a velocidade
 // sombra: lado do mapa em relação ao da Alta; passo: a sombra de quem se move é refeita a cada tantos quadros (0: só a do que é parado)
 // poca: reflexo no chão molhado; espelho: lado da imagem refletida em relação à da Alta; vez: ela é refeita a cada tantos quadros
-// gente, carros: quanto da rua aparece; perto: até quantos metros a pessoa tem rosto e costuras; miudo: some o que está a mais de tantas vezes o próprio raio
+// gente, carros: quanto da rua aparece; perto: até quantos metros a pessoa tem rosto e tecido; traco: até quantos ela tem dedos, relevo e contorno; miudo: some o que está a mais de tantas vezes o próprio raio
 export const NIVEIS = {
-  baixa: { nome: "Baixa", res: [.5, .75], sombra: .5, passo: 0, poca: false, espelho: .5, vez: 3, gente: .4, carros: .34, perto: 5, miudo: 70 },
-  media: { nome: "Média", res: [.65, 1], sombra: .5, passo: 4, poca: true, espelho: .5, vez: 2, gente: .7, carros: .67, perto: 7, miudo: 160 },
-  alta: { nome: "Alta", res: [.75, 1.5], sombra: 1, passo: 3, poca: true, espelho: 1, vez: 1, gente: 1, carros: 1, perto: 9, miudo: 0 },
+  baixa: { nome: "Baixa", res: [.5, .75], sombra: .5, passo: 0, poca: false, espelho: .5, vez: 3, gente: .4, carros: .34, perto: 5, traco: 2.5, miudo: 70 },
+  media: { nome: "Média", res: [.65, 1], sombra: .5, passo: 4, poca: true, espelho: .5, vez: 2, gente: .7, carros: .67, perto: 7, traco: 3.5, miudo: 160 },
+  alta: { nome: "Alta", res: [.75, 1.5], sombra: 1, passo: 3, poca: true, espelho: 1, vez: 1, gente: 1, carros: 1, perto: 9, traco: 4.5, miudo: 0 },
 };
 const ORDEM = ["baixa", "media", "alta"], CHAVE = "kameraMori.video"; // fora do save: é do computador, não do jogo
 const gosto = { escolha: "auto", medido: "alta" };

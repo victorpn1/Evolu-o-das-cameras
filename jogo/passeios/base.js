@@ -175,6 +175,12 @@ export function ceuELuz(cena, renderer, { hora, tempo, giro = 60, alcance = 40, 
   return { P, sol, dir, ev: P.ev, noite, fechado, corNevoa, u };
 }
 
+// Lugar comprido: o mapa de sombra do sol anda com quem joga ao longo de z, de 4 em 4 m, a partir do centro dado em ceuELuz
+export function solSegue(cena, { sol, dir }, ate) {
+  const c = sol.target.position.clone(), de = c.z, f = new THREE.Vector3();
+  cena.onBeforeRender = (r, _, cam) => { if (!r.shadowMap.needsUpdate) return; cam.getWorldDirection(f); c.z = THREE.MathUtils.clamp(de + Math.round((cam.matrixWorld.elements[14] + Math.sign(f.z) * 16 - 14 - de) / 4) * 4, de, ate); if (c.z === sol.target.position.z) return; sol.target.position.copy(c); sol.position.copy(c).addScaledVector(dir, 90); sol.updateMatrixWorld(); sol.target.updateMatrixWorld(); };
+}
+
 // ---------- vento nas folhas e panos ----------
 function aoVento(m, forca) {
   m.onBeforeCompile = (s) => {

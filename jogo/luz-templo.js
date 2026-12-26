@@ -30,15 +30,16 @@ vec3 ltLe(highp sampler3D c, highp sampler3D d, int i, vec3 p, vec3 n){ vec3 u =
   if (ltG > 0.) { vec3 E = ltLe(ltC[2], ltD[2], 2, ltP + nf * .22, n); iblIrradiance = mix(iblIrradiance, E, ltG); irradiance *= 1. - ltG; radiance = mix(radiance, E * .32, ltG * .8); } }
 #endif
 `;
-// Prepara a luz de uma visita. ligar(cena) entra em todos os materiais que estiverem na cena; pode ser chamada de novo quando chega um modelo.
+// Prepara a luz de uma visita. Há material que é o mesmo em todos os lugares (gente, pombos): descartar() devolve cada um como era, senão a luz daqui iria junto para o próximo lugar.
+//  ligar(cena) entra em todos os materiais que estiverem na cena; pode ser chamada de novo quando chega um modelo.
 export function luzDoTemplo(noite) {
   const nada = () => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; }, v3 = (k) => ["patio", "salao", "portao"].map(n => new THREE.Vector3(...CAIXAS[n][k]));
-  const u = { ltC: { value: [nada(), nada(), nada()] }, ltD: { value: [nada(), nada(), nada()] }, ltA: { value: v3(0) }, ltB: { value: v3(1) }, ltN: { value: [0, 1, 2].map(() => new THREE.Vector3(1, 1, 1)) }, ltT: { value: [1, 1, 1] }, ltLiga: { value: 0 } }, feitos = new Map(), usadas = [];
+  const u = { ltC: { value: [nada(), nada(), nada()] }, ltD: { value: [nada(), nada(), nada()] }, ltA: { value: v3(0) }, ltB: { value: v3(1) }, ltN: { value: [0, 1, 2].map(() => new THREE.Vector3(1, 1, 1)) }, ltT: { value: [1, 1, 1] }, ltLiga: { value: 0 } }, feitos = new Map(), usadas = [], volta = [];
   const pronto = fetch(`${base}templo.json`).then(r => r.json()).then(info => Promise.all(["patio", noite ? "salao-noite" : "salao-dia", noite ? "portao-noite" : "portao-dia"].map(async (n, i) => { const [c, d] = await volume(n, info[n]); u.ltC.value[i] = c; u.ltD.value[i] = d; u.ltN.value[i].set(...info[n].dim); u.ltT.value[i] = info[n].teto; usadas.push(c, d); })).then(() => { u.ltLiga.value = 1; })).catch(e => console.warn("luz do templo", e));
   function vestir(m) {
-    if (!m?.isMeshStandardMaterial) return m; if (feitos.has(m)) return feitos.get(m); const antes = m.onBeforeCompile, chave = m.customProgramCacheKey.bind(m)();
+    if (!m?.isMeshStandardMaterial) return m; if (feitos.has(m)) return feitos.get(m); const antes = m.onBeforeCompile, chaveDe = m.customProgramCacheKey, chave = chaveDe.call(m); volta.push(() => { m.onBeforeCompile = antes; m.customProgramCacheKey = chaveDe; m.needsUpdate = true; });
     m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace("void main() {", CABECA + "void main() {").replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n" + MEIO).replace("diffuseColor.rgb * vColor.rgb;", "diffuseColor.rgb * vColor.rgb * ltFora;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n float ltFora; { LT_PESOS ltFora = (1. - ltS) * (1. - ltG); }"); };
     m.customProgramCacheKey = () => "templo|" + chave; m.needsUpdate = true; feitos.set(m, m); return m;
   }
-  return { pronto, ligar(cena) { cena.traverse(o => { if (!o.isMesh || feitos.has(o.material) && feitos.get(o.material) === o.material) return; if (o.userData.glb && !feitos.has(o.material)) { const c = o.material.clone(); c.onBeforeCompile = o.material.onBeforeCompile; feitos.set(o.material, vestir(c)); } o.material = vestir(o.material); }); }, descartar() { usadas.forEach(t => t.dispose()); } };
+  return { pronto, ligar(cena) { cena.traverse(o => { if (!o.isMesh || feitos.has(o.material) && feitos.get(o.material) === o.material) return; if (o.userData.glb && !feitos.has(o.material)) { const c = o.material.clone(); c.onBeforeCompile = o.material.onBeforeCompile; feitos.set(o.material, vestir(c)); } o.material = vestir(o.material); }); }, descartar() { usadas.forEach(t => t.dispose()); volta.splice(0).forEach(f => f()); feitos.clear(); } };
 }

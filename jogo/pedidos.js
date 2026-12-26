@@ -24,13 +24,13 @@ export const FUNDOS = { parque: ["Castelo de Hirosaki", "Ponte vermelha"], santu
 // Quem pede retratos. tipo: o corpo (corpos.js); cores: as da roupa; jeito: como reconhecer a pessoa de longe.
 // escolhe: { lugar: [fundo, por quê] }, onde a pessoa tem um fundo só dela; nos outros lugares ele é sorteado (FUNDOS).
 export const PESSOAS = {
-  aoi: { nome: "Aoi", tipo: "q0", cores: { cor: 0x2f5d8c, acento: 0xf2f0e6, estampa: 6 }, jeito: "quimono azul de bolinhas brancas", motivo: "É para a minha avó. Este quimono era dela.",
+  aoi: { nome: "Aoi", tipo: "aoi", cores: { cor: 0x2f5d8c, acento: 0xf2ecdc, estampa: 6 }, jeito: "quimono azul de bolinhas brancas", motivo: "É para a minha avó. Este quimono era dela.",
     escolhe: { templo: ["Salão do Sensō-ji", "Minha avó casou aqui, com este mesmo quimono."], santuario: ["Portões vermelhos", "Azul com vermelho. A minha avó aprovaria."] } },
-  kenta: { nome: "Kenta", tipo: "jovem", cores: { cor: 0xd8a03c, calca: 0x2b3448, estampa: 0 }, jeito: "moletom amarelo e mochila", motivo: "É para a capa do meu primeiro disco. Vai ter umas doze cópias.",
+  kenta: { nome: "Kenta", tipo: "kenta", cores: { cor: 0xe8a92e, calca: 0x33466b, estampa: 0 }, jeito: "moletom amarelo e fones vermelhos", motivo: "É para a capa do meu primeiro disco. Vai ter umas doze cópias.",
     escolhe: { shibuya: ["Cruzamento de Shibuya", "O disco se chama \"Sinal Aberto\". Precisa do cruzamento."], rio: ["Ponte de ferro", "Eu ensaio debaixo dessa ponte. O eco ajuda."] } },
   fujita: { nome: "Sra. Fujita", tipo: "senhora", cores: { cor: 0x9a5a5a, calca: 0x4a3f4a, estampa: 0 }, jeito: "cardigã cor de vinho, óculos e cabelo grisalho", motivo: "Faço oitenta anos este mês. Quero uma foto que não seja de documento.",
     escolhe: { parque: ["Castelo de Hirosaki", "Eu brincava aqui quando menina. O castelo não envelheceu nada."], templo: ["Pagode de cinco andares", "Eu vi levantarem esse pagode de novo, em 1973. Trouxe os filhos para olhar."] } },
-  okada: { nome: "Sr. Okada", tipo: "senhor", cores: { cor: 0xcfdcea, calca: 0x3a3a34, estampa: 2 }, jeito: "camisa xadrez clara e chapéu marrom", motivo: "Minha esposa tirou a última, faz dez anos. Já passou da hora.",
+  okada: { nome: "Sr. Okada", tipo: "okada", cores: { cor: 0xdbe5ee, calca: 0x4a4640, estampa: 2 }, jeito: "suspensórios vermelhos, bengala e chapéu marrom", motivo: "Minha esposa tirou a última, faz dez anos. Já passou da hora.",
     escolhe: { shibuya: ["Estátua do Hachikō", "Era aqui que eu esperava a minha esposa. Ela sempre atrasava."], mar: ["Trem verde", "Era o trem dos nossos domingos."] } },
   naomi: { nome: "Naomi", tipo: "executiva", cores: { cor: 0x7a2f3a, calca: 0x7a2f3a, estampa: 0 }, jeito: "terno vinho e pasta", motivo: "Vou abrir o meu escritório e preciso de um retrato para a porta.",
     escolhe: { rio: ["Torre", "O escritório fica daquele lado do rio. A torre é a nossa vizinha."], shibuya: ["Cruzamento de Shibuya", "Todo cliente meu passa por aqui."] } },

@@ -44,7 +44,7 @@ const PATIO = [-32.4, 26.4, -17.2, 47.6];
 export function montar({ cena, renderer, sit }) {
   const noite = sit.hora === "noite", tarde = sit.hora === "tarde", neve = sit.tempo === "neve", chuva = sit.tempo === "chuva", est = sit.estacao;
   const acaso = gerador(145), rnd = (a, b) => a + acaso() * (b - a), L = B.criarLotes(cena), anim = [];
-  const ceu = B.ceuELuz(cena, renderer, { hora: sit.hora, tempo: sit.tempo, giro: tarde ? 235 : 118, alcance: 52, centro: [-6, 0, 14], mudar: noite ? { alto: 0x070b18, meio: 0x161c30, hor: 0x54494f, amb: .6 } : {} }); // o céu da noite é o que se vê da varanda
+  const ceu = B.ceuELuz(cena, renderer, { hora: sit.hora, tempo: sit.tempo, giro: tarde ? 235 : 118, alcance: 52, centro: [-6, 0, 14], mudar: noite ? { alto: 0x070b18, meio: 0x161c30, hor: 0x54494f, amb: .6 } : {} }); B.solSegue(cena, ceu, 160); // o céu da noite é o que se vê da varanda; o sol alcança a Nakamise inteira
 
   // ---------- materiais ----------
   const uma = (f) => { const m = new Map(); return (...a) => { const k = a.join(); if (!m.has(k)) m.set(k, f(...a)); return m.get(k); }; }, tinta = uma(B.mat), luzente = uma(B.aceso); // a mesma cor é sempre o mesmo material, e vira uma malha só
