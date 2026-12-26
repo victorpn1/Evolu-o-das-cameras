@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import * as B from "./base.js";
 import { abrir, CARROS } from "../carros3d.js";
+import { rodar } from "../rodas.js";
 import { criarVending, MAQUINAS } from "../vending3d.js";
 
 const SIMPLES = { "kei-caminhao": "van", "kei-van": "kei", taxi: "taxi", "cupe-70": "cupe", drift: "cupe", "farol-escamoteavel": "cupe" };
@@ -39,7 +40,7 @@ export function criarProntos(cena, { noite = false } = {}) {
     const g = new THREE.Group(); cena.add(g);
     espera.push(abrir(nome).then(modelo => {
       if (!modelo) { const L = B.criarLotes(g); B.carro(L, 0, 0, 0, 0, SIMPLES[nome] || "sedan", cor ?? simples, { noite }); L.fechar(); return; }
-      const o = modelo.clone(), l = luzesDe(nome, modelo); veste(o, cor); g.add(o); const s = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.6).rotateX(-Math.PI / 2), mSombra); s.position.y = .015; g.add(s);
+      const o = modelo.clone(), l = luzesDe(nome, modelo); veste(o, cor); rodar(o); g.add(o); const s = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.6).rotateX(-Math.PI / 2), mSombra); s.position.y = .015; g.add(s);
       if (noite) for (const [pts, m, t] of [[l.frente, mFarol, .7], [l.tras, mTras, .5]]) for (const p of pts) { const q = new THREE.Sprite(m); q.position.set(...p); q.scale.setScalar(t); g.add(q); }
       if (l.teto) { const t = new THREE.Mesh(cubo, mTaxi); t.position.copy(l.teto[0]); t.scale.set(l.teto[1].x + .015, .07, l.teto[1].z + .015); g.add(t); }
     }));

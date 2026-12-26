@@ -263,7 +263,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
       for (const o of carros) { if (o === c || !o.g.visible) continue; const x = o.g.position.x - g.position.x, z = o.g.position.z - g.position.z, frente = x * ux + z * uz; if (frente > 0 && frente < 26 && Math.abs(x * uz - z * ux) < 1.7) alvo = Math.min(alvo, Math.sqrt(5 * Math.max(0, frente - (c.g.userData.comprimento + o.g.userData.comprimento || 8.8) / 2 - 1))); }
       c.v = alvo > c.v ? Math.min(alvo, c.v + 2.4 * dt) : Math.max(alvo, c.v - 9 * dt); if (c.v < .03) c.v = 0;
       c.s += c.v * dt; if (c.s > k.L - EIXO) { g.visible = false; c.espera = 1.5 + c.vez % 3; continue; }
-      porNoCaminho(c); for (const r of g.userData.rodas || []) r.rotation.z -= c.v * dt / .32;
+      porNoCaminho(c);
     }
   }
 
