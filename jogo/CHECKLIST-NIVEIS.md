@@ -10,7 +10,7 @@ Regra do Victor (24/12/2026): todo ambiente novo, ou outra obra grande, sai em d
 |---|---|---|
 | O que é feito | Com a ficha validada, planta e volumes simples no tamanho certo, com a chegada, o caminho do jogador e a saída. Em lugar real, o mapa e as fotos usadas | Material, objetos, rastros, luz, som, movimento, gente e reações |
 | O que o Victor recebe | Umas quatro imagens na altura dos olhos | Prévia para andar pelo lugar |
-| O que vale conferir | T1, T11, T13, T17 a T20, T23, N10, N11, N14, N15 e N19 | Todos os itens |
+| O que vale conferir | T1, T11, T13, T17 a T20, T23, T24, N10, N11, N14, N15 e N19 | Todos os itens |
 | O que ainda pode faltar | Textura, detalhe, luz final, som e gente | Nada |
 | Mudança de ideia | Barata: é só mover volumes | Cara: pode pedir nova gravação da luz |
 
@@ -28,8 +28,8 @@ A referência de construção é o que já ficou bom: a **rua da loja** e o **in
 
 ## Como conferir
 1. `node ferramentas/rever-nivel.js /tmp/revisao shibuya:manha mar:tarde` fotografa a chegada e os pontos mais afastados, nos quatro lados, na altura dos olhos. Para um ponto certo: `--em=x,z`. Para a loja e a rua dela, tire as fotos no próprio jogo.
-2. Olhe **cada** vista, também uma para cima e uma para o chão, e em cada hora em que o lugar abre.
-3. Marque cada item (T1 a T23, N1 a N20): passa, reprova (com o número da vista) ou não se aplica.
+2. Olhe **cada** vista, também uma para cima e uma para o chão, e em cada hora em que o lugar abre. Dê a volta em cada marco: atrás e dos lados também contam. Olhe as pessoas de perto, paradas e andando.
+3. Marque cada item (T1 a T24, N1 a N23): passa, reprova (com o número da vista) ou não se aplica.
 4. No passo 2, um só N reprova o lugar; no passo 1, só os N listados nele. O que reprova se conserta; o que ficar, escreva no PR.
 
 ## Tem que ter
@@ -49,11 +49,12 @@ A referência de construção é o que já ficou bom: a **rua da loja** e o **in
 - **T10. Encaixe como na vida real.** Tatame, azulejo, telha e porta seguem a medida e a montagem reais.
 - **T11. Proporção do lugar real.** Lugar baseado em um real segue a planta dele: larguras, distâncias e direções medidas no mapa (plugin do Mapbox) e conferidas em fotos. Se algo precisar encurtar, encurta por igual e fica anotado na ficha. Quem conhece tem de reconhecer.
 - **T12. Chão com história.** Emenda, borda, sujeira, sombra, e troca de material onde muda o uso.
+- **T24. As peças que identificam o lugar real.** Antes de construir, listar pelas fotos o que há em cada parte: estátuas, portões, lanternas, placas, jardins. A lista entra na ficha, e o que ficar de fora é dito ali.
 
 ### Olhar
 - **T13. Três distâncias em cada vista.** Algo a menos de 3 m, o assunto no meio e um fundo.
 - **T14. Luz com origem e intenção.** Dá para dizer de onde vem, e o ponto mais claro mostra para onde ir.
-- **T15. Sombra suave que assenta os objetos no chão.**
+- **T15. Sombra suave que assenta objetos e pessoas no chão.**
 - **T16. Cor com comando.** Base calma, e a cor forte só no que importa.
 - **T17. Cheio e vazio.** Um respiro para o olho descansar entre os cantos cheios.
 
@@ -81,13 +82,14 @@ Um só destes reprova o lugar. Entre parênteses, onde o erro já apareceu.
 - **N7. Luz ou sombra sem explicação** (canto do teto da casa).
 - **N8. Sombra preta ou serrilhada** (parede da loja).
 - **N9. Interior que é uma caixa escura.**
+- **N21. Luz que destoa dos outros ambientes.** Bonita sozinha não basta: comparar lado a lado com a rua e a loja, na mesma hora do dia (casa nova).
 
 ### Espaço
 - **N10. Rua sem fim.** Nenhuma vista termina em névoa ou chão vazio na altura dos olhos. Fecha com curva, cruzamento, prédio, viaduto ou serra. Mar, rio e céu acima dos telhados são fundo de verdade.
 - **N11. Ilha no vazio.** Atrás da primeira fileira de prédios há outra, e depois o horizonte, em toda direção que se vê.
 - **N12. Prédio caixote.** A menos de uns 25 m, todo prédio tem entrada, janela com moldura, beiral, calha ou cano, ar-condicionado, placa ou número. Casa japonesa tem muro, portão, entrada (genkan), telhado de telha, varal ou vaso. Os fundos também contam, se dá para chegar lá.
 - **N13. Vitrine de foto chapada** ao alcance do jogador.
-- **N14. Chão liso e vazio** maior que uns 4 × 4 m sem motivo.
+- **N14. Vazio sem motivo.** Nenhum chão vazio maior que uns 4 × 4 m, mesmo com textura boa, também atrás e ao lado do marco. Árvores soltas não preenchem: pedem canteiro, arbusto, banco, caminho ou gente. Área aberta na vida real ganha o uso que tem lá (atrás e ao lado do Sensō-ji).
 - **N15. Parede invisível.** O limite é grade, obra, água ou cancela.
 
 ### Comportamento
@@ -96,6 +98,8 @@ Um só destes reprova o lugar. Entre parênteses, onde o erro já apareceu.
 - **N18. Som em ritmo fixo,** sem relação com o que se vê.
 - **N19. O mesmo lugar com duas caras.** De longe e de perto, é o mesmo modelo (Fuji, Sensō-ji).
 - **N20. Enfeite sem história.** Se não dá para dizer quem deixou aquilo ali, sai.
+- **N22. Pessoa com defeito.** Preta, sem sombra ou deslizando: o pé que pisa fica parado no chão (Shibuya e Sensō-ji).
+- **N23. Lugar onde não dá para andar.** Entrar pela porta, andar até cada canto e sair, com o teclado, antes de mostrar (casa nova).
 
 ## Cada nível
 
@@ -108,7 +112,7 @@ Como cada lugar deve ficar. Nem tudo já existe no jogo.
 | Casa | Descanso | Silêncio, luz quente, marcas do que o jogador fez no dia | Cara de hotel ou de mostruário |
 | Oficina | Respeito pelo ofício | Conserto pela metade, ferramentas gastas, peças separadas em potinhos | Bancada vazia, ferramenta alinhada de enfeite |
 | Shibuya | Energia, multidão | Ondas de gente no verde, telões, muito contraste entre dia e noite | Cruzamento vazio, multidão andando igual |
-| Sensō-ji | Reverência | Nakamise cheia, fumaça do incenso, calma perto do salão | O mesmo barulho em todo lugar |
+| Sensō-ji | Reverência | Nakamise cheia, estátuas dentro do portão, fumaça do incenso, calma perto do salão | O mesmo barulho em todo lugar, pátio vazio com árvores soltas |
 | Santuário e Chureito | Conquista | Subida quieta, vento nas árvores, vista escondida até o fim da escada | Fuji entregue logo na chegada |
 | Parque de Hirosaki | Encanto | Pétalas na água, toalha de piquenique, famílias | Árvores iguais em fila, gramado vazio |
 | Rio Sumida | Respiro | Barco lento, luz na água, alguém pescando ou correndo | Pressa, margem de concreto liso |
