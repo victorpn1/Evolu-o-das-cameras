@@ -22,8 +22,8 @@ const CARRO_LONGE = 420;
 // Aviso sonoro dos semáforos: o trecho que se repete cabe um número inteiro de chamados, para o ritmo não tropeçar na emenda.
 const CUCO = { nome: "semaforo-1", vol: .32, laco: 4.5 }, PINTINHO = { nome: "semaforo-2", vol: .24, laco: 5.04 };
 const LUGARES = {
-  // no subsolo: o reator das lâmpadas, o ar-condicionado mais alto embaixo de cada um, e a rua e o trem, que chegam só pelo forro
-  loja: { musica: LOJA, fundos: { loja: 1, ar: .6, cidade: [.09, 260] }, soltos: [[["trem"], .34, 40, 95, 230], [["carro-1", "carro-2"], .1, 25, 70, 200]], piso: "madeira",
+  // no subsolo: o reator das lâmpadas, o ar-condicionado mais alto embaixo de cada um, e a rua e um trem raro, que chegam só pelo forro. O relógio é mudo: som em ritmo fixo cansa
+  loja: { musica: LOJA, fundos: { loja: 1, ar: .6, cidade: [.09, 260] }, soltos: [[["trem"], .24, 110, 240, 230]], piso: "madeira",
     ouvir: (x, z) => ({ ar: .3 + .7 * Math.max(...ARES.map(([a, b]) => Math.exp(-((a - x) ** 2 + (b - z) ** 2) / 2.2))) }) },
   escada: { musica: LOJA, fundos: { cidade: .35 }, soltos: [], sinal: PINTINHO, piso: "pedra" }, // a música abafa conforme se sobe (andar)
   rua: { musica: "rua", fundos: { cidade: .4, multidao: .45 }, sinal: PINTINHO, soltos: [[["carro-1", "carro-2"], .13, 14, 34, CARRO_LONGE], [["trem"], .3, 45, 90]], piso: "pedra" },
@@ -176,14 +176,12 @@ addEventListener("som:lugar", e => {
   passeio = e.detail?.lugar ? e.detail : null;
   if (passeio) entrar("passeio:" + passeio.lugar, receita(passeio)); else lugar = null; // andar() acha o lugar no próximo quadro
 });
-let taque = false; // o relógio da loja: um segundo tique, o outro taque
 addEventListener("som:efeito", e => {
   const { nome, ligado } = e.detail || {};
   if (nome === "cancela") { extras = ligado ? { cancela: .35 } : {}; if (atual) ajustarFundos({ ...atual.fundos, ...extras }); }
   else if (nome === "trem") soltar("trem-perto", .8);
   else if (nome === "fogo") soltar(`fogo-${1 + Math.floor(Math.random() * 3)}`, sorteio(.6, .9), { lado: sorteio(-.4, .4), tom: sorteio(.9, 1.1) });
   else if (nome === "correio") soltar("correio", .7);
-  else if (nome === "tique") soltar("tique", e.detail.vol, { desde: (taque = !taque) ? 0 : .5, dura: .3, lado: e.detail.lado });
   else if (nome === "acender") soltar("acender", .5);
   else if (nome === "sino") soltar("sino-templo", .6);
 });

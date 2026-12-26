@@ -1485,7 +1485,7 @@ function virarParaQuemFala(cam, dt) { // um pouco abaixo do rosto, para sobrar e
 }
 function andarVendedor(dt) {
   vendedor.andar(dt, camera); conversa.andar(dt);
-  if (USO.andar(dt, ABRE + SAVE.minutos) && camera.position.z < 0) { const q = USO.relogio, d = q.distanceTo(camera.position); if (d < 3.2) dispatchEvent(new CustomEvent("som:efeito", { detail: { nome: "tique", vol: .5 * (1 - d / 3.2) ** 2, lado: .4 } })); }
+  USO.andar(dt, ABRE + SAVE.minutos);
   if (SAVE.conversa?.fotoDaLoja && !USO.temFoto() && !conversa.aberta()) USO.pendurarFoto().then(atualizarSombras); // a foto de 1974 no prego vazio
   vendedor.apressar(fechou(SAVE));
   if (conversa.aberta()) virarParaQuemFala(camera, dt); else if (!cumprimentou && !segurando && (controles.isLocked || arrasto) && camera.position.distanceTo(vendedor.rosto) < 3) {

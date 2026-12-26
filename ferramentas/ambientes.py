@@ -226,15 +226,6 @@ def s_porta():
     solto("porta", sala(montar(1.6, [(.02, g(1, 1)), (.13, g(1.19, .7)), (.27, g(1, .55)), (.42, g(1.19, .35)), (.6, g(1, .18))]), .3, .2), .5)
 
 
-def s_tique():
-    """O tique e o taque de um relógio de parede a pilha: dois arquivos em um, a cada .5 s."""
-    def bate(hz, f):
-        t = seg(.09)
-        corpo = sum(a * np.sin(2 * np.pi * h * t) * np.exp(-t / d) for h, a, d in ((hz, 1, .006), (hz * 1.62, .6, .004), (hz * .31, .5, .014)))
-        return f * (corpo + passa(ruido(.09), "band", [2500, 9000]) * np.exp(-t / .0016) * .5)
-    solto("tique", sala(montar(1, [(.02, bate(2350, 1)), (.52, bate(2050, .85))]), .12, .12), .5)
-
-
 def s_furin():
     """Fūrin, o sino de vidro da varanda, quando venta."""
     g = lambda f: f * sino([(2790, 1, .9), (2806, .7, .8), (6900, .35, .3), (11200, .12, .1)], 2.4)

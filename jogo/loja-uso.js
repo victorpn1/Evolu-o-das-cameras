@@ -149,16 +149,14 @@ export function montarUsoDaLoja({ cena, M, peca, junto, mat, caixa, plano, tubos
     foto.position.set(XD - .0195, 1.52, -5.22); foto.rotation.set(0, -meia, .012, "YXZ"); cena.add(foto); return foto;
   }
 
-  let t = 0, seg = -1;
+  let t = 0;
   const uso = {
     comprada, pendurarFoto, temFoto: () => !!foto,
-    // minutosDoDia: a hora do jogo, em minutos; devolve true quando o ponteiro dos segundos pula, para o tique-taque
+    // minutosDoDia: a hora do jogo, em minutos
     andar(dt, minutosDoDia) {
       relogioDoVento.value = (t += dt) % 1000; const s = Math.floor(t) % 60, q = t % 1, pulo = q < .09 ? Math.sin(q / .09 * Math.PI * 1.5) * .25 + q / .09 : 1; // o ponteiro passa um pouco e volta
       segundos.rotation.z = -(s - 1 + pulo) * Math.PI / 30; const m = minutosDoDia + s / 60; minutos.rotation.z = -m * Math.PI / 30; horas.rotation.z = -m * Math.PI / 360;
-      const virou = s !== seg; seg = s; return virou;
     },
-    relogio: rel.position,
   };
   uso.andar(0, minutosDoDia); return uso;
 }
