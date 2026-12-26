@@ -95,6 +95,11 @@ Números em `SURPRESAS` (`estoque.js`). As raras por engano do junk são à part
 A fileira da frente de cada armário mistura câmeras e lentes do site, e as lentes em pé no fundo também são do estoque: tudo dá para pegar e testar.
 Cada peça tem a sua etiqueta, com o nome, a nota em japonês (美品, 良品, 並品, ジャンク) e o preço. As etiquetas são desenhadas em poucas texturas grandes (`montarEtiquetas`).
 Os caixotes de junk ficam numa bancada baixa, inclinados para o corredor, para dar para ver dentro.
+
+**Física dos caixotes** (`fisica.js`, motor Rapier 0.19.3 em `vendor/rapier/`): as peças dos dez caixotes têm peso e forma. Antes de a loja
+aparecer, elas caem e se acomodam (uns 0,5 s); depois, tirar, devolver ou remexer (tecla R) mexe só com aquele caixote, e a pilha volta a dormir.
+Parada, não custa nada. `?fisica=0` no endereço desliga, para comparar. Câmera nova com modelo 3D: rode `ferramentas/cascos.js`, que grava o
+contorno dela em `cascos.js` (sem isso, vale a caixa simples da provisória).
 Peça junk ou com marcas de uso aparece empoeirada, e lente com fungo ou névoa tem o vidro um pouco leitoso: é a pista para testar contra a luz.
 O sorteio dá mais peso às peças antigas (antes de 1980 valem 6, até 1995 valem 4, até 2008 valem 1,5, depois 0,5 e 0,3),
 então a loja tem mais câmera de filme que digital. Os armários de DSLR e mirrorless têm menos câmeras e mais lentes.

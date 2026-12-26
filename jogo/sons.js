@@ -5,7 +5,7 @@
 // O botão "Sons" fica ao lado da música, e a escolha é salva no navegador.
 const CHAVE = "kameraMori.sons";
 const NOMES = ["irasshaimase", "arigatou", "arigatou-gozaimashita", "disparo-espelho", "disparo-espelho-lento", "disparo-central", "disparo-central-lento",
-  "foto-espelho", "foto-cortina", "foto-compacta", "flash", "mudo", "palma-1", "palma-2"];
+  "foto-espelho", "foto-cortina", "foto-compacta", "flash", "mudo", "palma-1", "palma-2", "toque-1", "toque-2", "toque-3", "remexer"];
 const VOLUME = .8;
 let ligados = true, volume = 1; try { ligados = localStorage.getItem(CHAVE) !== "0"; volume = Math.min(1, Math.max(0, parseFloat(localStorage.getItem(CHAVE + ".volume") ?? 1))) || 0; } catch { }
 const nivel = () => ligados ? VOLUME * volume ** 2 : 0; // ao quadrado, como na música: o meio da barra soa como metade
@@ -34,6 +34,12 @@ export function tocar(nome, quem) {
     boca = setInterval(() => { const fim = i * 130 > ms - 450; quem.falar(fim ? "" : letras[i++ % letras.length]); if (fim) clearInterval(boca); }, 130);
   }
   return ms;
+}
+
+// Batida curta, com volume e altura próprios, sem mexer no resto (peças do caixote de junk).
+export function tocarLeve(nome, vol = 1, altura = 1) {
+  const a = audios[nome]; if (!a || !ligados) return;
+  const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = a; f.playbackRate.value = altura; g.gain.value = vol; f.connect(g).connect(saida); f.start();
 }
 
 // O som de um teste (inspecao.js) nesta peça. Devolve quanto ele dura, ou 0 se o teste é silencioso.

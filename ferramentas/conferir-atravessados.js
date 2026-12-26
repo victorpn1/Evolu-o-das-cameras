@@ -15,10 +15,13 @@ function conferir(FOLGA) {
     lista.push({ nome, dono, movel: /^(móvel|plano)/.test(nome) && (!/figura/.test(nome) || +nome.split(' ').pop() > 1.5), c: centro, eixos, meias, r });
   };
   let solto = 0;
+  // as peças dos caixotes de junk se encostam em qualquer posição: quem confere é a própria física, com a forma exata (jogo/fisica.js)
+  const daFisica = new Set(loja.fisica?.pecas.map(k => k.id));
   const T = (x, y, z, sx, sy, sz) => new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion(), new V(sx, sy, sz));
   for (const [k, l] of Object.entries(inst)) if (!k.startsWith("v_")) l.forEach((it, i) => {
     // peça escondida (um modelo 3D entrou no lugar) não conta
     const mi = new THREE.Matrix4(); loja.malhasInst[k].getMatrixAt(i, mi); if (Math.abs(mi.determinant()) < 1e-15) return;
+    if (it.id >= 0 && daFisica.has(it.id)) return;
     if (k === "saco" && it.id < 0) return; // plástico solto e mole, que se acomoda entre as peças
     if (it.dono === "móvel") return void poe("móvel " + k, "s" + solto++, it.m);
     const dono = it.id >= 0 ? "i" + it.id : it.dono ? "e" + it.dono : "s" + solto++;
@@ -31,7 +34,7 @@ function conferir(FOLGA) {
     else if (k === "etiqueta") poe(k, dono, it.m, [.5, .5, 0]);
     else poe(k, dono, it.m);
   });
-  const glb = new Set(); for (const p of pegaveis) { glb.add(p); const c = p.userData.caixa; if (!c) continue; c.updateWorldMatrix(true, false); const g = c.geometry.parameters; poe("glb " + p.userData.ficha, "g" + lista.length, c.matrixWorld, [g.width / 2, g.height / 2, g.depth / 2]); }
+  const glb = new Set(); for (const p of pegaveis) { glb.add(p); const c = p.userData.caixa; if (!c || p.userData.fisica) continue; c.updateWorldMatrix(true, false); const g = c.geometry.parameters; poe("glb " + p.userData.ficha, "g" + lista.length, c.matrixWorld, [g.width / 2, g.height / 2, g.depth / 2]); }
   // peças dos móveis (aço, vidro, madeira) se encaixam de propósito: só contam contra o resto
   const anda = (o) => {
     if (glb.has(o) || o === loja.camera || o === loja.vendedor?.no || o.isInstancedMesh) return; // o vendedor se mexe e as partes do corpo dele se encaixam
@@ -65,6 +68,7 @@ function conferir(FOLGA) {
     if (f < (fino ? .0006 : FOLGA)) continue;
     const ch = [a.dono, b.dono].sort().join("|"), v = pares.get(ch); if (!v || v.f < f) pares.set(ch, { f, a: [a.nome, b.nome].sort(), p: a.c.toArray().map(x => +x.toFixed(2)), q: b.c.toArray().map(x => +x.toFixed(2)) });
   }
+  for (const x of loja.fisica?.atravessadas(FOLGA) || []) pares.set("física" + pares.size, { f: x.f, a: x.a.sort().map(n => "junk:" + n), p: x.p.map(v => +v.toFixed(2)), q: [] });
   return [...pares.values()];
 }
 module.exports = { conferir };
