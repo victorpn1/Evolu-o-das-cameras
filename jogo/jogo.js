@@ -35,7 +35,7 @@ import { montarTecnica } from "./tecnica3d.js";
 import { porObjetos, LOJA } from "./objetos3d.js";
 import { criarVendedor } from "./vendedor.js";
 import { montarVidaDaLoja } from "./loja-vida.js";
-import { desenharEtiqueta as escreverEtiqueta, ETIQUETA, criarPapeis, criarLivros, aMao } from "./papeis.js";
+import { desenharEtiqueta as escreverEtiqueta, ETIQUETA, criarPapeis, criarLivros, aMao, versoLiso } from "./papeis.js";
 import { tocar, pararTeste, tocarTeste } from "./sons.js";
 import * as ambiente from "./ambiente.js";
 import { desenharAssistencia, avaliarMinha, falaLaudo, TECNICO } from "./assistencia.js";
@@ -303,7 +303,8 @@ function peca(tipo, base, px, py, pz, sx, sy, sz, cor, id = -1, rot = null, marc
   inst[tipo].push({ m: base.clone().multiply(_p), cor, id, suj: sujeira, vid: vidroRuim, marca, dono });
 }
 let dono = 0, donos = 0; // partes de um mesmo objeto só de enfeite: ferramentas/conferir-atravessados.js não compara umas com as outras
-function junto(fazer) { const antes = dono; dono ||= ++donos; const r = fazer(); dono = antes; return r; }
+function junto(fazer, movel) { const antes = dono; dono ||= movel ? "móvel" : ++donos; // movel: parte de um móvel, encaixada nele de propósito (só importa para ferramentas/conferir-atravessados.js)
+  const r = fazer(); dono = antes; return r; }
 // Câmera provisória (enquanto não há .glb), com a forma do tipo dela (provisorias.js). A lente aponta para +z local.
 // Formas: slr, rf, compacta, dslr, mirrorless, medio (caixote estilo Hasselblad), tlr (duas lentes).
 const ITENS = {}; // id do item → câmera do estoque que ele representa
@@ -373,7 +374,7 @@ function montarEtiquetas() {
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     geo.setIndex(idx); geo.computeVertexNormals();
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.flipY = true;
-    const malha = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, roughness: .9, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .2 }));
+    const malha = new THREE.Mesh(geo, versoLiso(new THREE.MeshStandardMaterial({ map: tx, roughness: .9, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .2 })));
     malha.receiveShadow = true; cena.add(malha);
   }
 }

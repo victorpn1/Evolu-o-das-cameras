@@ -89,6 +89,11 @@ const AVISOS = {
   troca: [1.5, CREME, [["下取り", .34, .44, V], ["TROCAMOS SUA CÂMERA", .1, .66, P], ["まずは見せてください", .12, .86, P]]],
 };
 const CARTAZES = [["MORI FILM 100", "夏をのこそう", "#0f6b4a"], ["森写真コンテスト", "第三十二回", "#8c1d1d"], ["MORI 35", "ポケットに、旅を。", "#20386e"], ["カメラの森", "創刊五十年", "#a5681b"], ["モノクロの夜", "写真展", "#1b1b1d"], ["星を撮る", "MORI LENS 50", "#24305e"]];
+// papel visto por trás não mostra a letra ao contrário: é liso
+export function versoLiso(m) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(.74, .71, .64);").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n if (!gl_FrontFacing) totalEmissiveRadiance = vec3(0.);"); };
+  m.customProgramCacheKey = () => "verso"; return m;
+}
 const NC = 512, COLS = 6;
 export function criarPapeis(cena) {
   const nomes = [...Object.keys(AVISOS), ...CARTAZES.map((_, i) => "cartaz" + i)], LIN = Math.ceil(nomes.length / COLS), cv = document.createElement("canvas"); cv.width = NC * COLS; cv.height = NC * LIN;
@@ -112,7 +117,7 @@ export function criarPapeis(cena) {
     fechar() {
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-      const malha = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, roughness: .85, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .08 })); malha.receiveShadow = true; malha.userData.nome = "papéis"; cena.add(malha); return malha;
+      const malha = new THREE.Mesh(geo, versoLiso(new THREE.MeshStandardMaterial({ map: tx, roughness: .85, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .08 }))); malha.receiveShadow = true; malha.userData.nome = "papéis"; cena.add(malha); return malha;
     },
   };
 }

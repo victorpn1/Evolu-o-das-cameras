@@ -122,10 +122,10 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
   // ---------- balcão: cheio dos dois lados, livre onde entram as suas peças ----------
   {
     const y = .982, z0 = -5.25;
-    // teles grandes em pé, amarradas com barbante: já têm dono
+    // teles grandes em pé, juntas: já têm dono
     const tele = (x, z, a, r, h, anel) => { teleObjetiva(mat(x, y, z, x * z * 9), r, a, h > 0x808080); tubo(r * 1.07, .016, x, y + a - .012, z, ESCURO); tubo(r * .9, .003, x, y + a + .004, z, 0x2c2e32); tubo(r * 1.03, .004, x, y + a - .03, z, anel); };
     junto(() => { [[1.02, -5.33, .2, .038, 0x232427, 0xc9a24a], [1.02, -5.435, .26, .043, 0xa9a69b, 0x3b7a4b], [1.02, -5.545, .29, .045, 0x1b1c1f, 0xc4231a], [1.02, -5.65, .24, .04, 0x3a3c41, 0xe9e6dc]].forEach(a => tele(...a));
-    for (const d of [-1, 1]) bloco(.003, .005, .41, 1.02 + d * .049, y + .125, -5.49, 0xf4f0e4); for (const z of [-5.284, -5.696]) bloco(.101, .005, .003, 1.02, y + .125, z, 0xf4f0e4); });
+    tubo(.0372, .004, 1.02, y + .098, -5.33, 0xc9a77a); }); // o elástico do cartão
     papeis.por("vendido", .105, 1.024, y + .1, -5.279, .05, .06, 0, .01);
     tubo(.03, .062, 1.3, y, -5.7, 0x6f8478); tubo(.026, .002, 1.3, y + .0605, -5.7, 0x7a6a2c);                 // o chá, frio
     tubo(.052, .008, 1.17, y, -5.71, 0xe9e6dc); tubo(.032, .011, 1.17, y + .0085, -5.71, 0xb87a3a);               // o biscoito de arroz

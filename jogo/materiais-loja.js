@@ -34,6 +34,7 @@ export function gastar(m, { risco = .1, sujo = .16, canto = .35, raspa = 0xfffff
 }
 
 // Vidro: dedo na altura da mão, passada de pano, pó acumulado embaixo; em cima das prateleiras, uma camada fina de pó.
+// Onde está limpo fica mais limpo que antes: na média, o preto dos armários é o mesmo.
 export function vidroUsado(m) {
   const f = abrir();
   m.onBeforeCompile = (s) => {
@@ -42,8 +43,8 @@ export function vidroUsado(m) {
       .replace("#include <color_fragment>", `#include <color_fragment>
       { float b; vec2 q = gsUv(b); float d = texture2D(gsMarcas, q * 1.43).b, n = texture2D(gsMarcas, q * .5 + .3).g, h = gsM.y;
         float deitado = step(.5, abs(gsN.y)), altura = .3 + .9 * smoothstep(.7, .95, h) * (1. - smoothstep(1.35, 1.6, h));
-        float marca = mix(d * altura * 1.2 + smoothstep(.5, .85, n) * .025, .02 + d * .4 + smoothstep(.35, .8, n) * .09, deitado);
-        diffuseColor.a = clamp(diffuseColor.a + marca * .55, 0., .75); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .94, .92), clamp(marca * 2., 0., 1.)); gsLiso = marca * .9; }`)
+        float marca = mix(d * altura * 1.1 + smoothstep(.6, .9, n) * .02, d * .32 + smoothstep(.5, .85, n) * .06, deitado);
+        diffuseColor.a = clamp(diffuseColor.a * .72 + marca * .5, 0., .75); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .94, .92), clamp(marca * 2., 0., 1.)); gsLiso = marca * .9; }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + gsLiso, .03, 1.);");
   };
   m.customProgramCacheKey = () => "vidro usado"; m.needsUpdate = true; return m;

@@ -20,6 +20,7 @@ function conferir(FOLGA) {
     // peça escondida (um modelo 3D entrou no lugar) não conta
     const mi = new THREE.Matrix4(); loja.malhasInst[k].getMatrixAt(i, mi); if (Math.abs(mi.determinant()) < 1e-15) return;
     if (k === "saco" && it.id < 0) return; // plástico solto e mole, que se acomoda entre as peças
+    if (it.dono === "móvel") return void poe("móvel " + k, "s" + solto++, it.m);
     const dono = it.id >= 0 ? "i" + it.id : it.dono ? "e" + it.dono : "s" + solto++;
     if (k === "caixote") { // vazado em cima: fundo e quatro paredes
       const parede = (...a) => poe("caixote", dono, it.m.clone().multiply(T(...a)));
@@ -34,7 +35,7 @@ function conferir(FOLGA) {
   // peças dos móveis (aço, vidro, madeira) se encaixam de propósito: só contam contra o resto
   const anda = (o) => {
     if (glb.has(o) || o === loja.camera || o === loja.vendedor?.no || o.isInstancedMesh) return; // o vendedor se mexe e as partes do corpo dele se encaixam
-    if (o.isMesh) {
+    if (o.isMesh && o.userData.nome !== "mancha") { // mancha: sujeira no piso e no forro, sem corpo
       o.updateWorldMatrix(true, false); const g = o.geometry; g.computeBoundingBox();
       if (g.index && g.attributes.position.count > 400) return;
       if (!g.parameters && g.boundingBox.getSize(new V()).length() > 1) return; // etiquetas juntas numa malha só: conferidas à parte

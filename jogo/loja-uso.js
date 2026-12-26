@@ -6,7 +6,7 @@
 // em revisão, na visita seguinte; a foto de 1974 vai para o prego vazio. Nada daqui se compra nem altera estoque ou preço.
 import * as THREE from "three";
 import { gerador } from "./estoque.js";
-import { aMao } from "./papeis.js";
+import { aMao, versoLiso } from "./papeis.js";
 import { CANETA } from "./letras.js";
 import { fotosDoRolo } from "./rolo-achado.js";
 import { pano } from "./ambientacao.js";
@@ -16,7 +16,7 @@ const acaso = gerador(0x1c74), rnd = (a, b) => a + acaso() * (b - a), meia = Mat
 const tela = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const cor = (h) => new THREE.Color(h);
 
-export const ARES = [[.6, -2.2], [-1.2, -6.0]]; // onde ficam os dois ares-condicionados
+export const ARES = [[.6, -2.2], [.3, -6.2]]; // onde ficam os dois ares-condicionados, entre as lâmpadas
 
 // ---------- vento ----------
 const relogioDoVento = { value: 0 };
@@ -82,28 +82,28 @@ export function montarUsoDaLoja({ cena, M, peca, junto, mat, caixa, plano, tubos
     junto(() => {
       liso(L, .03, .1, 0, -.015, L / 2 - .05, MARFIM, b); liso(L, .03, .1, 0, -.015, -L / 2 + .05, MARFIM, b); liso(.1, .03, L - .2, L / 2 - .05, -.015, 0, MARFIM, b); liso(.1, .03, L - .2, -L / 2 + .05, -.015, 0, MARFIM, b); // a moldura
       for (let k = 0; k < 4; k++) { const g = b.clone().multiply(mat(0, 0, 0, k * meia)); liso(B, .004, .07, 0, -.028, .285, 0x15161a, g); liso(B - .01, .005, .05, 0, -.046, .298, MARFIM, g, [.62, 0, 0]); for (const s of [-1, 1]) liso(.006, .02, .05, s * B / 2, -.036, .29, MARFIM, g); liso(B + .1, .02, .012, 0, -.032, .235, MARFIM, g); }
-      liso(.47, .012, .47, 0, -.03, 0, MARFIM, b); for (const s of [-1, 1]) liso(.012, .006, .06, s * .16, -.039, .2, 0x9a937f, b); // os fechos da grade
+      liso(.47, .012, .47, 0, -.03, 0, MARFIM, b); for (const s of [-1, 1]) liso(.012, .006, .06, s * .16, -.0402, .2, 0x9a937f, b); // os fechos da grade
       liso(.05, .003, .018, .27, -.0312, -.335, 0x2a2c30, b); liso(.006, .003, .006, .285, -.0335, -.335, n ? 0x4a5a48 : 0x8fd46a, b); // o receptor do controle, com a luzinha
-    });
+    }, true);
     const grade = plano(.4, .4, new THREE.MeshStandardMaterial({ map: texGrade, color: n ? 0xf0ebdd : 0xe8dcb8, roughness: .7 }), x, ALT - .0365, z, 0, meia); grade.userData.nome = "ar grade";
-    const f = plano(1.34, 1.34, fuligem, x, ALT - .0012, z, 0, meia); retalho(f.geometry, .5, 1); f.userData.nome = "fuligem";
+    const f = plano(1.34, 1.34, fuligem, x, ALT - .0012, z, 0, meia); retalho(f.geometry, .5, 1); f.userData.nome = "mancha";
     NO_ALTO.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, ALT - .04, z), new THREE.Vector3(L + .06, .1, L + .06)));
     // fitinhas presas na aleta: é por elas que se vê se está ligado
     for (const [k, d, i] of n ? [[0, .1, 0], [2, -.12, 2]] : [[0, -.13, 1], [0, .02, 0], [1, .1, 2], [3, -.05, 0]]) {
       const g = b.clone().multiply(mat(0, 0, 0, k * meia)).multiply(mat(d, -.062 - .075, .318)), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 12), fita[i]); m.applyMatrix4(g); m.scale.set(.011, .15, 1); m.userData.nome = "fitinha"; cena.add(m);
     }
   });
-  { const m = plano(.62, .62, transp(sujo), -.35, ALT - .0014, -4.6, 0, meia); retalho(m.geometry, 0, .5); m.userData.nome = "goteira"; }
+  { const m = plano(.62, .62, transp(sujo), -.35, ALT - .0014, -4.6, 0, meia); retalho(m.geometry, 0, .5); m.userData.nome = "mancha"; }
 
   // ---------- piso: o caminho gasto ----------
-  { const m = plano(XD - XE, FUNDO, transp(texCaminho(XE, XD, FUNDO), { roughness: .5 }), (XE + XD) / 2, .0016, -FUNDO / 2, 0, -meia); m.userData.nome = "caminho"; m.renderOrder = -1; }
+  { const m = plano(XD - XE, FUNDO, transp(texCaminho(XE, XD, FUNDO), { roughness: .5 }), (XE + XD) / 2, .0016, -FUNDO / 2, 0, -meia); m.userData.nome = "mancha"; m.renderOrder = -1; }
 
   // ---------- pontas das lâmpadas: soquete e fio, para o tubo não ser só uma barra branca ----------
-  for (const { m, c } of tubosDeLuz) for (const s of [-1, 1]) liso(.025, .035, .025, 0, s * (c / 2 - .012), 0, 0xd9dbdd, m);
+  junto(() => { for (const { m, c } of tubosDeLuz) for (const s of [-1, 1]) liso(.025, .035, .025, 0, s * (c / 2 - .012), 0, 0xd9dbdd, m); }, true);
 
   // ---------- relógio de parede: mostra a hora do jogo ----------
   const rel = new THREE.Group(); rel.position.set(XD - .004, 1.95, -5.6); rel.rotation.y = -meia; cena.add(rel);
-  const parte = (geo, material, z = 0, pai = rel) => { const m = new THREE.Mesh(geo, material); m.position.z = z; m.castShadow = m.receiveShadow = true; m.userData.nome = "relógio"; pai.add(m); return m; };
+  const parte = (geo, material, z = 0, pai = rel) => { const m = new THREE.Mesh(geo, material); m.position.z = z; m.castShadow = m.receiveShadow = true; m.userData.nome = "móvel relógio"; pai.add(m); return m; };
   const aro = gastar(new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: .38 }), { caixa: false, risco: .18, sujo: .2, pe: 0, veio: 1 }), ponteiro = new THREE.MeshStandardMaterial({ color: 0x161516, roughness: .4 });
   parte(new THREE.LatheGeometry([[.0, 0], [.158, 0], [.166, .012], [.166, .034], [.158, .046], [.146, .046], [.14, .036], [.138, .02]].map(p => new THREE.Vector2(...p)), 56).rotateX(meia), aro);
   parte(new THREE.CircleGeometry(.139, 48), new THREE.MeshStandardMaterial({ map: texMostrador(), roughness: .85 }), .021).castShadow = false;
@@ -114,7 +114,7 @@ export function montarUsoDaLoja({ cena, M, peca, junto, mat, caixa, plano, tubos
   // ---------- atrás do balcão: a cômoda onde o Mori-san confere o que entra ----------
   const CX = 1.285, CZ = -FUNDO + .165, CL = .6, CA = .88, CP = .31, VELHA = gastar(new THREE.MeshStandardMaterial({ color: 0x7d4f2f, roughness: .5 }), { veio: 1, risco: .16, sujo: .3, raspa: 0xb88a5c, canto: .7, mao: .2 });
   caixa(CL, CA - .03, CP - .02, CX, (CA - .03) / 2, CZ, VELHA); caixa(CL + .03, .025, CP + .01, CX, CA - .0125, CZ, VELHA);
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const l = CL / 2 - .03, a = (CA - .1) / 4 - .014, x = CX + (i - .5) * (l + .014), y = .06 + a / 2 + j * (a + .014), aberta = j === 3 && i === 1 ? .035 : 0; caixa(l, a, .02 + aberta, x, y, CZ + CP / 2 - .002 + aberta / 2, VELHA, false); junto(() => { liso(.05, .022, .003, x, y + .035, CZ + CP / 2 + .0105 + aberta, 0xf3ead2, O); peca("argola", O, x, y - .012, CZ + CP / 2 + .014 + aberta, .034, .034, .05, cor(0xb08a4a), -1); liso(.012, .012, .006, x, y + .008, CZ + CP / 2 + .012 + aberta, 0xb08a4a, O, null, "metal"); }); }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const l = CL / 2 - .03, a = (CA - .1) / 4 - .014, x = CX + (i - .5) * (l + .014), y = .06 + a / 2 + j * (a + .014), aberta = j === 3 && i === 1 ? .035 : 0; caixa(l, a, .02 + aberta, x, y, CZ + CP / 2 - .002 + aberta / 2, VELHA, false); junto(() => { liso(.05, .022, .003, x, y + .035, CZ + CP / 2 + .0105 + aberta, 0xf3ead2, O); peca("argola", O, x, y - .012, CZ + CP / 2 + .014 + aberta, .034, .034, .05, cor(0xb08a4a), -1); liso(.012, .012, .006, x, y + .008, CZ + CP / 2 + .012 + aberta, 0xb08a4a, O, null, "metal"); }, true); }
   junto(() => { // bandeja de feltro, pera de ar, pincel e pano
     liso(.44, .006, .2, CX - .05, CA + .003, CZ + .03, 0x3a3f46, O); for (const [l, p, x, z] of [[.45, .008, 0, .1], [.45, .008, 0, -.1]]) liso(l, .02, p, CX - .05 + x, CA + .01, CZ + .03 + z, 0x8a6a42, O); for (const s of [-1, 1]) liso(.008, .02, .2, CX - .05 + s * .222, CA + .01, CZ + .03, 0x8a6a42, O);
     liso(.075, .006, .09, CX + .245, CA + .003, CZ - .05, 0xe2c23a, O, [0, .3, 0]); peca("tubo", O, CX + .235, CA + .035, CZ + .07, .046, .06, .046, cor(0x26282c), -1); peca("tubo", O, CX + .235, CA + .08, CZ + .07, .008, .04, .008, cor(0xb3261c), -1);
@@ -123,7 +123,7 @@ export function montarUsoDaLoja({ cena, M, peca, junto, mat, caixa, plano, tubos
   const bilhete = (nome) => tela(256, 176, (g, w, h) => { g.fillStyle = "#fbf7ea"; g.fillRect(0, 0, w, h); aMao(g, "点検中", w / 2, 62, 52, "#c4231a", { larg: 230 }); aMao(g, "EM REVISÃO", w / 2, 100, 26, "#1b1a1a", { larg: 230 }); aMao(g, nome, w / 2, 148, 30, "#1f3f96", { larg: 236 }); });
   vendidas.slice(-3).forEach((v, i, l) => {
     const x = CX - .05 + (i - (l.length - 1) / 2) * .148; v.monta(mat(x, CA + .008, CZ + .005, rnd(-.16, .16)));
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(.062, .043), new THREE.MeshStandardMaterial({ map: bilhete(v.nome), roughness: .9, side: THREE.DoubleSide })); m.position.set(x + .012, CA + .029, CZ + .105); m.rotation.set(-.2, rnd(-.12, .12), 0); solta(m, "bilhete");
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.062, .043), versoLiso(new THREE.MeshStandardMaterial({ map: bilhete(v.nome), roughness: .9, side: THREE.DoubleSide }))); m.position.set(x + .012, CA + .029, CZ + .105); m.rotation.set(-.2, rnd(-.12, .12), 0); solta(m, "bilhete");
   });
 
   // ---------- balcão: bloco de notas de venda ----------
