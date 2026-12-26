@@ -577,6 +577,7 @@ export function montarEscada({ cena, renderer, pmrem, M, vao, chuva = false }) {
     camera.clearViewOffset(); renderer.setViewport(_janela);
   }
   return {
+    refazerSombras() { sombrasProntas = false; },
     cena: fora, fechoEstacao, chao, ALTURA: H, vao, obstaculos, sinal: shibuya.sinal,
     livre: (x, z) => (z > ZL + RAIO || abertura > .8) && livre(x, z, vao),
     // abre a porta para quem chega perto e faz a lâmpada velha falhar

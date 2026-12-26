@@ -1,0 +1,33 @@
+/* Tela de ajustes (ajustes.js) */
+#ajustes { position: fixed; inset: 0; z-index: 7; display: none; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(8,7,6,.6); color: #f3ece0; font-size: 15px; line-height: 1.45; cursor: default; }
+#ajustes.ver { display: flex; }
+#ajustes .aj-caixa { width: min(560px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 22px 28px 24px; border-radius: 14px; background: #14110e; border: 1px solid rgba(255,220,160,.22); }
+#ajustes header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+#ajustes h2 { margin: 0; font-size: 26px; }
+#ajustes button { font: inherit; cursor: pointer; }
+#ajustes .aj-fechar { width: 40px; height: 40px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: none; color: #d8cfc0; font-size: 26px; line-height: 1; }
+#ajustes .aj-fechar:hover { background: #2a251f; color: #fff; }
+#ajustes fieldset { min-width: 0; margin: 0; padding: 16px 0 20px; border: 0; border-top: 1px solid #332c23; }
+#ajustes legend { float: left; width: 100%; margin: 0 0 12px; padding: 0; font-size: 16px; font-weight: 600; }
+#ajustes legend + * { clear: both; }
+#ajustes .aj-niveis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #6b6153; border-radius: 9px; overflow: hidden; }
+#ajustes .aj-niveis label { position: relative; cursor: pointer; }
+#ajustes .aj-niveis label + label { border-left: 1px solid #4a4238; }
+#ajustes .aj-niveis input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#ajustes .aj-niveis span { display: block; padding: 10px 4px; text-align: center; color: #d8cfc0; }
+#ajustes .aj-niveis label:hover span { background: #2a251f; }
+#ajustes .aj-niveis input:checked + span { background: #e9b44c; color: #1b1610; font-weight: 600; }
+#ajustes .aj-niveis input:focus-visible + span { box-shadow: inset 0 0 0 2px #14110e, inset 0 0 0 4px #f3ece0; }
+#ajustes p { margin: 12px 0 0; }
+#ajustes .aj-texto { min-height: 2.9em; }
+#ajustes .aj-fraco { margin-top: 4px; color: #a89e90; font-size: 14px; }
+#ajustes .aj-barras { display: grid; grid-template-columns: auto 1fr 76px; align-items: center; gap: 12px 16px; }
+#ajustes .aj-barras label { min-width: 148px; color: #d8cfc0; }
+#ajustes .aj-barras input { width: 100%; height: 22px; margin: 0; accent-color: #e9b44c; cursor: pointer; }
+#ajustes .aj-barras output { text-align: right; color: #d8cfc0; font-variant-numeric: tabular-nums; }
+#ajustes .aj-pronto { padding: 10px 22px; border: 0; border-radius: 999px; background: #e9b44c; color: #1b1610; font-weight: 600; }
+#ajustes .aj-pronto:hover { background: #f3c566; }
+#ajustes :is(button, .aj-barras input):focus-visible { outline: 2px solid #f3ece0; outline-offset: 3px; }
+#ler-ajustes { margin-top: 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid #6b6153; background: transparent; color: #d8cfc0; font: inherit; font-size: 13px; cursor: pointer; } #ler-ajustes:hover { border-color: #e9b44c; }
+@media (max-width: 480px) { #ajustes .aj-caixa { padding: 16px; } #ajustes .aj-barras { grid-template-columns: 1fr 76px; gap: 4px 12px; } #ajustes .aj-barras label { grid-column: 1 / -1; } }
+#musica #abrir-ajustes { padding-left: 10px; border-left: 1px solid #6b6153; }

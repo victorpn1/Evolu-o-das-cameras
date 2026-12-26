@@ -113,6 +113,7 @@
 <link rel="stylesheet" href="./oracao.css">
 <link rel="stylesheet" href="./carregamento.css">
 <link rel="stylesheet" href="./tutorial.css">
+<link rel="stylesheet" href="./ajustes.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
@@ -127,6 +128,7 @@
     <p>Uma loja apertada de câmeras e lentes usadas. Garimpe as prateleiras, teste as peças antes de pagar e monte a sua coleção.</p>
     <p class="primeiro-dia"></p>
     <div class="principais"><span class="botao">Clique para entrar</span> <button id="ler-guia" type="button">Como jogar</button></div>
+    <div><button id="ler-ajustes" type="button">Ajustes de imagem e som</button></div>
     <div><button id="comecar-tutorial" type="button"></button> <button id="modo-livre" title="No modo livre os testes não gastam tempo e a loja não fecha"></button> <button id="do-zero" type="button" hidden>Começar do zero</button></div>
   </div>
 </div>
@@ -149,6 +151,7 @@
 <section id="oracao" aria-label="Oração no templo ou no santuário"></section>
 <section id="omikuji" aria-label="Papel da sorte"></section>
 <section id="album"><button class="al-fechar" title="Fechar (L ou Esc)">×</button><div class="al-miolo"></div></section>
+<section id="ajustes" role="dialog" aria-modal="true" aria-labelledby="aj-titulo"></section>
 <section id="guia" role="dialog" aria-modal="true" aria-labelledby="gu-titulo"></section>
 <a id="voltar" href="../">← voltar ao site</a>
 <script type="module" src="./carregamento.js"></script>

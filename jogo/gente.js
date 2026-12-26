@@ -6,9 +6,10 @@
 import * as THREE from "three";
 import { gerador } from "./estoque.js";
 import { TIPOS, QUIMONOS, matriz, vestir, corpoDe, novoMaterial, lote, mudou, colorir } from "./corpos.js";
+import { Q } from "./qualidade.js";
 export { TIPOS, QUIMONOS, corpoDe };
 
-const PI = Math.PI, { clamp, smoothstep } = THREE.MathUtils, PERTO = 9; // até aqui, a malha com todos os detalhes
+const _um = new THREE.Vector3(), PI = Math.PI, { clamp, smoothstep } = THREE.MathUtils;
 
 const ROUPAS = [
   { camisa: 0x2f3b52, calca: 0x23262e, cabelo: 0x17130f }, { camisa: 0xd9d2c4, calca: 0x3b4a63, cabelo: 0x2a1d14 }, { camisa: 0xa8473a, calca: 0x2a2a2e, cabelo: 0x120f0d }, { camisa: 0x5d7a5a, calca: 0x8a7a5f, cabelo: 0x3a2616 },
@@ -45,7 +46,7 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   function novo(dados, tipo = r() < quimonos ? `q${r() * 2 | 0}` : um(urna)) {
     const T = TIPOS[tipo], p = { ...dados, tipo, alt: (T.alt || 1) * rnd(.93, 1.05), ...vestir(tipo, r), sorte: r(), curioso: r(), timido: r() < .22, // quem é a pessoa
       tp: 0, t0: null, ritmo: 1, off: 0, vira: 0, yaw: 0, pitch: 0, g: GESTOS.nada(), gesto: "nada", tg: 0, para: rnd(8, 45), ate: 0, olha: 0, paciencia: 0, cede: -99, x: 0, z: 0, giro: 0, anda: 0 };
-    if (!grupos.has(tipo)) grupos.set(tipo, []); grupos.get(tipo).push(p); todos.push(p); return p;
+    if (!grupos.has(tipo)) grupos.set(tipo, []); grupos.get(tipo).push(p); todos.push(p); p.vez = (dados.lider?.vez ?? todos.length * .618) % 1; return p;
   }
   let rota = null; for (const c of caminhos) {
     if (c.pose) { for (let i = 0; i < c.n; i++) novo({ pose: c.pose, i, parado: !!c.parado, atende: !!c.atende }, c.tipo?.(i)); continue; }
@@ -66,7 +67,7 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   for (const [tipo, g] of grupos) {
     if (!g.length) continue; k++;
     const op = { ...TIPOS[tipo].op, braco: chuva ? "guarda" : "solto", guardaChuva: chuva ? GC[k % GC.length] : null, cachecol: neve ? GC[(k + 2) % GC.length] : null };
-    lotes.push({ g, idoso: op.idoso ? 1 : 0, os: [false, true].map(longe => { const o = lote(corpoDe(op, longe), mt, g.length); o.castShadow = sombra; cena.add(o); return o; }) });
+    lotes.push({ g, idoso: op.idoso ? 1 : 0, os: [false, true].map(longe => { const o = lote(corpoDe(op, longe), mt, g.length); o.castShadow = sombra; o.userData.pessoas = true; cena.add(o); return o; }) });
   }
   // onde a pessoa está no instante t, sem o desvio
   const hora = (p, t) => p.t0 === null ? t : p.tp + (t - p.t0) * p.ritmo;
@@ -79,20 +80,33 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
     const vira = volta < dt ? smoothstep(volta, -dt, dt) - 1 : volta > T * 2 - dt ? smoothstep(volta - T * 2, -dt, dt) + 1 : smoothstep(volta - T, -dt, dt);
     return { x: seg[2].x + dx * u - dz / c * lado, z: seg[2].y + dz * u + dx / c * lado, giro: Math.atan2(dx, dz) + vira * PI, d, anda: p.t0 === null ? 1 : Math.min(1, p.ritmo * 1.2) };
   }
+  // Na qualidade baixa e na média, só uma parte de quem está de passagem sai de casa. Quem tem o que fazer ali (vendedor, retrato, visita) fica sempre.
+  const some = (p) => p.vez > Q().gente && !p.parado && !p.fixo && !p.modelo && !p.par?.modelo && !p.conversa && !(p.t0 < p.posa) && !["victor", "tuanny"].includes(p.tipo);
+  // Quem está longe e fora do campo de visão não precisa ser desenhado (de perto, a sombra dele ainda pode aparecer). olho: de quem joga (reagir)
+  // Sem sombra viva (qualidade baixa), cada um leva uma mancha escura nos pés, para não parecer que flutua.
+  let pes = null; function manchas() {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), d = g.createRadialGradient(32, 32, 3, 32, 32, 32); d.addColorStop(0, "rgba(0,0,0,.5)"); d.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    pes = new THREE.InstancedMesh(new THREE.PlaneGeometry(.8, .8).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), todos.length); pes.frustumCulled = false; pes.userData.pessoas = true; cena.add(pes);
+  }
+  let olho = null; const naVista = (x, z) => { if (!olho) return true; const a = x - olho.x, b = z - olho.z, d = Math.hypot(a, b); return d < 12 || a * olho.dx + b * olho.dz > d * olho.cos; };
   const M = new THREE.Matrix4();
   function posicionar(t) {
+    const perto = Q().perto * (olho?.zoom || 1), sombraViva = sombra && Q().passo > 0;
+    let nPes = 0; const mancha = sombra && !sombraViva; if (mancha && !pes) manchas();
     for (const { g, os, idoso } of lotes) {
       os[0].count = os[1].count = 0;
       g.forEach((p) => {
         const q = base(p, t), f = q.d * 4.4 / p.alt, nx = Math.cos(q.giro), nz = -Math.sin(q.giro), x = q.x + nx * p.off, z = q.z + nz * p.off, giro = q.giro + p.vira, G = p.g;
         p.bx = q.x; p.bz = q.z; p.x = x; p.z = z; p.giro = q.giro; p.anda = q.anda; p.y = q.y ?? chao(x, z);
-        const o = os[p.d > PERTO ? 1 : 0], a = o.geometry.attributes, i = o.count++;
+        p.some = some(p); if (p.some || !naVista(x, z)) return;
+        const o = os[p.d > perto ? 1 : 0], a = o.geometry.attributes, i = o.count++; if (mancha) pes.setMatrixAt(nPes++, M.makeTranslation(x, p.y + .015, z).scale(_um.setScalar(q.esc ?? 1)));
         const vivo = Math.sin(t * 1.5 + p.sorte * 40), e = p.alt * (q.esc ?? 1);
         o.setMatrixAt(i, M.copy(matriz(x, p.y + Math.abs(Math.sin(f)) * .02 * q.anda, z, 0, giro, (1 - q.anda) * vivo * .008, e * p.largo, e, e * p.largo))); colorir(a, i, p);
         a.ia.setXYZW(i, Math.sin(f) * q.anda, Math.cos(f) * q.anda, p.yaw, p.pitch + G[7] + .06 * idoso); a.ib.setXYZW(i, G[0], G[1], G[2] + .08, G[3] + .08); a.ic.setXYZ(i, G[4] + .14 * idoso + vivo * .006, G[5], G[6]);
       });
-      for (const o of os) { o.visible = o.count > 0; if (o.visible) mudou(o); }
+      for (const o of os) { o.castShadow = sombraViva; o.visible = o.count > 0; if (o.visible) mudou(o); }
     }
+    if (pes) { pes.count = nPes; pes.visible = nPes > 0; pes.instanceMatrix.needsUpdate = true; }
   }
 
   // ---------- o jeito ----------
@@ -101,7 +115,8 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   const para = (p, o) => { const a = Math.atan2(o.x - p.x, o.z - p.z) - p.giro; return Math.atan2(Math.sin(a), Math.cos(a)); }; // quanto p vira para ficar de frente para o
   function gesto(p, nome, t = p.t0 ?? 0) { if (p.gesto !== nome) { p.gesto = nome; p.tg = t; } }
   function reagir(t, j, livre = null) {
-    const perto = [];
+    const perto = [], h = Math.hypot(j.dx, j.dz), abre = Math.max(Math.atan(.727 * innerWidth / innerHeight), j.erguida ? j.abre : 0) + .17; // olhando muito para cima ou para baixo, vale todo mundo
+    olho = h > .75 && abre < 1.5 ? { x: j.x, z: j.z, dx: j.dx / h, dz: j.dz / h, cos: Math.cos(abre), zoom: j.erguida ? Math.max(1, .7 / Math.tan(j.abre)) : 1 } : null;
     for (const p of todos) {
       const dt = p.t0 === null ? 0 : clamp(t - p.t0, 0, 40); p.tp = p.t0 === null ? t : p.tp + dt * p.ritmo; p.t0 = t; p.dt = Math.min(dt, .1);
       p.d = Math.hypot(p.x - j.x, p.z - j.z); if (p.d < 26) perto.push(p); else { p.ritmo = 1; p.vira = p.off = 0; if (p.gesto !== "nada" && !p.fixo) { gesto(p, "nada", t); p.g = GESTOS.nada(); } }
@@ -164,10 +179,10 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   }
   // Quem está na frente de quem joga, perto o bastante para conversar. Quem está atravessando a rua não para. vale(p): opcional, deixa de fora quem não está em cena.
   function alcance(j, ate = 2.3, vale = null) {
-    let m = null, melhor = .9; for (const p of todos) { if (vale && !vale(p)) continue; if (p.pose && (!p.parado || p.anda > .1)) continue; const x = p.x - j.x, z = p.z - j.z, d = Math.hypot(x, z); if (d > ate || d < .1) continue; const c = (x * j.dx + z * j.dz) / d / Math.hypot(j.dx, j.dz); if (c > melhor) { melhor = c; m = p; } } return m;
+    let m = null, melhor = .9; for (const p of todos) { if (p.some || vale && !vale(p)) continue; if (p.pose && (!p.parado || p.anda > .1)) continue; const x = p.x - j.x, z = p.z - j.z, d = Math.hypot(x, z); if (d > ate || d < .1) continue; const c = (x * j.dx + z * j.dz) / d / Math.hypot(j.dx, j.dz); if (c > melhor) { melhor = c; m = p; } } return m;
   }
   // Quem está parado não deixa você passar por dentro dele. (x, z): para onde você vai; (de, dez): onde está.
-  const barra = (x, z, de, dez) => todos.some(p => (p.ritmo < .3 || p.anda < .1) && !(p.t0 < p.cede) && Math.abs(p.x - x) < .36 && Math.hypot(p.x - x, p.z - z) < .36 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - de, p.z - dez));
+  const barra = (x, z, de, dez) => todos.some(p => !p.some && (p.ritmo < .3 || p.anda < .1) && !(p.t0 < p.cede) && Math.abs(p.x - x) < .36 && Math.hypot(p.x - x, p.z - z) < .36 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - de, p.z - dez));
   posicionar(0); const trocar = (p) => Object.assign(p, vestir(p.tipo, r)); // quem saiu de cena volta como outra pessoa
   const povo = { posicionar, reagir, trocar, gesto, alcance, barra, todos }; (cena.userData.povo ||= []).push(povo); return povo;
 }

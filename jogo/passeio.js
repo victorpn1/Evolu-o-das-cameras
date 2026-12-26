@@ -16,6 +16,7 @@ import { valendo, efeitoDe } from "./sorte.js";
 import { tocar } from "./sons.js";
 import { criarPapo, visitaDe, RETRATOS } from "./papo.js";
 import { convidar } from "./gente.js";
+import { antesDoQuadro, naFoto, graduar } from "./qualidade.js";
 
 export const CARTUCHO = { fotos: 10, preco: 900 }, CARTAO = 60; // instantânea: fotos por cartucho; digital: fotos por passeio
 const { LUGARES, HORAS } = CAL, efeito = (nome, mais = {}) => dispatchEvent(new CustomEvent("som:efeito", { detail: { nome, ...mais } }));
@@ -105,6 +106,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
     camera.position.set(lugar.inicio.x, 1.6, lugar.inicio.z); camera.rotation.set(0, lugar.inicio.giro, 0, "YXZ");
     if (!lugar.ponto && !lugar.volta) { // a placa da estação, onde o passeio termina; onde há ponto de ônibus, ele faz esse papel
       const [x, , z] = lugar.saida, y = lugar.chao(x + 1.3, z), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(1.1, .5, .05), [0, 0, 0, 0, 1, 1].map(k => k ? new THREE.MeshBasicMaterial({ map: letreiro([`${L.estacao || L.jp}駅`, `${L.linha} ${L.num}`], { w: 512, h: 232, fundo: "#ffffff", cor: "#17301f", borda: L.cor }) }) : mat(0x444a4e, .6))), p = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 2.5, 10), mat(0x444a4e, .5, .4)); m.position.set(0, 2.3, .06); p.position.y = 1.25; g.add(m, p); g.position.set(x + 1.3, y, z - .2); g.rotation.y = Math.PI + .3; cena.add(g); }
+    const graduarCena = () => graduar(cena, { posicionar: lugar.posicionar, t: T });
     let T = Math.random() * 20 + 4, erguida = false, expondo = false, quadros = 0, guinada = 0, arfagem = 0, ultimo = new THREE.Euler(0, 0, 0, "YXZ"), agora = new THREE.Euler(0, 0, 0, "YXZ"), aviso = "", avisoAte = 0;
     const E = { focal: 50, foco: 4, n: null, t: null, iso: null, comp: 0, manual: false, tripe: false, flash: false, fogo: false, retrato: false, travado: false, exp: { n: 5.6, t: 1 / 125, iso: 100 } }, feitas = []; let P = null, carregado = 0, dicaDeLuz = false, dicaDeChuva = false; // carregado: quando o flash fica pronto de novo
     const dizer = (txt, ms = 3200) => { aviso = txt; avisoAte = performance.now() + ms; };
@@ -146,7 +148,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
       const fogo = E.fogo; expondo = true; const x = { ...E.exp }, longa = x.t >= .5; hud.classList.add("expondo"); if (fogo) { tocar("flash"); hud.classList.add("clarao"); setTimeout(() => hud.classList.remove("clarao"), 260); carregado = performance.now() + P.recarga * 1000; } tocar(P.som + (longa && P.som.startsWith("disparo") && P.defeitos.has("lentas") ? "-lento" : ""));
       try {
         const data = CAL.dataDe(SAVE.dia), carimbo = `'${String((P.ano + 3) % 100).padStart(2, "0")} ${data.m} ${data.d}`, r = P.tipo === "filme" ? roloDe(SAVE, P.compra.rolo) : null;
-        const f = await disparo.fotografar({ perfil: P, focal: E.focal, n: x.n, t: x.t, iso: x.iso, foco: E.foco, flash: fogo, distFlash: Math.max(.6, Math.min(60, disparo.leitura.dist)), tripe: E.tripe, retrato: E.retrato, filme: r?.filme, T, giro: [guinada, arfagem], dia: carimbo }, async (i, K) => { if (longa) dizer(`Expondo ${txtTempo(x.t)}… ${Math.round(i / K * 100)}%`, 900); escreverHud(); await folga(); });
+        naFoto(cena, true); const f = await disparo.fotografar({ perfil: P, focal: E.focal, n: x.n, t: x.t, iso: x.iso, foco: E.foco, flash: fogo, distFlash: Math.max(.6, Math.min(60, disparo.leitura.dist)), tripe: E.tripe, retrato: E.retrato, filme: r?.filme, T, giro: [guinada, arfagem], dia: carimbo }, async (i, K) => { if (longa) dizer(`Expondo ${txtTempo(x.t)}… ${Math.round(i / K * 100)}%`, 900); escreverHud(); await folga(); });
         const j = julgar(lugar, camera, f.medidas); T += Math.min(x.t, 30);
         const falhou = P.defeitos.has("cartao") && Math.random() < .4, blob = await new Promise(ok => f.canvas.toBlob(ok, "image/jpeg", .87)); if (falhou) { dizer("Erro no cartão: esta foto não gravou.", 4000); return; }
         const eventos = sit.eventos.map(e => CAL.EVENTOS[e].nome), revelada = P.tipo !== "filme";
@@ -154,7 +156,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
         feitas.push(foto.id); if (P.tipo === "digital") atual.digitais++; if (P.tipo === "instantanea") P.compra.cartucho--; salvar(); encontros.fotografada(foto, T); await gravada;
         if (revelada) mostrarFeita(foto, f.canvas); else { const n = restam(P); dizer(n ? `Foto tirada. ${n === 1 ? "Resta 1 pose" : `Restam ${n} poses`}; você vê depois de revelar.` : "Fim do rolo! Guarde para revelar em casa. C põe outro.", 3600); if (!n) { tirarRolo(SAVE, P.compra); if (P.compra === SAVE.descartavel) { delete SAVE.descartavel; escolha.camera = null; } salvar(); } }
       } catch (e) { console.error(e); dizer("Esta foto não saiu. Tente de novo.", 4000); }
-      finally { expondo = false; hud.classList.remove("expondo"); }
+      finally { naFoto(cena, false); expondo = false; hud.classList.remove("expondo"); }
     }
     function mostrarFeita(foto, canvas) {
       const c = hud.parentElement.querySelector("#feita"); c.className = `ver ${foto.tipo}`; const im = document.createElement("canvas"), k = Math.min(1, 520 / Math.max(canvas.width, canvas.height)); im.width = canvas.width * k; im.height = canvas.height * k; im.getContext("2d").drawImage(canvas, 0, 0, im.width, im.height);
@@ -184,7 +186,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
     document.body.classList.add("no-passeio"); lugar.posicionar(T); preparar(perfilEscolhido());
     dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: idLugar, hora, tempo: sit.tempo, evento: sit.eventos[0] || null, acontecimento: sit.acontecimento, estacao: sit.estacao, camera, sinal: () => lugar.sinal?.(T) } }));
     atual = {
-      passeio: true, rito: idLugar, cena, camera, lugar, sit, disparo, estado: E, digitais: 0, feitas, pronto: Promise.resolve(lugar.pronto), chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), mirar: () => null, alguem, papo, encontros, lugarNome: L.nome,
+      passeio: true, graduar: graduarCena, rito: idLugar, cena, camera, lugar, sit, disparo, estado: E, digitais: 0, feitas, pronto: Promise.resolve(lugar.pronto), chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), mirar: () => null, alguem, papo, encontros, lugarNome: L.nome,
       get ritmo() { return erguida ? .5 : 1.75; }, get parado() { return expondo || (erguida && E.tripe); }, get erguida() { return erguida; }, get expondo() { return expondo; }, get perfil() { return P; }, get T() { return T; }, set T(v) { T = v; },
       titulo: () => [sit.titulo, `${HORAS[hora].nome}, ${CAL.dataDe(SAVE.dia).txt}`, encontros.aviso()].filter(Boolean).join(" · "),
       dica: () => expondo || erguida || conversando() ? "" : alguem() ? "<kbd>E</kbd> Conversar · <kbd>Q</kbd> ou clique ergue a câmera" : naCaixa() ? "<kbd>E</kbd> Rezar · <kbd>Q</kbd> ou clique ergue a câmera" : naSaida() ? lugar.volta ? `<kbd>E</kbd> ${lugar.volta}` : lugar.ponto ? "<kbd>E</kbd> Pegar o ônibus e voltar para Shibuya" : "<kbd>E</kbd> Voltar para Shibuya de trem" : "<kbd>Q</kbd> ou clique ergue a câmera · <kbd>C</kbd> bolsa · <kbd>Tab</kbd> fotos · <kbd>H</kbd> vai embora",
@@ -195,8 +197,8 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
         TEMPO.value = T; lugar.posicionar(T); barulhos();
       },
       desenhar(renderizador) {
-        encontros.rotular(camera, erguida || conversando()); if (expondo) return; if (quadros++ % 3 === 0) renderizador.shadowMap.needsUpdate = true;
-        if (!erguida) { for (const e of lugar.espelhos) e.refletir(renderizador, camera); renderizador.render(cena, camera); return; }
+        encontros.rotular(camera, erguida || conversando()); if (expondo) return; quadros++;
+        if (!erguida) { antesDoQuadro(renderizador, cena, camera, quadros); for (const e of lugar.espelhos) e.refletir(renderizador, camera); renderizador.render(cena, camera); return; }
         medir(); const opt = P.visor !== "tela" && P.visor !== "evf", real = Math.pow(2, Math.max(-5, Math.min(5, lugar.ev - evCamera(E.exp.n, E.exp.t, E.exp.iso))));
         disparo.visor({ rx: R.x, ry: R.y, rw: R.w, rh: R.h, asp: R.asp, focal: E.focal, altMm: E.retrato ? P.w : P.h, n: opt ? Math.max(1.4, P.lente.abMax(E.focal)) : E.exp.n, foco: E.foco, folga: R.folga, medir: quadros % 6 === 0, prisma: P.defeitos.has("prisma"),
           modo: P.visor === "telemetro" ? 2 : P.visor === "janela" ? 1 : P.visor === "slr" && !P.af ? 3 : 0, ganho: opt ? P.visor === "slr" ? Math.min(1.1, 3.4 / P.lente.abMax(E.focal)) : 1 : real, escuro: opt ? .35 : .05, ruido: opt ? 0 : Math.min(.22, .012 * Math.sqrt(E.exp.iso / 100) * Math.sqrt(P.crop)), sujo: (P.defeitos.has("nevoa") ? .7 : 0) + (P.defeitos.has("fungo") ? .3 : 0) }); escreverHud();

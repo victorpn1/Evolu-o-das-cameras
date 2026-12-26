@@ -2,6 +2,7 @@
 // Não é um passeio: dá para ir quantas vezes quiser e não gasta o dia. Quem reza é oracao.js.
 import { visitaDe } from "./papo.js";
 import { convidar } from "./gente.js";
+import { antesDoQuadro, graduar } from "./qualidade.js";
 import * as THREE from "three";
 import { TEMPO } from "./passeios/base.js";
 import { situacao, CASA, LOJA } from "./passeios/calendario.js";
@@ -20,11 +21,11 @@ export function montarTemplo({ renderer, dia, hora, de, papo = null, conversando
   dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: "templo", hora, tempo: sit.tempo, evento: null, acontecimento: null, estacao: sit.estacao, camera } }));
   const naSaida = () => lugar.naSaida(camera.position.x, camera.position.z), naCaixa = () => lugar.naCaixa(camera.position.x, camera.position.z);
   return {
-    templo: true, rito: "templo", de, cena, camera, lugar, ritmo: 2.2, pronto: lugar.pronto, chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), alguem,
+    templo: true, graduar: () => graduar(cena, { posicionar: lugar.posicionar, t: T }), rito: "templo", de, cena, camera, lugar, ritmo: 2.2, pronto: lugar.pronto, chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), alguem,
     mirar: () => conversando() ? null : (alvo = tuboPerto()) ? { abre: "sorte", ponto: alvo } : papelNaMao() && (alvo = varalPerto()) ? { abre: "varal", ponto: alvo } : papo && alguem() ? { abre: "papo" } : naCaixa() ? { abre: "rezar" } : naSaida() ? { abre: "saidaDoTemplo" } : null,
     dicas: { papo: "Clique ou E para conversar", rezar: "Clique ou E para rezar", sorte: "Clique ou E para tirar a sorte", varal: "Clique ou E para amarrar o papel no varal", saidaDoTemplo: `Clique ou E para voltar para ${de === "casa" ? CASA.nome.toLowerCase() : `a ${LOJA.nome}`}` },
     andar(dt) { T += dt; TEMPO.value = T; const j = jog(); for (const g of povo) g.reagir(T, j, lugar.livre); lugar.posicionar(T); lugar.perto?.(j.x, j.z); },
-    desenhar(r) { if (quadros++ % 3 === 0) r.shadowMap.needsUpdate = true; for (const e of lugar.espelhos) e.refletir(r, camera); r.render(cena, camera); },
+    desenhar(r) { antesDoQuadro(r, cena, camera, quadros++); for (const e of lugar.espelhos) e.refletir(r, camera); r.render(cena, camera); },
     roda(dy) { camera.fov = Math.max(26, Math.min(70, camera.fov + dy * .03)); camera.updateProjectionMatrix(); },
     redimensionar() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); },
     encerrar() { for (const e of lugar.espelhos) e.descartar(); cena.userData.descartar?.(); dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: null } })); },

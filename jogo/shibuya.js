@@ -9,6 +9,7 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { novoCarro } from "./carros3d.js";
 import { gente as multidao } from "./gente.js";
+import { Q as qualidade } from "./qualidade.js";
 import { ESTACAO, chaoDaEstacao } from "./escada.js";
 
 export const PRACA = 21.3;          // a partir deste x a rua se abre no cruzamento
@@ -251,7 +252,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
   function andarCarros(dt) {
     for (const c of carros) {
       if (!c.g.visible) {
-        c.espera -= dt; if (c.espera > 0) continue;
+        c.espera -= dt; if (c.espera > 0 || carros.indexOf(c) >= Math.round(carros.length * qualidade().carros)) continue;
         c.caminho = CAMINHOS[VOLTAS[carros.indexOf(c) % 3][c.vez % VOLTAS[carros.indexOf(c) % 3].length]]; c.s = EIXO; c.v = c.caminho.vel(EIXO);
         porNoCaminho(c); if (carros.some(o => o !== c && o.g.visible && o.g.position.distanceTo(c.g.position) < 9)) { c.espera = 1; continue; }
         c.vez++; c.trocar?.(); c.g.visible = true; if (c.caminho.paradas[0].em - c.s < 6) c.v = 0; // nasce parado no sinal

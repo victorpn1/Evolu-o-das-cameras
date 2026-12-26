@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { gerador } from "../estoque.js";
 import { TEMPO } from "./base.js";
+import { Q as qualidade, fotografando } from "../qualidade.js";
 
 const CAI = 8.5; // metros por segundo
 // O que o olho vê: riscos de uns 40 cm. A foto troca estes valores (naFoto) e devolve no fim (noOlho).
@@ -42,10 +43,12 @@ export function chover(cena, { n = 5200, area = [26, 11, 26], piso = 0, coberto 
 // Quem usa: a água (espelho, em base.js) e o chão molhado. mt leva um ponto do mundo para a imagem; refletir() refaz a imagem.
 export function criarReflexo(cena, y, { res = 1024, borrado = false } = {}) {
   const alvo = new THREE.WebGLRenderTarget(res, res, { type: THREE.HalfFloatType, samples: 0, ...(borrado ? { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter } : {}) }), cam = new THREE.PerspectiveCamera(), mt = new THREE.Matrix4();
-  const plano = new THREE.Plane(), pc = new THREE.Vector4(), q = new THREE.Vector4(), n = new THREE.Vector3(0, 1, 0), alvoOlhar = new THREE.Vector3(), up = new THREE.Vector3();
+  const plano = new THREE.Plane(), pc = new THREE.Vector4(), q = new THREE.Vector4(), n = new THREE.Vector3(0, 1, 0), alvoOlhar = new THREE.Vector3(), up = new THREE.Vector3(); let vez = 0, tem = false;
   function refletir(renderer, camera, escondidos, novo = y) {
+    const ql = qualidade(), lado = res * ql.espelho, foto = fotografando(); if (alvo.width !== lado) { alvo.setSize(lado, lado); tem = false; }
+    if (tem && !foto && novo === y && ++vez % ql.vez) return true; // a imagem de um ou dois quadros atrás ainda serve: mt guarda de onde ela foi vista
     y = novo;
-    camera.updateMatrixWorld(); const wp = camera.position; if (wp.y < y) return false;
+    camera.updateMatrixWorld(); const wp = camera.position; if (wp.y < y) return tem = false; tem = !foto; vez = 0;
     // câmera espelhada no plano
     alvoOlhar.set(0, 0, -1).applyQuaternion(camera.quaternion); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
     cam.position.set(wp.x, 2 * y - wp.y, wp.z); alvoOlhar.y *= -1; up.y *= -1; cam.up.copy(up).negate(); cam.lookAt(alvoOlhar.add(cam.position)); cam.updateMatrixWorld();
@@ -69,7 +72,7 @@ export function criarReflexo(cena, y, { res = 1024, borrado = false } = {}) {
 // Devolve o que os passeios esperam de um espelho (refletir e descartar).
 export function chaoMolhado(cena, y, { pinga = true, forca = 1, res = 1024, esconde = [] } = {}) {
   const R = criarReflexo(cena, 0, { res, borrado: true }), seco = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); seco.needsUpdate = true;
-  const u = { reflexo: { value: seco }, paraReflexo: { value: R.mt }, tempoAgua: TEMPO, forcaAgua: { value: forca } };
+  const u = { reflexo: { value: seco }, paraReflexo: { value: R.mt }, tempoAgua: TEMPO, forcaAgua: { value: forca } }; // força 0: piso molhado sem reflexo (qualidade baixa)
   function molhar(...materiais) {
     for (const m of materiais) {
       m.onBeforeCompile = (s) => {
@@ -85,9 +88,9 @@ export function chaoMolhado(cena, y, { pinga = true, forca = 1, res = 1024, esco
             vec3 paraOlho = cameraPosition - vMundo; float longe = length(paraOlho); paraOlho /= longe;
             float poca = smoothstep(.5, .6, nA(vMundo.xz * .5) * .62 + nA(vMundo.xz * 1.9 + 5.) * .38);
             vec2 mexe = ${pinga ? "(anel(vMundo.xz * 3.1, 0.) + anel(vMundo.xz * 4.7 + 2.3, 11.)) * mix(.35, 1., poca) / (1. + longe * longe * .03)" : "vec2(0.)"};
-            vec4 c = paraReflexo * vec4(vMundo, 1.); vec2 p = c.xy / c.w + mexe * .014; float estica = mix(.085, .004, poca), nivel = mix(4.2, .7, poca);
-            vec3 r = vec3(0.); float soma = 0.; for (int i = -4; i <= 4; i++) { float k = float(i) / 4., w = 1. - .75 * k * k; r += min(textureLod(reflexo, clamp(p + vec2(0., k * estica), .002, .998), nivel).rgb, vec3(6.)) * w; soma += w; } r /= soma;
-            float raso = 1. - max(dot(paraOlho, vec3(0., 1., 0.)), 0.), f = clamp((.05 + .95 * raso * raso * raso) * mix(.62, 1.05, poca) * forcaAgua, 0., .95);
+            vec3 r = vec3(0.); float f = 0.; if (forcaAgua > 0.) { vec4 c = paraReflexo * vec4(vMundo, 1.); vec2 p = c.xy / c.w + mexe * .014; float estica = mix(.085, .004, poca), nivel = mix(4.2, .7, poca);
+            float soma = 0.; for (int i = -4; i <= 4; i++) { float k = float(i) / 4., w = 1. - .75 * k * k; r += min(textureLod(reflexo, clamp(p + vec2(0., k * estica), .002, .998), nivel).rgb, vec3(6.)) * w; soma += w; } r /= soma;
+            float raso = 1. - max(dot(paraOlho, vec3(0., 1., 0.)), 0.); f = clamp((.05 + .95 * raso * raso * raso) * mix(.62, 1.05, poca) * forcaAgua, 0., .95); }
             outgoingLight = outgoingLight * mix(.62, .4, poca) * (1. - f) + r * f + r * max(0., length(mexe) - .25) * .5; } }
           #include <opaque_fragment>`);
       };
@@ -97,6 +100,6 @@ export function chaoMolhado(cena, y, { pinga = true, forca = 1, res = 1024, esco
   const escondidos = [...esconde];
   return { molhar, descartar() { R.alvo.dispose(); seco.dispose(); },
     refletir(renderer, camera) { // enquanto a imagem é refeita, o chão não pode ler dela
-      u.reflexo.value = seco; const chuva = cena.getObjectByName("chuva"); if (R.refletir(renderer, camera, chuva ? [...escondidos, chuva] : escondidos, typeof y === "function" ? y(camera.position.x, camera.position.z) : y)) u.reflexo.value = R.alvo.texture;
+      const liga = qualidade().poca; u.forcaAgua.value = liga ? forca : 0; u.reflexo.value = seco; if (!liga) return; const chuva = cena.getObjectByName("chuva"); if (R.refletir(renderer, camera, chuva ? [...escondidos, chuva] : escondidos, typeof y === "function" ? y(camera.position.x, camera.position.z) : y)) u.reflexo.value = R.alvo.texture;
     } };
 }
