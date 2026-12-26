@@ -62,7 +62,7 @@ export const PAGINAS = [
       ["Destaques do dono", "As câmeras com o modelo 3D mais detalhado ficam abaixo da placa vermelha."],
       ["Caixotes de junk", "Bem baratas e quase sempre com defeito. Em alguns dias, uma rara vai parar ali por engano, por uma parte do que vale."],
     ])}
-    <p class="gu-solto"><b>Etiqueta amarelada.</b> Preço de anos atrás que ninguém atualizou. Aparece de vez em quando nas vitrines, até em câmera rara.</p>
+    <p class="gu-solto"><b>Etiqueta parda e manchada.</b> Preço de anos atrás que ninguém atualizou. Aparece de vez em quando nas vitrines, até em câmera rara.</p>
     ${teclas([[k("W", "A", "S", "D"), "Andar"], ["Mouse", "Olhar. Com uma peça na mão, gira a peça"], [k("Shift"), "Andar mais rápido"], [k("X"), "Agachar e levantar, para ver as prateleiras de baixo"], [`Clique ou ${k("E")}`, "Pegar e devolver"], ["Roda do mouse", "Aproximar a peça da mão"]])}</div></div>` },
 
   { id: "testar", nome: "Testar antes de comprar", corpo: () => `

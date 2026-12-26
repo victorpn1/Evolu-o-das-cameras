@@ -88,7 +88,7 @@ placa no começo de cada área (cores e nomes em japonês na lista `MARCAS`). As
 
 ### Surpresas nas vitrines
 Números em `SURPRESAS` (`estoque.js`). As raras por engano do junk são à parte.
-- **Etiqueta antiga**: 1,5% das câmeras (e 0,15% das lentes) dos armários têm o preço de anos atrás, de 35% a 55% do mercado. O papel é amarelado, e o Mori-san conta em que canto está uma delas.
+- **Etiqueta antiga**: 1,5% das câmeras (e 0,15% das lentes) dos armários têm o preço de anos atrás, de 35% a 55% do mercado. O papel é pardo e manchado, e o Mori-san conta em que canto está uma delas.
 - **Joia**: 1% das câmeras dos armários é muito rara ou lendária, pelo preço de mercado, se a marca da área tiver uma. Somando com o sorteio comum, sai uma lendária nos armários a cada 1 ou 2 visitas (antes, 2 a 3).
 - **Peça do dia** (本日の一品): em 35% das visitas, a vitrine do balcão abre com uma muito rara ou lendária.
 
