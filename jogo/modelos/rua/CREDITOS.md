@@ -79,8 +79,13 @@ Os dois guardiões Niō do portão Hōzōmon, em `ferramentas/templo/nio.mjs`: e
 | nio-a.glb | 1972.158.1 Guardian Figure: Nio, edc2b197b0114e11b5815eb07cbf5f7a |
 | nio-un.glb | 1972.158.2 Guardian Figure: Nio, e639779b520a415d982d77e3823687d4 |
 
+## Estátua de Danjūrō IX (CC BY-SA 4.0)
+`danjuro.glb`: gerado com o Meshy a partir da foto "Ichikawa Danjuro Ⅸ Statue 01.JPG", de Tak1701d, Wikimedia Commons, CC BY-SA 4.0
+(https://en.wikipedia.org/wiki/File:Ichikawa_Danjuro_%E2%85%A8_Statue_01.JPG). A foto teve o fundo retirado; o modelo teve triângulos e texturas reduzidos.
+Por ser derivado dela, este arquivo, e só ele, também é CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Feitos para o jogo
-`bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `danjuro.glb`, `jizo-da-paz.glb`, `jizo-pequeno.glb`, `raijin.glb`, `fujin.glb` (Kaminarimon), `tenryu.glb`, `kinryu.glb` (os dragões do verso) e `senhora-de-bronze.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
+`bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `jizo-da-paz.glb`, `jizo-pequeno.glb`, `raijin.glb`, `fujin.glb` (Kaminarimon), `tenryu.glb`, `kinryu.glb` (os dragões do verso) e `senhora-de-bronze.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
 
 ## Texturas do Sensō-ji (Poly Haven, CC0 1.0, domínio público)
 
