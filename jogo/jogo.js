@@ -1606,7 +1606,7 @@ function viajarParaTecnica() {
   if (passando) return;
   viajar({ de: naFita("rua"), para: naFita("tecnica"), texto: "Assistência técnica", detalhe: `${TECNICO} está na bancada` }, () => {
     painel.classList.remove("ver"); painelSacola.classList.remove("ver");
-    casa = montarTecnica({ env: REFLEXO, sombra: atualizarSombras });
+    casa = montarTecnica({ env: REFLEXO, sombra: atualizarSombras, dia: SAVE.dia });
     controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null; dica.classList.remove("ver"); retomarCasa(false);
   });
 }
