@@ -208,8 +208,8 @@ export function montar({ cena, renderer, sit }) {
     soam: [{ nomes: ["moedas-1", "moedas-2"], x: CAIXA.x, z: CAIXA.z, alcance: 16, vol: .5, cada: noite ? [14, 34] : [4, 12] }, { nomes: ["gota"], x: PLANTA.fonte.x + .7, z: PLANTA.fonte.z + 1.8, alcance: 5, vol: .3, cada: [1.9, 1.9] }, ...volta.soam],
     gravadas, incensario: { x: FUMO.x, z: FUMO.z, acender: incensario.acender }, bone: redor.bone, amuletos: { x: -11.2, z: -27.2 },
     descartar: () => gravada?.descartar(),
-    // perto da caixa de ofertas, de frente para ela; e no vão do portão ou no fim da rua das lojas, para sair
-    naCaixa: (x, z) => Math.abs(x) < 2.6 && z < CAIXA.z + 3 && z > CAIXA.z, naSaida: (x, z) => z > 47.6 && z < 52 && Math.abs(x) < 2.4 || z > FIM - 4,
+    // perto da caixa de ofertas, de frente para ela; e no vão do Hōzōmon ou do Kaminarimon, para sair
+    naCaixa: (x, z) => Math.abs(x) < 2.6 && z < CAIXA.z + 3 && z > CAIXA.z, naSaida: (x, z) => z > 47.6 && z < 52 && Math.abs(x) < 2.4 || z > S.PLANTA.kaminarimon.z - 3.4,
     posicionar(t) { povo.posicionar(t); for (const f of anim) f(t); for (const f of redor.anim) f(t); for (const f of volta.anim) f(t); vida.mover(t); }, perto: (x, z) => vida.assustar(x, z),
   };
 }
