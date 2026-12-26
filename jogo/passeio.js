@@ -11,6 +11,7 @@ import { criarDisparo, julgar } from "./disparo.js";
 import { atualizarPedidos, prontos, textoDo, pistaDo } from "./pedidos.js";
 import { criarEntrega } from "./entrega.js";
 import { criarEncontros } from "./encontros.js";
+import { vidaNoTemplo } from "./templo3d.js";
 import { iene } from "./carteira.js";
 import { valendo, efeitoDe } from "./sorte.js";
 import { tocar } from "./sons.js";
@@ -62,7 +63,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
     const pedidos = atualizarPedidos(SAVE), jaServem = new Set(prontos(SAVE)), enc = `<section class="es-pedidos"><h3>Encomendas de fotos</h3>${pedidos.length ? `<ul>${pedidos.map(q => `<li><b>${iene(q.paga)}</b><div>${esc(q.cliente)}: ${esc(textoDo(q))}${jaServem.has(q) ? `<em class="es-pronta">Foto pronta: ponha no correio</em>` : q.retrato ? `<small>${esc(pistaDo(q))}</small>` : ""}<small>${q.ate === SAVE.dia ? "Último dia" : `Até o dia ${q.ate}`}</small></div></li>`).join("")}</ul><p class="es-peq">A foto revelada vai pela caixa de correio vermelha, ao lado da loja de conveniência. O pagamento é na entrega.</p>` : `<p class="es-peq">Nenhuma por enquanto. Amanhã deve chegar outra.</p>`}</section>`;
     const prox = (CAL.tempoDe(SAVE.dia + 1) === "chuva" && !CAL.eventosDe(SAVE.dia + 1).length ? `<li>Amanhã: <b>Chuva</b></li>` : "") + CAL.proximos(SAVE.dia).map(x => `<li>${x.em === 1 ? "Amanhã" : `Em ${x.em} dias`}: <b>${x.e.nome}</b>${x.e.lugares.length === 1 ? `, ${LUGARES[x.e.lugares[0]].nome}` : ""}</li>`).join("");
     const pronto = p && restam(p) > 0, ja = !podeIr();
-    const fazer = `<section><h3>${noTemplo ? "No templo" : emCasa ? "Na rua da loja" : "Em casa"}</h3><ul class="es-prox">${(noTemplo ? ["Um pedido por dia: uma ajuda pequena, por três dias", "Moeda de oferta e papel da sorte (omikuji)", ...(valendo(SAVE) ? [`Valendo agora: ${efeitoDe(SAVE.prece)}`] : [])] : emCasa ? ["Comprar e vender na loja do Mori-san", "Avaliar e consertar com o Tanaka-san"] : ["Dormir e passar o dia", "Ver a coleção na estante", "Consertar e vender online", "Revelar filmes e arrumar o mural"]).map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
+    const fazer = `<section><h3>${noTemplo ? "No templo" : emCasa ? "Na rua da loja" : "Em casa"}</h3><ul class="es-prox">${(noTemplo ? ["Fotografar, com a câmera que estiver na bolsa (C)", "Um pedido por dia: uma ajuda pequena, por três dias", "Moeda de oferta e papel da sorte (omikuji)", ...(valendo(SAVE) ? [`Valendo agora: ${efeitoDe(SAVE.prece)}`] : [])] : emCasa ? ["Comprar e vender na loja do Mori-san", "Avaliar e consertar com o Tanaka-san"] : ["Dormir e passar o dia", "Ver a coleção na estante", "Consertar e vender online", "Revelar filmes e arrumar o mural"]).map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
     const aviso = noTrajeto ? noTemplo ? "Não conta como passeio, e a tarde da loja não corre." : "Esta viagem não conta como passeio." : ja ? "Você já fez o passeio de hoje. Durma para ir a outro lugar amanhã." : !p ? "Falta uma câmera." : !pronto ? "Falta filme na câmera." : "Um passeio por dia. A tarde da loja não corre enquanto você está fora.";
     painel.innerHTML = bolsa ? `<div class="es-caixa bolsa" role="dialog" aria-label="Bolsa"><button type="button" class="es-fechar" data-fechar aria-label="Fechar">×</button>${equipamento}${enc}<button type="button" class="es-ir" data-fechar>Voltar a fotografar</button></div>`
       : `<div class="es-caixa" role="dialog" aria-labelledby="es-titulo"><header><span class="es-jr">駅</span><div><h2 id="es-titulo">${emCasa ? "Estação perto de casa" : "Estação de Shibuya"}</h2><p>Dia ${SAVE.dia} · ${data.txt} · ${est[0]} ${est[1]} · ${TEMPO_TXT[tempo]}</p></div><span class="es-saldo">${iene(SAVE.dinheiro)}</span><button type="button" class="es-fechar" data-fechar aria-label="Fechar">×</button></header>
@@ -97,11 +98,12 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
   const teclaDoPainel = (e) => { if (e.code === "Escape" || (atual && (e.code === "KeyC" || e.code === "Tab"))) { e.preventDefault(); fechar(); } };
 
   // ---------- o passeio ----------
+  // templo: o que o Sensō-ji precisa saber do save (vidaNoTemplo, em templo3d.js); boneDevolvido: o boné do menino já está no balcão.
   // Monta o cenário. modulo: passeios/<lugar>.js já baixado. Devolve um "ambiente" igual ao da casa e da oficina.
-  function montar({ lugar: idLugar, hora }, modulo) {
-    const sit = CAL.situacao(SAVE.dia, idLugar, hora), L = LUGARES[idLugar], cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .06, 2500);
+  function montar({ lugar: idLugar, hora, templo = null }, modulo) {
+    const sit = { ...CAL.situacao(SAVE.dia, idLugar, hora), boneDevolvido: !!templo?.boneDevolvido }, L = templo ? CAL.TEMPLO : LUGARES[idLugar], cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .06, 2500);
     convidar(visitaDe(SAVE.dia, idLugar)); const lugar = modulo.montar({ cena, renderer, sit });
-    const encontros = criarEncontros({ cena, lugar, SAVE, idLugar, hora, chuva: sit.tempo === "chuva", salvar, equipamento: () => P }), posicionarLugar = lugar.posicionar; lugar.posicionar = (t) => { posicionarLugar(t); encontros.posicionar(t); };
+    const encontros = criarEncontros({ cena, lugar, SAVE, idLugar, hora, chuva: sit.tempo === "chuva", salvar, temCamera: cameras().length > 0, equipamento: () => P }), posicionarLugar = lugar.posicionar; lugar.posicionar = (t) => { posicionarLugar(t); encontros.posicionar(t); };
     lugar.chuva = sit.tempo === "chuva"; const disparo = criarDisparo({ renderer, lugar, cena, camera });
     camera.position.set(lugar.inicio.x, 1.6, lugar.inicio.z); camera.rotation.set(0, lugar.inicio.giro, 0, "YXZ");
     if (!lugar.ponto && !lugar.volta) { // a placa da estação, onde o passeio termina; onde há ponto de ônibus, ele faz esse papel
@@ -184,17 +186,18 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
     const conversarCom = (p) => conversar(p, encontros.dela(p) ? encontros.papo : papo);
     const naCaixa = () => !!rezar && !!lugar.naCaixa?.(camera.position.x, camera.position.z);
     document.body.classList.add("no-passeio"); lugar.posicionar(T); preparar(perfilEscolhido());
-    dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: idLugar, hora, tempo: sit.tempo, evento: sit.eventos[0] || null, acontecimento: sit.acontecimento, estacao: sit.estacao, camera, sinal: () => lugar.sinal?.(T) } }));
+    dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: idLugar, hora, tempo: sit.tempo, evento: sit.eventos[0] || null, acontecimento: sit.acontecimento, estacao: sit.estacao, camera, ouvir: lugar.ouvir, soam: lugar.soam, sinal: () => lugar.sinal?.(T) } }));
+    const T0 = templo && vidaNoTemplo({ ...templo, camera, lugar, alguem, conversando }); // no templo, o que está na mira vem antes da câmera (jogo.js)
     atual = {
-      passeio: true, graduar: graduarCena, rito: idLugar, cena, camera, lugar, sit, disparo, estado: E, digitais: 0, feitas, pronto: Promise.resolve(lugar.pronto), chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), mirar: () => null, alguem, papo, encontros, lugarNome: L.nome,
-      get ritmo() { return erguida ? .5 : 1.75; }, get parado() { return expondo || (erguida && E.tripe); }, get erguida() { return erguida; }, get expondo() { return expondo; }, get perfil() { return P; }, get T() { return T; }, set T(v) { T = v; },
+      ...T0, passeio: true, graduar: graduarCena, rito: idLugar, cena, camera, lugar, sit, disparo, estado: E, digitais: 0, feitas, pronto: Promise.resolve(lugar.pronto), chao: lugar.chao, livre: (x, z) => lugar.livre(x, z) && !povo.some(g => g.barra(x, z, camera.position.x, camera.position.z)), mirar: () => erguida || expondo ? null : T0?.mirar() || null, alguem, falar() { const p = alguem(); if (p) conversarCom(p); }, papo, encontros, lugarNome: L.nome,
+      get ritmo() { return erguida ? .5 : templo ? 2.2 : 1.75; }, get parado() { return expondo || (erguida && E.tripe); }, get erguida() { return erguida; }, get expondo() { return expondo; }, get perfil() { return P; }, get T() { return T; }, set T(v) { T = v; },
       titulo: () => [sit.titulo, `${HORAS[hora].nome}, ${CAL.dataDe(SAVE.dia).txt}`, encontros.aviso()].filter(Boolean).join(" · "),
-      dica: () => expondo || erguida || conversando() ? "" : alguem() ? "<kbd>E</kbd> Conversar · <kbd>Q</kbd> ou clique ergue a câmera" : naCaixa() ? "<kbd>E</kbd> Rezar · <kbd>Q</kbd> ou clique ergue a câmera" : naSaida() ? lugar.volta ? `<kbd>E</kbd> ${lugar.volta}` : lugar.ponto ? "<kbd>E</kbd> Pegar o ônibus e voltar para Shibuya" : "<kbd>E</kbd> Voltar para Shibuya de trem" : "<kbd>Q</kbd> ou clique ergue a câmera · <kbd>C</kbd> bolsa · <kbd>Tab</kbd> fotos · <kbd>H</kbd> vai embora",
+      dica: () => expondo || erguida || conversando() ? "" : templo ? T0.dicas[T0.mirar()?.abre] || (P ? "<kbd>Q</kbd> ou clique ergue a câmera · <kbd>C</kbd> bolsa · <kbd>Tab</kbd> fotos" : "") : alguem() ? "<kbd>E</kbd> Conversar · <kbd>Q</kbd> ou clique ergue a câmera" : naCaixa() ? "<kbd>E</kbd> Rezar · <kbd>Q</kbd> ou clique ergue a câmera" : naSaida() ? lugar.volta ? `<kbd>E</kbd> ${lugar.volta}` : lugar.ponto ? "<kbd>E</kbd> Pegar o ônibus e voltar para Shibuya" : "<kbd>E</kbd> Voltar para Shibuya de trem" : "<kbd>Q</kbd> ou clique ergue a câmera · <kbd>C</kbd> bolsa · <kbd>Tab</kbd> fotos · <kbd>H</kbd> vai embora",
       andar(dt) {
         if (expondo) return; T += dt; agora.setFromQuaternion(camera.quaternion); let dy = agora.y - ultimo.y; if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI; const k = Math.min(1, dt * 10); if (dt > 0) { guinada += (dy / dt - guinada) * k; arfagem += ((agora.x - ultimo.x) / dt - arfagem) * k; } ultimo.copy(agora);
         const r = lugar.recolher?.(camera.position.x, camera.position.z, T); if (r) { camera.position.x = r.x; camera.position.z = r.z; avisar(lugar.trem ? "O trem está vindo: você voltou para trás da cancela." : "O sinal abriu para os carros: você voltou para a calçada.", 3500); }
         const j = jog(); for (const g of povo) if (!encontros.lista.some(e => e.povo === g)) g.reagir(T, j, lugar.livre); encontros.andar(T, dt, j); for (const [p, a] of posando) { a.some = !(T < p.posa); a.p = [p.x, p.y + 1.3 * p.alt, p.z]; }
-        TEMPO.value = T; lugar.posicionar(T); barulhos();
+        TEMPO.value = T; lugar.posicionar(T); lugar.perto?.(j.x, j.z); barulhos();
       },
       desenhar(renderizador) {
         encontros.rotular(camera, erguida || conversando()); if (expondo) return; quadros++;
@@ -208,11 +211,11 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
       clicar, erguer, fotosDeHoje, mostrarBolsa() { erguer(false); }, trocouEquipamento() { const p = perfilEscolhido(); if (p?.compra !== P?.compra || p?.lente.nome !== P?.lente.nome) preparar(p); else P = p; },
       direito() { if (!erguida) erguer(true); else if (P.af) { E.travado = !E.travado; dizer(E.travado ? "Foco travado: recomponha e clique." : "Foco solto.", 1600); } },
       roda(d, shift) {
-        if (!erguida || expondo) return; const zoom = P.lente.fmax > P.lente.fmin * 1.01, focar = !P.focoFixo && (!P.af || !zoom) && !(shift && zoom);
+        if (templo && !erguida) { camera.fov = Math.max(26, Math.min(70, camera.fov + d * .03)); camera.updateProjectionMatrix(); return; } if (!erguida || expondo) return; const zoom = P.lente.fmax > P.lente.fmin * 1.01, focar = !P.focoFixo && (!P.af || !zoom) && !(shift && zoom);
         if (focar) { if (P.af) E.travado = true; const dura = P.defeitos.has("foco") ? .35 : 1; E.foco = Math.min(200, Math.max(P.lente.minFoco, E.foco * Math.exp(-d * .0011 * dura))); } else if (zoom) { E.focal = Math.min(P.lente.fmax, Math.max(P.lente.fmin, E.focal * Math.exp(-d * .001))); }
       },
       tecla(e) {
-        const c = e.code; if (expondo || conversando()) return; if (c === "KeyQ") { erguer(); return; } if (c === "Tab") { fotosDeHoje(); return; } if (c === "KeyE" && !erguida && conversar) { const p = alguem(); if (p) { conversarCom(p); return; } } if (c === "KeyE" && !erguida && naCaixa()) { rezar(); return; } if (c === "KeyE" && !erguida && naSaida()) { voltar(); return; }
+        const c = e.code; if (expondo || conversando()) return; if (c === "KeyQ") { erguer(); return; } if (c === "Tab") { fotosDeHoje(); return; } if (templo && c === "KeyE") return; if (c === "KeyE" && !erguida && conversar) { const p = alguem(); if (p) { conversarCom(p); return; } } if (c === "KeyE" && !erguida && naCaixa()) { rezar(); return; } if (c === "KeyE" && !erguida && naSaida()) { voltar(); return; }
         if (!erguida || !P) return; if (c === "KeyR") { E.retrato = !E.retrato; moldura(); return; } if (c === "KeyT") { E.tripe = !E.tripe; dizer(E.tripe ? "No tripé: pode demorar o quanto quiser, mas não dá para andar." : "Na mão.", 2400); return; }
         if (c === "KeyF") { if (!P.flash) dizer(P.sapata ? "Sem flash: o quiosque vende um que encaixa nesta câmera (C)." : "Esta câmera não tem flash nem onde encaixar um.", 3000); else { E.flash = E.flash === "auto" ? true : E.flash ? false : P.flashAvulso ? true : "auto"; dizer(E.flash === "auto" ? "Flash automático: dispara quando falta luz." : E.flash ? "Flash ligado: dispara em toda foto." : "Flash desligado.", 2200); } return; }
         const d = { Digit1: ["n", -1], Digit2: ["n", 1], Digit3: ["t", -1], Digit4: ["t", 1], Digit5: ["iso", -1], Digit6: ["iso", 1] }[c]; if (P.soAuto && (d || c === "Digit7" || c === "Minus" || c === "Equal")) { dizer("Nesta câmera, tudo isso é automático.", 2200); return; }
@@ -222,7 +225,7 @@ export function criarPasseios({ renderer, SAVE, FICHAS, LENTES, salvar, avisar, 
       },
       // Fim do passeio: solta a memória e entrega as encomendas que já dá. Devolve o recado para o jogador.
       encerrar() {
-        erguida = false; document.body.classList.remove("no-visor", "no-passeio"); hud.classList.remove("ver", "expondo"); document.getElementById("feita").classList.remove("ver"); document.getElementById("feitas").classList.remove("ver"); disparo.descartar(); for (const e of lugar.espelhos) e.descartar(); cena.userData.descartar?.(); dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: null } })); encontros.encerrar(); atual = null;
+        erguida = false; document.body.classList.remove("no-visor", "no-passeio"); hud.classList.remove("ver", "expondo"); document.getElementById("feita").classList.remove("ver"); document.getElementById("feitas").classList.remove("ver"); disparo.descartar(); for (const e of lugar.espelhos) e.descartar(); cena.userData.descartar?.(); lugar.descartar?.(); dispatchEvent(new CustomEvent("som:lugar", { detail: { lugar: null } })); encontros.encerrar(); atual = null;
         const prontas = prontos(SAVE); salvar(); aoMudar(); const l = (SAVE.fotos || []).filter(f => feitas.includes(f.id)), fil = l.filter(f => !f.revelada).length, melhor = l.filter(f => f.revelada).sort((a, b) => b.nota - a.nota)[0];
         return [l.length ? `${l.length} ${l.length === 1 ? "foto" : "fotos"} no passeio.` : "", melhor ? `A melhor teve nota ${melhor.nota}.` : "", fil ? `${fil} em filme: revele em casa, com R.` : "", prontas.length ? `${prontas.length === 1 ? `A foto de ${prontas[0].cliente} está pronta` : `${prontas.length} encomendas estão prontas`}: ponha na caixa de correio vermelha, ao lado da loja de conveniência.` : ""].filter(Boolean).join(" ");
       },

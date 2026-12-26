@@ -30,7 +30,6 @@ import { prontos } from "./pedidos.js";
 import { criarPasseios } from "./passeio.js";
 import { montarOracao } from "./oracao.js";
 import { montarOmikuji } from "./omikuji.js";
-import { montarTemplo } from "./templo3d.js";
 import { valendo as preceValendo, naMao, guardarPapel, efeitoDe, prazoDe } from "./sorte.js";
 import { montarTecnica } from "./tecnica3d.js";
 import { porObjetos, LOJA } from "./objetos3d.js";
@@ -40,7 +39,7 @@ import * as ambiente from "./ambiente.js";
 import { desenharAssistencia, avaliarMinha, falaLaudo, TECNICO } from "./assistencia.js";
 import { aplicarCombinado } from "./pechincha.js";
 import { montarConversa, criarFalas, comentario, NOME as VENDEDOR } from "./conversa.js";
-import { criarPapo, falante, visitaDe } from "./papo.js";
+import { falante, visitaDe } from "./papo.js";
 import { mercado } from "./demanda.js";
 import { criarFregueses } from "./fregueses.js";
 import { receberOnline } from "./oficina.js";
@@ -1471,7 +1470,6 @@ function prepararConversa() {
 function conversarCom(p, quem) {
   prepararConversa(); ouvindo = falante(p, quem.nome(p)); conversa.apresentar(ouvindo); conversa.mostrar((quem.comecar || quem.falas)(p));
 }
-const papoDoTemplo = criarPapo({ SAVE, lugar: "templo", camera: () => { const c = FICHAS[SAVE.compras.findLast(c => c.tipo === "camera")?.id]; return c ? { nome: nomeCamera(c), ano: c.y, tipo: "" } : null; } });
 function conversar() {
   prepararConversa(); conversa.apresentar(); if (!cumprimentou) tocar("irasshaimase"); cumprimentou = true; vendedor.gesto("aceno"); conversa.mostrar(falas.comecar());
 }
@@ -1649,14 +1647,14 @@ async function viajarParaTemplo(hora = casa ? "noite" : SAVE.minutos ? "tarde" :
   await carga.abrir({ melodia, de: naFita(aPe ? "casa" : "estacao"), para: naFita("templo"), texto: TEMPLO.nome, detalhe: `${TEMPLO.jp} · ${aPe ? `${TEMPLO.aPe} minutos a pé` : `${TEMPLO.min} minutos de trem`}` });
   try {
     const m = await modulo; if (casa) { voltarDaCasa(); entrada.style.display = "none"; } painel.classList.remove("ver"); painelSacola.classList.remove("ver");
-    casa = montarTemplo({ renderer, dia: SAVE.dia, hora, de, papo: papoDoTemplo, conversando: () => conversa.aberta(), papelNaMao: () => naMao(SAVE), nos: SAVE.nos, boneDevolvido: !!SAVE.bone && SAVE.bone !== "mao", comBone: () => SAVE.bone === "mao" }, m); controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null; dica.classList.remove("ver"); retomarCasa(false);
-    await aquecer(); setTimeout(() => { if (casa?.templo && !telaEmCasa()) avisar("O salão fica no alto da escada; a sorte se tira nos balcões. À esquerda há um jardim, e atrás do portão, a rua das lojas.", 7000); }, 900);
+    casa = passeios.montar({ lugar: "templo", hora, templo: { de, papelNaMao: () => naMao(SAVE), nos: SAVE.nos, boneDevolvido: !!SAVE.bone && SAVE.bone !== "mao", comBone: () => SAVE.bone === "mao" } }, m); controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null; dica.classList.remove("ver"); retomarCasa(false);
+    await aquecer(); setTimeout(() => { if (casa?.templo && !telaEmCasa()) avisar(casa.encontros.aviso() || "O salão fica no alto da escada; a sorte se tira nos balcões. À esquerda há um jardim, e atrás do portão, a rua das lojas.", 7000); }, 900);
   } catch (e) { console.error(e); avisar("O caminho está fechado. Tente de novo.", 4000); if (casa?.templo) { casa.encerrar(); voltarDaCasa(); } }
   finally { await carga.fechar(); passando = false; }
 }
 function sairDoTemplo() {
-  if (passando || !casa?.templo) return; if (naMao(SAVE)) { guardarPapel(SAVE); salvar(SAVE); } const aPe = casa.de === "casa";
-  viajar({ melodia: aPe ? null : partir("asakusa"), de: naFita("templo"), para: naFita(aPe ? "casa" : "estacao"), texto: aPe ? "Voltando para casa" : "Voltando para a loja", detalhe: aPe ? `${TEMPLO.aPe} minutos a pé` : `${ESTACAO_LOJA.jp} · ${TEMPLO.min} minutos de trem` }, () => { casa.encerrar(); voltarDaCasa(); if (aPe) irParaCasa({ pelaPorta: true }); else chegarNaEstacao(); });
+  if (passando || !casa?.templo || casa.expondo) return; let recado = ""; if (naMao(SAVE)) { guardarPapel(SAVE); salvar(SAVE); } const aPe = casa.de === "casa";
+  viajar({ melodia: aPe ? null : partir("asakusa"), de: naFita("templo"), para: naFita(aPe ? "casa" : "estacao"), texto: aPe ? "Voltando para casa" : "Voltando para a loja", detalhe: aPe ? `${TEMPLO.aPe} minutos a pé` : `${ESTACAO_LOJA.jp} · ${TEMPLO.min} minutos de trem` }, () => { recado = casa.encerrar(); voltarDaCasa(); if (aPe) irParaCasa({ pelaPorta: true }); else chegarNaEstacao(); }).then(() => { if (recado) avisar(recado, 9000); });
 }
 // De casa para a loja: pela porta, desce na estação da rua; com H, chega direto ao balcão.
 function viajarParaLoja(pelaPorta = false) {
@@ -1719,7 +1717,7 @@ function mirarNaCasa() {
 }
 function acaoNaCasa() {
   if (conversa.aberta()) { conversa.avancar(); return; }
-  if (alvoCasa?.abre === "papo") { const p = casa.alguem(); if (p) conversarCom(p, papoDoTemplo); return; }
+  if (alvoCasa?.abre === "papo") { casa.falar(); return; }
   if (alvoCasa?.abre === "rezar") { abrirTelaEmCasa(oracao); return; }
   if (alvoCasa?.abre === "sorte" || alvoCasa?.abre === "varal") { abrirTelaEmCasa(omikuji, alvoCasa.abre === "sorte" ? "tirar" : "amarrar", alvoCasa.ponto); return; }
   if (alvoCasa?.abre === "incenso") { const n = casa.acender(); avisar(n === 1 ? "Você acendeu um incenso. A fumaça sobe devagar e ele fica aqui, queimando com os dos outros." : "Mais um incenso aceso.", 5000); return; }
@@ -1825,7 +1823,7 @@ addEventListener("pointerup", (e) => {
   if (casa) {
     if (telaEmCasa() || balcaoAberto() || guia.aberto() || ajustes.aberto()) return;
     if (conversa.aberta()) { if (controles.isLocked || moveu < 6) conversa.avancar(); return; }
-    if (casa.passeio && (controles.isLocked || arrasto)) { if (e.button === 2) casa.direito(); else if (controles.isLocked || moveu < 6) casa.clicar(); return; }
+    if (casa.passeio && (controles.isLocked || arrasto)) { if (e.button === 2) casa.direito(); else if (casa.templo && !casa.erguida && casa.noClique(casa.mirar())) { if (controles.isLocked || moveu < 6) acaoNaCasa(); } else if (controles.isLocked || moveu < 6) casa.clicar(); return; }
     if (!controles.isLocked && !arrasto) travarMouse(); else if (controles.isLocked || moveu < 6) acaoNaCasa();
     return;
   }
@@ -1863,17 +1861,11 @@ addEventListener("keydown", e => {
   if (e.repeat) return;
   if (casa?.passeio) {
     if (e.code === "Tab") e.preventDefault(); if (e.ctrlKey || e.metaKey) return;
-    if (e.code === "KeyH") { if (casa.expondo) return; if (casa.erguida) casa.erguer(false); else voltarDoPasseio(); return; }
+    if (e.code === "KeyH") { if (casa.expondo) return; if (casa.erguida) casa.erguer(false); else if (casa.templo) sairDoTemplo(); else voltarDoPasseio(); return; }
+    if (casa.templo && e.code === "KeyE") { if ((controles.isLocked || arrasto) && !casa.erguida) acaoNaCasa(); return; }
     if (e.code === "KeyC") { if (casa.expondo) return; casa.mostrarBolsa(); passeios.abrir(() => retomarCasa()); mira.style.display = "none"; dica.classList.remove("ver"); if (controles.isLocked) controles.unlock(); return; }
     if (e.code === "KeyX") agachado = !agachado; if (e.code === "KeyP") alternarMedidor();
     if (controles.isLocked || arrasto) casa.tecla(e); return;
-  }
-  if (casa?.templo) {
-    if (e.code === "Tab") e.preventDefault(); if (e.ctrlKey || e.metaKey) return;
-    if (e.code === "KeyE" && (controles.isLocked || arrasto)) acaoNaCasa();
-    if (e.code === "KeyH") sairDoTemplo();
-    if (e.code === "KeyX") agachado = !agachado; if (e.code === "KeyP") alternarMedidor();
-    return;
   }
   if (casa?.tecnica) {
     if (e.code === "KeyE" && (controles.isLocked || arrasto)) acaoNaCasa();
@@ -1942,7 +1934,7 @@ function frame() {
   ambiente.andar({ casa, camera, escada, chuva: CHOVE }); // a música e os sons do lugar
   if (carga.cobre()) { qMedidos = 0; inicioMedida = agora; return; } // atrás da tela de carregamento
   if (casa) {
-    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += casa.chao(casa.camera.position.x, casa.camera.position.z); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); } else mirarNaCasa(); }
+    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += casa.chao(casa.camera.position.x, casa.camera.position.z); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); if (casa.templo) { alvoCasa = casa.mirar(); mira.classList.toggle("alvo", !!alvoCasa); } } else mirarNaCasa(); }
     if (conversa.aberta()) { conversa.andar(dt); virarParaQuemFala(casa.camera, dt); }
     casa.andar(dt); tutorial.andar(casa.camera);
     casa.desenhar ? casa.desenhar(renderer) : renderer.render(casa.cena, casa.camera); ajustarResolucao(agora); return;

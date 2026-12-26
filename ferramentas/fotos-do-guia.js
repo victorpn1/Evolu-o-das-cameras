@@ -128,7 +128,7 @@ const olhar = (p, de, para) => p.evaluate(([de, para]) => {
     }],
     ["oracao", async (p, foto) => { // o Sensō-ji à noite, ao pé da escadaria
       await p.evaluate(async () => {
-        const l = loja, c = (await import("./templo3d.js")).montarTemplo({ renderer: l.renderer, dia: l.SAVE.dia, hora: "noite", de: "casa" }, await import("./passeios/templo.js")); await c.pronto;
+        const l = loja, c = l.passeios.montar({ lugar: "templo", hora: "noite", templo: { de: "casa" } }, await import("./passeios/templo.js")); await c.pronto;
         document.getElementById("bolso").style.display = "none"; l.renderer.setPixelRatio(1.5);
         c.camera.position.set(2, c.chao(2, -6) + 1.6, -6); c.camera.lookAt(0, 5.6, -22); c.camera.updateMatrixWorld(); c.andar(0); c.desenhar(l.renderer);
       });

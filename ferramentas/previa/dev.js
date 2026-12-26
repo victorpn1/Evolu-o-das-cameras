@@ -8,6 +8,7 @@
 // espera em localStorage e é aberto depois da recarga. As imagens das fotos (IndexedDB) não entram na cópia.
 import * as CAL from "./passeios/calendario.js";
 import { salvar, encerrarVisita, registro } from "./carteira.js";
+import { PESSOAS, pedidoDeRetrato } from "./pedidos.js";
 import { TARDE, hora as relogio } from "./inspecao.js";
 
 const SAVE_DO_JOGO = "kameraMori.v1", COPIA = "kameraMori.dev.copia", ESTADO = "kameraMori.dev";
@@ -16,7 +17,7 @@ const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch {
 const espera = (ms) => new Promise(ok => setTimeout(ok, ms));
 const carga = document.getElementById("carga"), entrada = document.getElementById("entrada");
 const parado = async () => { while (!window.loja || carga.classList.contains("ver")) await espera(80); };
-const estado = { rico: false, ir: null, ...ler(ESTADO) }, gravar = () => localStorage.setItem(ESTADO, JSON.stringify(estado));
+const estado = { rico: false, ir: null, cliente: "", ...ler(ESTADO) }, gravar = () => localStorage.setItem(ESTADO, JSON.stringify(estado));
 
 while (!window.loja) await espera(80);
 const { loja } = window, S = loja.SAVE;
@@ -43,6 +44,12 @@ function darCamera() { // sem câmera não há o que ver num passeio
   salvar(S); loja.atualizarBolso();
 }
 const FORA = new Set(Object.keys(CAL.LUGARES));
+// Põe um cliente de retrato à espera no lugar aonde se vai, com um pedido novo a cada ida
+function chamarCliente(lugar) {
+  if (!estado.cliente || !comHora(lugar)) return; const ids = Object.keys(PESSOAS), quem = estado.cliente === "sorteado" ? ids[Math.random() * ids.length | 0] : estado.cliente;
+  S.pedidos ||= { ate: S.dia - 1, lista: [], entregues: 0 }; S.pedidos.lista = S.pedidos.lista.filter(p => p.origem !== "dev" && p.retrato !== quem);
+  const p = pedidoDeRetrato(Math.random, { id: `dev${Date.now()}`, dia: S.dia, lugar, origem: "dev", de: quem }); S.pedidos.lista.push(p); salvar(S);
+}
 const comHora = (l) => FORA.has(l) || l === "templo";
 
 async function ir(d) {
@@ -61,8 +68,8 @@ async function ir(d) {
 }
 // Vai ao lugar sem trocar o dia. Sai sempre da loja, da rua ou do apartamento.
 async function levar({ lugar, hora, minutos }) {
-  const casa = loja.casa();
-  if (FORA.has(lugar)) { darCamera(); loja.passeios.embarcar({ lugar, hora }); }
+  const casa = loja.casa(); if (comHora(lugar)) { darCamera(); chamarCliente(lugar); }
+  if (FORA.has(lugar)) { loja.passeios.embarcar({ lugar, hora }); }
   else if (lugar === "templo") loja.viajarParaTemplo(hora);
   else if (lugar === "rua") loja.passeios.embarcar({ lugar: "loja" });
   else if (lugar === "casa") { if (!casa) loja.passeios.embarcar({ lugar }); }
@@ -115,6 +122,7 @@ function desenhar() {
     <h3>Regras</h3>
     <label><input type="checkbox" data-op="rico"${estado.rico ? " checked" : ""}> Dinheiro infinito</label>
     <label><input type="checkbox" data-op="livre"${S.livre ? " checked" : ""}> Sem relógio na loja e passeios à vontade no mesmo dia</label>
+    <label>Cliente de retrato à espera <select data-cliente><option value="">só os do jogo</option>${[["sorteado", "um qualquer"], ...Object.entries(PESSOAS).map(([id, p]) => [id, p.nome])].map(([id, n]) => `<option value="${id}"${id === estado.cliente ? " selected" : ""}>${n}</option>`).join("")}</select></label>
     <h3>Lugar</h3><div class="fila">${op(LUGARES, alvo.lugar, "lugar")}</div>
     <h3>Dia</h3><div class="fila"><button type="button" data-mais="-1" aria-label="Dia anterior">−</button><input type="number" data-dia min="1" max="${DIAS}" value="${d}" aria-label="Dia do jogo"><button type="button" data-mais="1" aria-label="Dia seguinte">+</button><span>${CAL.dataDe(d).txt} · ${CAL.ESTACOES[CAL.estacao(d)][0]} · ${TEMPO[CAL.tempoDe(d)]}</span></div>
     <p class="f">${[...eventos, a && `${a.nome} (${CAL.LUGARES[a.lugar].nome}, ${CAL.HORAS[a.hora].nome.toLowerCase()})`].filter(Boolean).join(" · ") || "Nada de especial neste dia."}</p>
@@ -147,6 +155,7 @@ caixa.addEventListener("click", e => {
 caixa.addEventListener("change", e => {
   const d = e.target.dataset;
   if (d.op) { comecar(); if (d.op === "rico") { if (!estado.rico) dinheiro = S.dinheiro; estado.rico = e.target.checked; gravar(); enriquecer(estado.rico); } else document.getElementById("modo-livre").click(); redesenhar(`[data-op="${d.op}"]`); }
+  else if ("cliente" in d) { comecar(); estado.cliente = e.target.value; gravar(); }
   else if ("dia" in d) { alvo.dia = doDia(e.target.value); redesenhar("[data-dia]"); }
   else if ("atalho" in d && e.target.value !== "") { const { dia, lugar, hora } = ATALHOS[e.target.value]; Object.assign(alvo, { dia, lugar, hora }); redesenhar("#dev-ir"); }
 });

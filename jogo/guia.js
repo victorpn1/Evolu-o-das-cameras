@@ -187,8 +187,9 @@ export const PAGINAS = [
     <div>
     <p class="gu-solto"><b>O que pedem.</b> As encomendas aparecem no painel da estação e na bolsa (${k("C")}): o lugar, o assunto, a nota mínima e, às vezes, a hora ou o tipo de foto.</p>
     <p class="gu-solto"><b>Onde entregar.</b> Na caixa de correio vermelha, na calçada da loja, ao lado da conveniência. Aperte ${k("E")}, escolha a foto e ponha o envelope. O dinheiro cai na hora.</p>
-    <p class="gu-solto"><b>Retratos.</b> Há quem queira uma foto de si. A pessoa espera por você no lugar combinado, e o pedido diz como ela está vestida. Se o fundo que ela quer aparecer atrás, paga mais.</p>
-    <p class="gu-solto"><b>Na hora.</b> Num passeio, alguém pode chamar você e pedir um retrato ali mesmo. Dá para aceitar ou recusar.</p>
+    <p class="gu-solto"><b>Retratos.</b> Há quem queira uma foto de si. A pessoa chama você perto da chegada, e o pedido diz como ela está vestida. Converse com ${k("E")}: ela conta que fundo escolheu e leva você até lá. Se ele aparecer atrás dela na foto, paga mais.</p>
+    <p class="gu-solto"><b>No caminho.</b> Pare para fotografar quando quiser, que ela espera. Prefere ir por conta própria? Escolha <b>Te encontro lá</b> e siga o nome dela na tela. No fundo, combinem a pose.</p>
+    <p class="gu-solto"><b>Na hora.</b> Num passeio ou no ${TEMPLO.nome}, alguém pode chamar você e pedir um retrato ali mesmo. Dá para aceitar ou recusar.</p>
     <p class="gu-solto"><b>Cópia de mestre.</b> Foto de filme revelada em casa sem nenhum erro paga ${pc(CAPRICHO)} a mais.</p></div></div>
     <p class="gu-nota">Chega uma encomenda nova por dia, até ${FOTOS_ABERTAS} ao mesmo tempo, com ${PRAZO} dias de prazo. Cada foto serve para uma encomenda só.</p>` },
 
@@ -196,7 +197,7 @@ export const PAGINAS = [
     <p class="gu-intro">O templo que você vê da varanda é o ${TEMPLO.nome}. Vá até lá, faça uma oferta e peça uma ajuda para os próximos dias.</p>
     <div class="gu-duas">${foto("oracao", "A escadaria do ${TEMPLO.nome} à noite, com a lanterna vermelha na entrada do salão.")}
     <div>
-    <p class="gu-solto"><b>Como chegar.</b> Escolha ${TEMPLO.nome} no painel da estação. De casa são ${TEMPLO.aPe} minutos a pé. A visita não conta como passeio nem gasta a tarde da loja.</p>
+    <p class="gu-solto"><b>Como chegar.</b> Escolha ${TEMPLO.nome} no painel da estação. De casa são ${TEMPLO.aPe} minutos a pé. A visita não conta como passeio nem gasta a tarde da loja. Leve a câmera: lá também se fotografa e há encomendas.</p>
     <p class="gu-solto"><b>Como rezar.</b> Suba até a caixa de ofertas, no alto da escada do salão, e aperte ${k("E")}. Escolha o pedido, jogue a moeda e siga os gestos com ${k("espaço")}.</p>
     <p class="gu-solto"><b>No santuário também.</b> No passeio ao ${LUGARES.santuario.nome}, a caixa fica no salão. Lá o gesto é outro, com reverências e palmas.</p>
     <p class="gu-solto"><b>A moeda é uma oferta.</b> O valor não muda a ajuda, e quem está sem dinheiro pode rezar do mesmo jeito.</p>
@@ -224,7 +225,7 @@ export const PAGINAS = [
     <section><h3>Com as pessoas</h3>${teclas([[k("E"), "Conversar com quem está perto"], ["Número", "Escolher a resposta"]])}</section>
     <section><h3>No balcão</h3>${teclas([["Clique", "Conversar com o Mori-san. Escolha a resposta pelo número"], [k("B"), "Pagar a sacola"], [k("V"), "Vender e trocar"]])}</section>
     <section><h3>Na assistência</h3>${teclas([[`Clique ou ${k("V")}`, "Avaliar e consertar com o Tanaka-san"]])}</section>
-    <section><h3>No templo</h3>${teclas([[`Clique ou ${k("E")}`, "Rezar na caixa de ofertas, tirar a sorte num balcão ou amarrar o papel no varal"], [`${k("1")} a ${k("5")}`, "Escolher o pedido e a moeda"], [k("espaço"), "Fazer cada gesto e sacudir o tubo"]])}</section>
+    <section><h3>No templo</h3>${teclas([[`Clique ou ${k("E")}`, "Rezar na caixa de ofertas, tirar a sorte num balcão ou amarrar o papel no varal"], [`${k("1")} a ${k("5")}`, "Escolher o pedido e a moeda"], [k("espaço"), "Fazer cada gesto e sacudir o tubo"], [k("Q"), "Erguer e baixar a câmera"]])}</section>
     <section><h3>Em casa</h3>${teclas([[k("W", "A", "S", "D"), "Andar"], [`Clique ou ${k("E")}`, "Ver a ficha, usar a mesa, o notebook ou a porta"], ["Clique na cama", "Dormir e passar para o dia seguinte"], ["Roda do mouse", "Olhar mais de perto"], [k("B"), "Bancada de trabalho"], [k("V"), "Vender online"], [k("O"), "Pedidos da internet"], [k("R"), "Filmes, fotos e mural"], [k("H"), "Voltar para a loja"]])}</section>
     <section><h3>Com a câmera erguida</h3>${teclas([["Clique", "Fotografar"], [k("1", "2"), "Abertura"], [k("3", "4"), "Tempo"], [k("5", "6"), "ISO, na digital"], [k("7"), "Automático ou manual"], [k("-", "="), "Compensar a exposição"], [k("F"), "Flash"], [k("R"), "Câmera em pé"], [`${k("Shift")} e roda`, "Zoom"], [k("Tab"), "Fotos do dia"]])}</section>
     <section><h3>Sempre</h3>${teclas([[k("G"), "Abrir e fechar este guia"], [k("M"), "Ligar e desligar a música"], [k("Esc"), "Pausar"]])}</section>

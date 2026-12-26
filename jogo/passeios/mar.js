@@ -116,7 +116,7 @@ export function montar({ cena, renderer, sit }) {
   const assuntos = [alvoTrem, { nome: "Passagem de nível", p: [-3.5, 2.6, ZT + 3.1], r: .9 }, { nome: "Ilha e farol", p: [IX, 14, IZ], r: 50, longe: true }, { nome: "Estudante na cancela", p: [aluna[0], 1.4, aluna[1]], r: .7, retrato: true }, { nome: "Mar", p: [0, -2, -120], r: 20, longe: true }, { nome: "Estação à beira-mar", p: [56, 2.4, ZT + 3], r: 8 }]; if (!ceu.fechado && !noite) assuntos.push({ nome: "Monte Fuji", p: [1400, 70, -520], r: 110, longe: true });
   if (lua) { const v = ceu.u.lua.value; assuntos.unshift({ nome: "Lua cheia", p: [v.x * 900, v.y * 900 + 1.6, v.z * 900], r: 48, unico: true, longe: true }); }
   return {
-    pronto: prontos.pronto(), ceu, ev: ceu.ev, inicio: { x: -.2, z: RUA + 1.1, giro: 0 }, ponto: true, saida: R.saida, assuntos, espelhos: piso ? [mar, piso] : [mar], chao,
+    pronto: prontos.pronto(), ceu, ev: ceu.ev, inicio: { x: -.2, z: RUA + 1.1, giro: 0 }, ponto: true, saida: R.saida, assuntos, mirantes: { "Trem verde": [1, -2] }, espelhos: piso ? [mar, piso] : [mar], chao,
     posicionar(t) { povo.posicionar(t); for (const f of anim) f(t); },
     trem: { CICLO, DESCE, SOBE, TREM },
     recolher(x, z, t) { const c = t % CICLO; return c > DESCE + 3.5 && c < SOBE && Math.abs(z - ZT) < 2.3 ? { x: THREE.MathUtils.clamp(x, -2.2, 2.2), z: ZT + 3.6 } : null; },

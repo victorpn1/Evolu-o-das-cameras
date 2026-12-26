@@ -122,15 +122,16 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
       p.d = Math.hypot(p.x - j.x, p.z - j.z); if (p.d < 26) perto.push(p); else { p.ritmo = 1; p.vira = p.off = 0; if (p.gesto !== "nada" && !p.fixo) { gesto(p, "nada", t); p.g = GESTOS.nada(); } }
     }
     for (const p of perto) {
-      const sx = Math.sin(p.giro), cx = Math.cos(p.giro), rx = j.x - p.x, rz = j.z - p.z, frente = rx * sx + rz * cx, ladoJ = (j.x - p.bx) * cx - (j.z - p.bz) * sx; // ladoJ: onde está o jogador, na régua do desvio
+      const sx = Math.sin(p.giro), cx = Math.cos(p.giro), rx = j.x - p.x, rz = j.z - p.z;
       const rumo = Math.atan2(rx, rz) - p.giro, ang = Math.atan2(Math.sin(rumo), Math.cos(rumo)), livreDe = !p.pose, anda = p.anda > .1, quer = { ritmo: 1, off: 0, vira: 0 }; let alvoGesto = null, encara = false;
       if (p.gesto in DURA && t - p.tg > DURA[p.gesto]) gesto(p, "nada", t);
 
       if (p.conversa || t < p.posa) { quer.ritmo = 0; quer.vira = ang; quer.off = p.off; encara = true; if (!p.conversa) alvoGesto = p.timido ? "nada" : "paz"; }
       else if (!p.fixo) { // fixo: quem manda no caminho e no gesto é outro (fregueses.js)
-        // desvia de quem joga: escolhe o lado mais perto por onde dá para passar; sem saída, espera um pouco
-        if (anda && frente > -.3 && frente < 2.6 && Math.abs(ladoJ - p.off) < .6 && t > p.cede) {
-          const lim = livre ? 1.25 : .5, ops = [ladoJ - .66, ladoJ + .66].filter(c => Math.abs(c) < lim && (!livre || (livre(p.bx + cx * c, p.bz - sx * c) && livre(p.bx + cx * c + sx * .7, p.bz - sx * c + cx * .7)))).sort((a, b) => Math.abs(a - p.off) - Math.abs(b - p.off));
+        // desvia de quem joga e de quem anda com ele (clientes, encontros.js): escolhe o lado mais perto por onde dá para passar; sem saída, espera um pouco
+        for (const o of anda && t > p.cede ? [j, ...(cena.userData.clientes || [])] : []) {
+          const frente = (o.x - p.x) * sx + (o.z - p.z) * cx, ladoO = (o.x - p.bx) * cx - (o.z - p.bz) * sx; if (frente < -.3 || frente > 2.6 || Math.abs(ladoO - p.off) >= .6) continue; // ladoO: onde o outro está, na régua do desvio
+          const lim = livre ? 1.25 : .5, ops = [ladoO - .66, ladoO + .66].filter(c => Math.abs(c) < lim && (!livre || (livre(p.bx + cx * c, p.bz - sx * c) && livre(p.bx + cx * c + sx * .7, p.bz - sx * c + cx * .7)))).sort((a, b) => Math.abs(a - p.off) - Math.abs(b - p.off));
           if (ops.length) quer.off = ops[0]; else if (livreDe && frente > 0 && frente < 1.2) { quer.ritmo = 0; encara = true; p.paciencia += p.dt; if (p.paciencia > 3.5) { p.cede = t + 4; p.paciencia = 0; } }
           if (frente > 0 && frente < 1.1 && ops.length && Math.abs(ops[0] - p.off) > .35 && livreDe) quer.ritmo = .35;
         }

@@ -3,10 +3,12 @@
 // O caminho de uma encomenda: fotografar, revelar (se for filme), escolher a foto na caixa de correio da rua (correio3d.js e
 // entrega.js) e receber na hora em que o envelope entra. Nada é entregue sozinho: a foto certa espera você mandar.
 // Um pedido novo por dia, até três abertos, cinco dias de prazo. Além desses, alguém que você encontra num passeio pode
-// pedir um retrato ali mesmo (propostaDaRua). Quem pede retrato espera por você no lugar combinado (encontros.js).
+// pedir um retrato ali mesmo (propostaDaRua). Quem pede retrato chama você
+// perto da chegada e o leva até o fundo que escolheu (encontros.js).
 import { gerador } from "./estoque.js";
-import { LUGARES, HORAS, eventosDe } from "./passeios/calendario.js";
+import { LUGARES as PASSEIOS, TEMPLO, HORAS, eventosDe } from "./passeios/calendario.js";
 
+const LUGARES = { ...PASSEIOS, templo: TEMPLO }; // o Sensō-ji não é passeio, mas também recebe encomendas
 export const PRAZO = 5, ABERTOS = 3;
 export const CAPRICHO = .3; // a mais por foto de filme revelada em casa sem nenhum erro (revelacao.js)
 const RETRATO = .45, NA_RUA = .6; // chance de o pedido do dia ser um retrato; e de alguém pedir um num passeio
@@ -14,30 +16,43 @@ const CLIENTES = ["Revista Tabi", "Café Komorebi", "Sra. Ishikawa", "Editora Ka
 const SEMPRE = {
   parque: ["Ponte vermelha", "Castelo de Hirosaki", "Pavilhão", "Pessoa à beira do lago"], santuario: ["Portões vermelhos", "Pagode", "Cão-leão de pedra", "Salão do santuário"], shibuya: ["Cruzamento de Shibuya", "Pessoa na esquina", "Estátua do Hachikō", "Rua dos letreiros"],
   rio: ["Ponte de ferro", "Torre", "Pescador"], mar: ["Trem verde", "Passagem de nível", "Estudante na cancela"],
+  templo: ["Salão do Sensō-ji", "Pagode de cinco andares", "Caldeirão de incenso", "Lanterna vermelha", "Portão Hōzōmon"],
 };
 // O que quem pede um retrato gostaria de ter atrás: não é obrigatório, paga a mais.
-export const FUNDOS = { parque: ["Castelo de Hirosaki", "Ponte vermelha"], santuario: ["Portões vermelhos", "Pagode"], shibuya: ["Estátua do Hachikō", "Cruzamento de Shibuya"], rio: ["Ponte de ferro", "Torre"], mar: ["Passagem de nível", "Trem verde"] };
+export const FUNDOS = { parque: ["Castelo de Hirosaki", "Ponte vermelha"], santuario: ["Portões vermelhos", "Pagode"], shibuya: ["Estátua do Hachikō", "Cruzamento de Shibuya"], rio: ["Ponte de ferro", "Torre"], mar: ["Passagem de nível", "Trem verde"], templo: ["Pagode de cinco andares", "Salão do Sensō-ji", "Portão Hōzōmon"] };
 
 // Quem pede retratos. tipo: o corpo (corpos.js); cores: as da roupa; jeito: como reconhecer a pessoa de longe.
+// escolhe: { lugar: [fundo, por quê] }, onde a pessoa tem um fundo só dela; nos outros lugares ele é sorteado (FUNDOS).
 export const PESSOAS = {
-  aoi: { nome: "Aoi", tipo: "q0", cores: { cor: 0x2f5d8c, acento: 0xf2f0e6, estampa: 6 }, jeito: "quimono azul de bolinhas brancas", motivo: "É para a minha avó. Este quimono era dela." },
-  kenta: { nome: "Kenta", tipo: "jovem", cores: { cor: 0xd8a03c, calca: 0x2b3448, estampa: 0 }, jeito: "moletom amarelo e mochila", motivo: "É para a capa do meu primeiro disco. Vai ter umas doze cópias." },
-  fujita: { nome: "Sra. Fujita", tipo: "senhora", cores: { cor: 0x9a5a5a, calca: 0x4a3f4a, estampa: 0 }, jeito: "cardigã cor de vinho, óculos e cabelo grisalho", motivo: "Faço oitenta anos este mês. Quero uma foto que não seja de documento." },
-  okada: { nome: "Sr. Okada", tipo: "senhor", cores: { cor: 0xcfdcea, calca: 0x3a3a34, estampa: 2 }, jeito: "camisa xadrez clara e chapéu marrom", motivo: "Minha esposa tirou a última, faz dez anos. Já passou da hora." },
-  naomi: { nome: "Naomi", tipo: "executiva", cores: { cor: 0x7a2f3a, calca: 0x7a2f3a, estampa: 0 }, jeito: "terno vinho e pasta", motivo: "Vou abrir o meu escritório e preciso de um retrato para a porta." },
-  daichi: { nome: "Daichi", tipo: "barba", cores: { cor: 0x5d7a5a, calca: 0x3b4a63, estampa: 2 }, jeito: "camisa xadrez verde e barba", motivo: "É para o cardápio do meu restaurante. Foto do cozinheiro dá confiança." },
-  mei: { nome: "Mei", tipo: "vestido", cores: { cor: 0xa8473a, calca: 0xa8473a, estampa: 6 }, jeito: "vestido vermelho de bolinhas", motivo: "É para o convite do meu casamento. Ele fotografa mal, coitado." },
-  ryo: { nome: "Ryo", tipo: "corrida", cores: { cor: 0x2f9a8a, calca: 0x1d2028, estampa: 7, acento: 0xe8e6e0 }, jeito: "camiseta de corrida verde e faixa na cabeça", motivo: "Vou correr a minha primeira maratona. Quero o antes; o depois eu não garanto." },
-  yuna: { nome: "Yuna", tipo: "casaco", cores: { cor: 0xb08a5c, calca: 0x23262e, estampa: 0 }, jeito: "casaco comprido bege", motivo: "Vou me mudar para longe e quero uma foto minha daqui." },
-  leo: { nome: "Leo", tipo: "turista", cores: { cor: 0x3f6fa8, calca: 0xc9bda4, estampa: 6, acento: 0xe8e6e0 }, jeito: "chapéu claro, óculos escuros e bermuda", motivo: "É para mandar para a família no Recife. Selfie eles não aceitam mais." },
+  aoi: { nome: "Aoi", tipo: "q0", cores: { cor: 0x2f5d8c, acento: 0xf2f0e6, estampa: 6 }, jeito: "quimono azul de bolinhas brancas", motivo: "É para a minha avó. Este quimono era dela.",
+    escolhe: { templo: ["Salão do Sensō-ji", "Minha avó casou aqui, com este mesmo quimono."], santuario: ["Portões vermelhos", "Azul com vermelho. A minha avó aprovaria."] } },
+  kenta: { nome: "Kenta", tipo: "jovem", cores: { cor: 0xd8a03c, calca: 0x2b3448, estampa: 0 }, jeito: "moletom amarelo e mochila", motivo: "É para a capa do meu primeiro disco. Vai ter umas doze cópias.",
+    escolhe: { shibuya: ["Cruzamento de Shibuya", "O disco se chama \"Sinal Aberto\". Precisa do cruzamento."], rio: ["Ponte de ferro", "Eu ensaio debaixo dessa ponte. O eco ajuda."] } },
+  fujita: { nome: "Sra. Fujita", tipo: "senhora", cores: { cor: 0x9a5a5a, calca: 0x4a3f4a, estampa: 0 }, jeito: "cardigã cor de vinho, óculos e cabelo grisalho", motivo: "Faço oitenta anos este mês. Quero uma foto que não seja de documento.",
+    escolhe: { parque: ["Castelo de Hirosaki", "Eu brincava aqui quando menina. O castelo não envelheceu nada."], templo: ["Pagode de cinco andares", "Eu vi levantarem esse pagode de novo, em 1973. Trouxe os filhos para olhar."] } },
+  okada: { nome: "Sr. Okada", tipo: "senhor", cores: { cor: 0xcfdcea, calca: 0x3a3a34, estampa: 2 }, jeito: "camisa xadrez clara e chapéu marrom", motivo: "Minha esposa tirou a última, faz dez anos. Já passou da hora.",
+    escolhe: { shibuya: ["Estátua do Hachikō", "Era aqui que eu esperava a minha esposa. Ela sempre atrasava."], mar: ["Trem verde", "Era o trem dos nossos domingos."] } },
+  naomi: { nome: "Naomi", tipo: "executiva", cores: { cor: 0x7a2f3a, calca: 0x7a2f3a, estampa: 0 }, jeito: "terno vinho e pasta", motivo: "Vou abrir o meu escritório e preciso de um retrato para a porta.",
+    escolhe: { rio: ["Torre", "O escritório fica daquele lado do rio. A torre é a nossa vizinha."], shibuya: ["Cruzamento de Shibuya", "Todo cliente meu passa por aqui."] } },
+  daichi: { nome: "Daichi", tipo: "barba", cores: { cor: 0x5d7a5a, calca: 0x3b4a63, estampa: 2 }, jeito: "camisa xadrez verde e barba", motivo: "É para o cardápio do meu restaurante. Foto do cozinheiro dá confiança.",
+    escolhe: { rio: ["Ponte de ferro", "O restaurante fica do outro lado da ponte."], templo: ["Portão Hōzōmon", "Comecei vendendo bolinho aqui perto, do lado de fora do portão."] } },
+  mei: { nome: "Mei", tipo: "vestido", cores: { cor: 0xa8473a, calca: 0xa8473a, estampa: 6 }, jeito: "vestido vermelho de bolinhas", motivo: "É para o convite do meu casamento. Ele fotografa mal, coitado.",
+    escolhe: { parque: ["Ponte vermelha", "Foi nessa ponte que ele me pediu em casamento."], santuario: ["Pagode", "A festa vai ser aqui perto. Assim ninguém erra o caminho."] } },
+  ryo: { nome: "Ryo", tipo: "corrida", cores: { cor: 0x2f9a8a, calca: 0x1d2028, estampa: 7, acento: 0xe8e6e0 }, jeito: "camiseta de corrida verde e faixa na cabeça", motivo: "Vou correr a minha primeira maratona. Quero o antes; o depois eu não garanto.",
+    escolhe: { rio: ["Torre", "Eu treino nesta margem. A torre marca o meu quilômetro final."], santuario: ["Portões vermelhos", "Subo essa escadaria duas vezes por semana."] } },
+  yuna: { nome: "Yuna", tipo: "casaco", cores: { cor: 0xb08a5c, calca: 0x23262e, estampa: 0 }, jeito: "casaco comprido bege", motivo: "Vou me mudar para longe e quero uma foto minha daqui.",
+    escolhe: { mar: ["Passagem de nível", "Eu atravessava aqui todo dia para ir à escola."], parque: ["Ponte vermelha", "É o lugar de que eu vou sentir mais falta."] } },
+  leo: { nome: "Leo", tipo: "turista", cores: { cor: 0x3f6fa8, calca: 0xc9bda4, estampa: 6, acento: 0xe8e6e0 }, jeito: "chapéu claro, óculos escuros e bermuda", motivo: "É para mandar para a família no Recife. Selfie eles não aceitam mais.",
+    escolhe: { shibuya: ["Estátua do Hachikō", "Minha mãe chorou três dias com o filme do cachorro."], templo: ["Pagode de cinco andares", "No Recife não tem um desses. Já conferi."] } },
 };
 const um = (l, r) => l[r() * l.length | 0], cem = (v) => Math.round(v / 100) * 100;
 const nomeDoRetrato = (id) => `Retrato de ${PESSOAS[id].nome}`;
 
-// Um pedido de retrato. fora: quem já tem um pedido aberto, para a mesma pessoa não pedir duas vezes.
-function pedidoDeRetrato(r, { id, dia, lugar, fora, origem }) {
+// Um pedido de retrato. fora: quem já tem um pedido aberto, para a mesma pessoa não pedir duas vezes. de: quem pede, se já se sabe.
+export function pedidoDeRetrato(r, { id, dia, lugar, fora = [], origem, de = null }) {
   const livres = Object.keys(PESSOAS).filter(k => !fora.includes(k)); if (!livres.length) return null;
-  const quem = um(livres, r), nota = 45 + (r() * 4 | 0) * 5, p = { id, dia, ate: dia + PRAZO, cliente: PESSOAS[quem].nome, lugar, retrato: quem, assunto: nomeDoRetrato(quem), nota, fundo: um(FUNDOS[lugar], r), extra: cem(1200 + r() * 1300), origem };
+  const sorteado = um(livres, r), quem = de || sorteado, nota = 45 + (r() * 4 | 0) * 5, p = { id, dia, ate: dia + PRAZO, cliente: PESSOAS[quem].nome, lugar, retrato: quem, assunto: nomeDoRetrato(quem), nota, fundo: um(FUNDOS[lugar], r), extra: cem(1200 + r() * 1300), origem };
+  const dela = PESSOAS[quem].escolhe[lugar]; if (dela) p.fundo = dela[0];
   let paga = 3400; if (origem === "internet") { const h = r(); if (h < .35) { p.hora = "noite"; paga += 1600; } else if (h < .5) { p.hora = um(["manha", "tarde"], r); paga += 600; } }
   p.paga = cem(paga + nota * 25); return p;
 }
@@ -62,9 +77,10 @@ export function atualizarPedidos(s) {
 }
 
 // Alguém que você nunca viu pede um retrato no meio do passeio. Devolve o pedido, que só entra na lista com aceitar(), ou null.
+// Um por dia, contando todos os lugares: o templo não gasta o passeio, e sem isso renderia um pedido a mais.
 export function propostaDaRua(s, lugar) {
   atualizarPedidos(s); const id = `r${s.dia}${lugar}`, r = gerador(7000 + s.dia * 53 + Object.keys(LUGARES).indexOf(lugar) * 977);
-  if (r() > NA_RUA || s.pedidos.rua === id || s.pedidos.lista.some(p => p.retrato && p.lugar === lugar)) return null;
+  if (r() > NA_RUA || new RegExp(`^r${s.dia}\\D`).test(s.pedidos.rua || "") || s.pedidos.lista.some(p => p.retrato && p.lugar === lugar)) return null;
   return pedidoDeRetrato(r, { id, dia: s.dia, lugar, fora: comRetrato(s), origem: "rua" });
 }
 export function aceitar(s, p) { s.pedidos.rua = p.id; s.pedidos.lista.push(p); }
@@ -76,7 +92,7 @@ export function textoDo(p) {
   return `${l.join(", ")}. Nota ${p.nota} ou mais.`;
 }
 // A segunda linha de um retrato: como achar a pessoa e o que paga a mais
-export const pistaDo = (p) => p.retrato ? `Procure por ${PESSOAS[p.retrato].jeito}. Com ${p.fundo} aparecendo atrás, paga mais ¥${p.extra.toLocaleString("en-US")}.` : "";
+export const pistaDo = (p) => p.retrato ? `Chama você perto da chegada: ${PESSOAS[p.retrato].jeito}. Com ${p.fundo} aparecendo atrás, paga mais ¥${p.extra.toLocaleString("en-US")}.` : "";
 
 // ---------- que foto serve ----------
 // O que falta para a foto servir ao pedido: lista de motivos, vazia se ela serve. Só para foto que o jogador já viu.
