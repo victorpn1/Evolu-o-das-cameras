@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Máquina de bebida em 3D</title>
+<meta name="claude:search" content="Comparação lado a lado de duas máquinas de bebida japonesas em 3D: uma montada em código com formas simples, outra modelada por regras no Blender. A pessoa gira, aproxima, troca a marca, a hora do dia e vê a malha. Comparador de modelos 3D, vending machine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2e);--ink:light-dark(#10233d,#eef4fb);--azul:light-dark(#15569f,#7db8f2);--linha:light-dark(#c9d6e6,#2a4262);--frio:#1767c4;--quente:#d8261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Yu Gothic",sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px 20px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900;margin:0}
+h2{font-size:26px;line-height:1.15;font-weight:900;margin:28px 0 8px}
+#palco{position:relative;height:min(76vh,820px);min-height:460px;background:#141b2c;touch-action:none;cursor:grab}
+#palco:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nome{position:absolute;top:12px;left:12px;color:#fff;font-weight:900;font-size:18px;line-height:1.25;pointer-events:none;background:#10233de0;padding:7px 12px;border-radius:6px}
+.nome small{display:block;font-size:14px;font-weight:700}
+#n2{left:calc(50% + 13px)}
+#risco{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
+#espera{position:absolute;right:16px;bottom:14px;color:#fff;font-weight:700;font-size:14px;margin:0;pointer-events:none}
+#botoes{background:var(--frio);color:#fff}
+#botoes>div{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 28px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+legend{float:left;font-size:14px;font-weight:700;margin-right:8px}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#fff;color:#10233d;cursor:pointer}
+button[aria-pressed=true]{background:var(--quente);color:#fff}
+button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:12px 12px 12px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+thead th{font-weight:900;color:var(--azul)}tbody th{font-weight:700;width:22%}td{width:39%}
+p{max-width:68ch;margin:8px 0}
+@media(max-width:700px){#palco{height:auto;aspect-ratio:9/14;max-height:86vh;min-height:0;width:100%}#n2{left:12px;top:calc(50% + 14px)}#risco{left:0;right:0;top:50%;width:auto;height:2px;bottom:auto}table{font-size:14px}tbody th{width:24%}td{width:38%}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><h1>A mesma máquina, feita de dois jeitos</h1></header>
+<div id="palco"><canvas id="tela" aria-label="Duas máquinas de bebida em 3D; arraste para girar, role para aproximar"></canvas><div id="risco"></div>
+<div class="nome">Código, como no jogo<small id="t1"></small></div><div class="nome" id="n2">Modelagem procedural<small id="t2"></small></div><p id="espera" role="status">Carregando o modelo…</p></div>
+<div id="botoes"><div>
+<fieldset id="vistas"><legend>Olhar</legend></fieldset>
+<fieldset id="marcas"><legend>Marca</legend></fieldset>
+<fieldset id="horas"><legend>Hora</legend></fieldset>
+<fieldset><legend>Por dentro</legend><button id="malha" aria-pressed="false">Ver a malha</button></fieldset>
+</div></div>
+<main>
+<p>Arraste para girar e role para chegar perto: as duas giram juntas, com a mesma luz da cena, o mesmo tamanho, a mesma marca e as mesmas bebidas.</p>
+<h2>O que muda</h2>
+<table><thead><tr><th></th><th>Código</th><th>Procedural</th></tr></thead><tbody id="linhas"></tbody></table>
+<h2>Como cada uma nasce</h2>
+<p><b>Código:</b> o próprio jogo empilha caixas e cilindros na hora em que abre, e pinta os detalhes por cima.</p>
+<p><b>Procedural:</b> uma receita de modelagem roda antes, no Blender. Ela corta os vãos na chapa, arredonda as quinas, põe parafusos e botões, calcula sujeira e ferrugem e grava a luz da vitrine. O jogo só carrega o resultado.</p>
+</main>
+<script type="module" src="./pagina.js"></script>
+</body></html>
