@@ -86,7 +86,7 @@ def pagina_creditos(P, assets):
 <div><dt>Fotos das câmeras</dt><dd>Wikipédia e Wikimedia Commons. O autor e a licença aparecem junto de cada foto, quando a fonte informa.</dd></div>
 <div><dt>Letras</dt><dd>{link("https://fonts.google.com/specimen/Fraunces", "Fraunces")}, {link("https://fonts.google.com/specimen/DM+Sans", "DM Sans")} e {link("https://fonts.google.com/specimen/Space+Grotesk", "Space Grotesk")}, licença SIL Open Font.</dd></div>
 <div><dt>Cenas em 3D</dt><dd>{link("https://threejs.org", "Three.js")}, licença MIT. Também é a base do jogo.</dd></div>
-<div><dt>Física do jogo</dt><dd>{link("https://rapier.rs", "Rapier")}, da Dimforge, licença Apache 2.0.</dd></div>
+<div><dt>Física do jogo</dt><dd>{link("https://rapier.rs", "Rapier")}, da Dimforge, licença Apache 2.0. Move as peças nos caixotes de junk.</dd></div>
 <div><dt>Preços vistos</dt><dd>Anúncios e lojas citados na ficha de cada câmera.</dd></div></dl></section>
 <section id="jogo"><h2>Câmeras 3D do jogo</h2><p>{len(cams)} foram geradas com o {link("https://www.meshy.ai", "Meshy")}.</p><ul class="ll">{"".join(cams)}</ul>
 <p>Outras {len(prontas)} são modelos prontos do {link("https://sketchfab.com", "Sketchfab")}, licença {link("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}. Todos foram modificados: posição, tamanho, menos triângulos e textura menor, além do que está anotado em cada um.</p><ul class="ll">{"".join(prontas)}</ul>
