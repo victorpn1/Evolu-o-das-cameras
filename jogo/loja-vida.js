@@ -39,7 +39,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
     const estojo = (x, y, l = rnd(.13, .17), a = rnd(.09, .12)) => junto(() => { const p = rnd(.1, .14), h = um(COURO), z = rnd(-.02, .05), g = rnd(-.15, .15); bloco(l, a, p, x, y, z, h, g, E); bloco(l * .5, a * .7, .05, x, y + .004, z + p / 2 + .022, h, g, E); saco(l * 1.3, a * 1.35, p * 1.6, x, y - .004, z + .01, E, g); peca("etiqueta", E, x + rnd(-.03, .03), y + a * .62, z + p / 2 + .062, .05, .036, 1, C(um([0xffffff, 0xf7d9df, 0xcdeadb])), -1, [-.15, g, rnd(-.2, .2)]); });
     for (let x = -.27; x < -.05; x += .19) estojo(x, niveis[1]); for (let x = .6; x < L / 2 - .08; x += .19) estojo(x, niveis[1]);
     for (const x of [-.87, -.7]) estojo(x, niveis[2]); for (const x of [.1, .21]) { const a = rnd(.16, .22); peca(um(CAIXINHAS), E, x, niveis[2] + a / 2, .04, .09, a, .14, um(CORES_CAIXINHA)); }
-    for (const x of [.1, .28]) estojo(x, niveis[3], .15, .1); for (const x of [-.88, -.7, -.52]) estojo(x, niveis[4], .15); for (const x of [.7, .9]) estojo(x, niveis[4], .15);
+    for (const x of [.1, .28]) estojo(x, niveis[3], .15, .1); for (const x of [-.89, -.72, -.55]) estojo(x, niveis[4], .15); for (const x of [.7, .9]) estojo(x, niveis[4], .15);
     // primeiro vão: bolsas de câmera, uma encostada na outra, e caixas
     for (let x = -L / 2 + .16; x < .2; x += .285) junto(() => { const h = um([0x23252a, 0x3a3f36, 0x4a3426, 0x2b3142]), a = rnd(.17, .22), g = rnd(-.08, .08), y = niveis[0]; bloco(.25, a, .15, x, y, .02, h, g, E); bloco(.254, a * .55, .026, x, y + a * .45, .1, h, g, E); bloco(.2, a * .4, .05, x, y + .012, .115, h, g, E); bloco(.03, .02, .012, x, y + a * .42, .118, 0xb9bcc0, g, E); peca("argola", E, x, y + a, .02, .17, .16, .1, C(0x1b1c1f), -1, [rnd(-.5, .2), g, 0]); peca("etiqueta", E, x + .06, y + a * .3, .147, .05, .036, 1, C(um([0xffffff, 0xf7d9df, 0xcdeadb])), -1, [-.1, g, rnd(-.3, .3)]); });
     for (let x = .24; x < L / 2 - .1;) { const l = rnd(.14, .22), a1 = rnd(.1, .16); peca(um(CAIXINHAS), E, x + l / 2, niveis[0] + a1 / 2, .02, l - .008, a1, .3, um(CORES_CAIXINHA)); peca(um(CAIXINHAS), E, x + l / 2, niveis[0] + a1 + .05, .015, l - .014, .09, .28, um(CORES_CAIXINHA)); x += l + .005; }
@@ -54,7 +54,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
   }
   // na frente dela, baixo: caixote de manuais a ¥300 e pilha de revistas no plástico
   {
-    const b = mat(1.68, 0, -.86, -meia + .03); caixote(.5, .27, .36, 0, .003, 0, 0, b, AMARELO); caixote(.5, .24, .36, .006, .277, .004, .02, b, AMARELO); bloco(.45, .1, .32, 0, .3, 0, 0xf3f1ea, 0, b);
+    const b = mat(1.68, 0, -.86, -meia + .03); caixote(.5, .27, .36, 0, .003, 0, 0, b, AMARELO); caixote(.5, .24, .36, .006, .277, .004, .02, b, AMARELO); bloco(.45, .06, .32, 0, .3, 0, 0xf3f1ea, 0, b);
     livros.fileira(b.clone().multiply(mat(0, 0, 0, 0, -.1)), -.22, .21, .385, .1, { finos: true, alto: [.2, .235], fundo: .18 });
     papeis.por("manual", .22, 1.485, .42, -.86, -meia + .03, -.03);
     solido(1.47, 1.88, -1.13, -.6, .62);
@@ -132,7 +132,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
     for (let i = 0; i < 5; i++) bloco(.046, .0012, .035, 1.2 + i * .06, .987, -5.6 + (i % 2) * .02, i < 3 ? 0xf2ea2a : 0xfbfaf5, rnd(-.4, .4)); // etiquetas da próxima prateleira
     tubo(.021, .03, 1.545, .987, -5.52, ESCURO); tubo(.017, .002, 1.545, 1.017, -5.52, 0x9fb7c9);                 // a lupa
     for (let i = 0; i < 6; i++) bloco(.2, .012, .15, 2.24, y + i * .0125, -5.35, i % 2 ? 0xeeeae0 : 0xd6d9dc, rnd(-.15, .15)); // blocos e notas
-    { const m = mat(2.28, y, -5.7, .1); const h = livros.pilha(m, 5, { l: .19, p: .16 }); saco(.17, .09, .14, 2.28, y + h - .004, -5.7); }
+    { const m = mat(2.302, y, -5.695, .03); const h = livros.pilha(m, 5, { l: .13, p: .17 }); saco(.12, .09, .14, 2.302, y + h - .004, -5.695); } // entre o caixa e a parede
     for (const [n, l, x, a, g] of [["caixa", .2, 1.2, .885, -.03], ["preco", .16, 1.56, .885, .04], ["conserto", .17, 1.9, .885, -.02], ["promete", .13, 2.2, .885, .05]]) papeis.por(n, l, x, a, z0 + .0065, 0, g, 0, .012); // pendurados na borda
   }
   // tripés fechados no canto entre o armário e o balcão
@@ -141,8 +141,8 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
 
   // ---------- papéis: parede da porta, vidros, forro do balcão ----------
   [["hora", .24, .72, 1.86, .03], ["camera", .19, .72, 1.34, -.04], ["olhe", .22, .98, 1.4, .03], ["licenca", .17, .7, 1.11, -.02], ["troca", .22, .97, 1.2, -.05], ["cartaz2", .2, .72, .82, .02], ["cartaz0", .2, .97, .92, -.03], ["filme", .2, 1.93 - .02, 1.15, .04]].forEach(([n, l, x, y, g], i) => papeis.por(n, l, x, y, -.034 - (i % 3) * .001, Math.PI, g));
-  for (let i = 0; i < 12; i++) papeis.por(papeis.cartazes[i * 5 % 6], .4, 1.05 + (i % 3) * .46, ALT - .006 - (i % 3) * .0012, -4.95 - Math.floor(i / 3) * .56, 0, rnd(-.05, .05), meia, .004); // cartazes no forro, sobre o balcão
-  papeis.por("filme", .2, XE + .457, 1.62, -.72, meia, .03); papeis.por("cartaz3", .22, XE + .457, 1.3, -.72 + .3, meia, -.02);
+  for (let i = 0; i < 12; i++) papeis.por(papeis.cartazes[i * 5 % 6], .4, 1.2 + (i % 3) * .44, ALT - .006 - (i % 3) * .0012, -4.955 - Math.floor(i / 3) * .575, 0, rnd(-.05, .05), meia, .004); // cartazes no forro, sobre o balcão
+  papeis.por("filme", .2, XE + .457, 1.62, -.765, meia, .03);
   papeis.por("compra", .26, 1.2, 1.55, -FUNDO + .012, 0, .02); // atrás do balcão
   for (const [n, l, x, y, g] of [["cartaz0", .2, 1.2, .185, .02], ["compra", .19, 1.47, .19, -.03], ["cartaz3", .2, 1.76, .185, -.02], ["revista", .22, 2.05, .24, .04]]) papeis.por(n, l, x, y, -5.2475, 0, g); // colados na frente do balcão
   // o prego vazio e a marca clara do quadro, à espera da foto de 1974
@@ -151,8 +151,15 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
 
   // ---------- espelho convexo no teto, no fim do corredor: mostra a loja inteira ----------
   const R = .34, lente = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, 0, .54).rotateX(meia).translate(0, 0, -R * Math.cos(.54)), new THREE.MeshBasicMaterial({ color: 0xdfe3e6 }));
-  const esp = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(.54), .011, 10, 48), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .5 })), costas = new THREE.Mesh(new THREE.CylinderGeometry(R * Math.sin(.54), .06, .05, 32).rotateX(-meia).translate(0, 0, -.026), gastar(new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: .6 }), { caixa: false, risco: .2, sujo: .3, pe: 0 }));
-  esp.add(lente, aro, costas); esp.position.set(.6, ALT - .215, -5.28); esp.lookAt(.75, 1.05, -1.4); esp.userData.nome = "espelho"; cena.add(esp); haste([.6, ALT - .002, -5.37], [.6, ALT - .13, -5.36], .008, 0x55585d);
+  const esp = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(.54), .011, 10, 48), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .5 }));
+  // as costas: uma cuia de plástico que nasce no aro e termina no cubo, onde entra a rótula
+  const casca = gastar(new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: .6, side: THREE.DoubleSide }), { caixa: false, risco: .2, sujo: .3, pe: 0 }), B = R * Math.sin(.54);
+  const costas = new THREE.Mesh(new THREE.LatheGeometry([[0, -.066], [.021, -.066], [.024, -.063], [.024, -.05], [.05, -.047], [.1, -.039], [.145, -.025], [B - .008, -.01], [B, 0]].map(p => new THREE.Vector2(...p)), 48).rotateX(meia), casca);
+  esp.add(lente, aro, costas); esp.position.set(.6, ALT - .215, -5.28); esp.lookAt(.75, 1.05, -1.4); esp.userData.nome = "espelho"; cena.add(esp); esp.updateMatrixWorld(true);
+  // o suporte: a base parafusada no forro, a haste e a rótula encaixada no cubo
+  const rot = new THREE.Vector3(0, 0, -.076).applyMatrix4(esp.matrixWorld), aco = new THREE.MeshStandardMaterial({ color: 0x55585d, roughness: .4, metalness: .5 }), peAco = (geo, y) => { const o = new THREE.Mesh(geo, aco); o.position.set(rot.x, y, rot.z); o.castShadow = true; o.userData.nome = "móvel suporte"; cena.add(o); };
+  peAco(new THREE.SphereGeometry(.017, 20, 14), rot.y); peAco(new THREE.CylinderGeometry(.008, .008, ALT - rot.y, 14), (ALT + rot.y) / 2); peAco(new THREE.CylinderGeometry(.013, .013, .03, 14), rot.y + .028); peAco(new THREE.CylinderGeometry(.036, .04, .008, 24), ALT - .004);
+  for (const a of [.5, 2.6, 4.7]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .003, 10), aco); p.position.set(rot.x + Math.cos(a) * .026, ALT - .0095, rot.z + Math.sin(a) * .026); p.userData.nome = "móvel suporte"; cena.add(p); }
   NO_ALTO.push(new THREE.Box3(new THREE.Vector3(.4, ALT - .42, -5.4), new THREE.Vector3(.8, ALT, -5.2)));
   // o reflexo é fotografado uma vez, quando tudo já está no lugar
   return (renderer) => {

@@ -20,6 +20,7 @@ export function criarSinais(cena) {
   const cartoes = [], v = new THREE.Vector3();
   return {
     PLACA, CARTAO,
+    folhas: () => cartoes.map(({ base, x, y, z, marca, t, rz }) => ({ nome: marca, m: base.clone().multiply(new THREE.Matrix4().makeRotationZ(rz).setPosition(x, y, z)), larg: t[0], alt: t[1] })),
     // cartão pequeno, preso na borda da prateleira (medidas do armário; base = matriz dele)
     cartao(base, x, y, z, marca, rz = 0) { cartoes.push({ base, x, y, z, marca, t: CARTAO, c: 1, rz }); },
     // cartão grande da área, pendurado com o topo em y

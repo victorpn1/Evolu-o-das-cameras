@@ -37,7 +37,10 @@ function conferir(FOLGA) {
     if (glb.has(o) || o === loja.camera || o === loja.vendedor?.no || o.isInstancedMesh) return; // o vendedor se mexe e as partes do corpo dele se encaixam
     if (o.isMesh && o.userData.nome !== "mancha") { // mancha: sujeira no piso e no forro, sem corpo
       o.updateWorldMatrix(true, false); const g = o.geometry; g.computeBoundingBox();
-      if (g.index && g.attributes.position.count > 400) return;
+      if (g.index && g.attributes.position.count > 400) { // modelo detalhado: a caixa dele é folgada, por isso só conta contra papéis e livros
+        const b = g.boundingBox, t = b.getSize(new V()); if (o.userData.glb && t.clone().applyMatrix3(new loja.THREE.Matrix3().setFromMatrix4(o.matrixWorld)).length() < 1.2) { poe("objeto " + (o.parent?.name || o.name), "o" + o.parent.id, o.matrixWorld, t.multiplyScalar(.45).toArray(), b.getCenter(new V()).toArray()); lista.at(-1).objeto = true; }
+        return;
+      }
       if (!g.parameters && g.boundingBox.getSize(new V()).length() > 1) return; // etiquetas juntas numa malha só: conferidas à parte
       const b = g.boundingBox, h = b.getSize(new V()).multiplyScalar(.5), c = b.getCenter(new V());
       const cor = o.material.color?.getHexString();
@@ -47,6 +50,8 @@ function conferir(FOLGA) {
   };
   cena.children.forEach(anda);
   for (const [i, t] of (loja.ETIQUETAS || []).entries()) poe("etiqueta", "p" + i, t.m, [t.larg / 2, t.alt / 2, 0]);
+  // cartazes, avisos, cartões de marca e livros: numa malha só no jogo, conferidos um a um, também contra os móveis
+  for (const [i, t] of (loja.folhas?.() || []).entries()) poe((t.fundo ? "" : "papel ") + t.nome, t.fundo ? "livros" : "f" + i, t.m, [t.larg / 2, t.alt / 2, (t.fundo || 0) / 2]), lista.at(-1).folha = true;
   const fundura = (a, b) => {
     const d = b.c.clone().sub(a.c); let min = 9;
     const eixo = (x) => { const n = x.length(); if (n < 1e-4) return true; x = x.clone().divideScalar(n); let s = 0; for (const o of [a, b]) for (let i = 0; i < 3; i++) s += Math.abs(o.eixos[i].dot(x)) * o.meias[i]; const p = s - Math.abs(d.dot(x)); min = Math.min(min, p); return p > 0; };
@@ -59,6 +64,8 @@ function conferir(FOLGA) {
   for (let i = 0; i < lista.length; i++) for (let j = i + 1; j < lista.length; j++) {
     const a = lista[i], b = lista[j]; if (b.c.x - b.r[0] > a.c.x + a.r[0]) break;
     if (a.dono === b.dono || (a.movel && b.movel) || Math.abs(a.c.y - b.c.y) > a.r[1] + b.r[1] || Math.abs(a.c.z - b.c.z) > a.r[2] + b.r[2]) continue;
+    if (a.objeto && !b.folha || b.objeto && !a.folha) continue;
+    if ((a.nome === "livro" && b.nome === "liso" || b.nome === "livro" && a.nome === "liso") && Math.min(...a.meias, ...b.meias) < .002) continue; // o barbante em volta da pilha de revistas
     // folhas finas (papel, vidro) contam pelo tanto que o outro objeto as atravessa
     let f = fundura(a, b); if (f <= 0) continue;
     const fino = Math.min(...a.meias) < .001 || Math.min(...b.meias) < .001;
