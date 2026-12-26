@@ -39,7 +39,7 @@ export function canteiroRedondo({ T, M, mTerra, rnd, x, z, r }) {
 }
 export const POMBOS = [[-13, -63.6, 7], [13.6, 68.2, 6], [-46, -95.4, 5]];
 
-export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, neve, chuva, folhagem, prontos }) {
+export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, neve, chuva, folhagem, prontos, esboco }) {
   const anim = [], espera = [], atende = [], brilhos = [], flores = [], solo = [];
   const junto = (n, l, o) => espera.push(repetir(cena, n, l, o)), por = (g, m, x, y, z, rx = 0, ry = 0, rz = 0, o) => T.por(g, m, B.matriz(x, y, z, rx, ry, rz), o);
   const solta = (n, x, y, z, g, e = 1, clareia = 1) => espera.push(abrir(n).then(m => { if (!m) return; const o = m.clone(); o.position.set(x, y, z); o.rotation.y = g; o.scale.multiplyScalar(e); o.traverse(k => { if (k.isMesh) { k.castShadow = k.receiveShadow = true; k.userData.glb = clareia === 1; if (clareia !== 1) { k.material = k.material.clone(); k.material.color.multiplyScalar(clareia); } } }); cena.add(o); }));
@@ -257,7 +257,7 @@ export function montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est
   // ---------- onde o passeio acaba, uma cerca que se vê: mureta baixa de granito, como a que cerca o salão ----------
   const mureta = (ax, az, bx, bz, y = 0) => { const d = hypot(bx - ax, bz - az), n = max(1, round(d / 1.7)), g = -Math.atan2(bz - az, bx - ax), em = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], pc = (w, h, e, t, yy, m = M.pedra) => { const [x, z] = em(t); por(new THREE.BoxGeometry(w, h, e), m, x, y + yy + h / 2, z, 0, g, 0, { metros: 1.4 }); };
     for (let i = 0; i <= n; i++) { pc(.24, .86, .24, i / n, 0); pc(.28, .05, .28, i / n, .86, M.pedra0); } for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = d / n - .24; pc(w, .16, .15, t, .02, M.pedra0); pc(w, .15, .14, t, .56); pc(.2, .4, .12, t, .17); } };
-  for (const q of CERCAS) mureta(...q);
+  if (!esboco) for (const q of CERCAS) mureta(...q);
   // embaixo do Kaminarimon, os postes com corrente que fecham a rua das lojas aos carros
   { const z = 149.4, n = 6; for (let i = 0; i <= n; i++) { const x = -5.4 + i * 1.8; por(new THREE.CylinderGeometry(.075, .085, .8, 12), M.preto, x, .4, z); por(new THREE.SphereGeometry(.085, 12, 8), M.preto, x, .82, z); por(new THREE.CylinderGeometry(.13, .15, .05, 12), M.pedra, x, .025, z); if (i < n) for (let k = 0; k < 12; k++) { const t = (k + .5) / 12, h = .7 - .22 * 4 * t * (1 - t), inc = -.22 * 4 * (1 - 2 * t) / 1.8; por(new THREE.BoxGeometry(.17, .03, k % 2 ? .05 : .02), M.preto, x + t * 1.8, h, z, 0, 0, Math.atan(inc)); } } }
 

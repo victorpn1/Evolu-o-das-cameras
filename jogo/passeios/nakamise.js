@@ -108,12 +108,12 @@ export function montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, ne
 }
 
 // ---------- a cidade em volta: fileiras de prédios com lojas no térreo, na beira do terreno, e a avenida depois do Kaminarimon ----------
-export function montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta }) {
+export function montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta, esboco }) {
   const C = criarCidade(cena, L, { rnd, acaso, noite, tarde, neve }), baixo = { alto: [9, 21], larg: [8, 14], placas: 1, topos: .12 }, [x0, x1, z0, z1] = PLANTA.terreno, asfalto = tinta(neve ? 0xcfd6dc : 0x55565a, .95), guia = tinta(neve ? 0xe6ebf0 : 0xa9a69e, .95), zK = PLANTA.kaminarimon.z;
   C.fila([x0 - 11, z1 + 20], [x0 - 11, z0 - 12], 12, baixo); C.fila([x1 + 11, z0 - 12], [x1 + 11, z1 + 12], 12, baixo); C.fila([x0 - 11, z0 - 11], [x1 + 11, z0 - 11], 12, baixo);
-  C.fila([x1 + 11, 108], [50, 108], 11, { ...baixo, alto: [8, 15] }); C.fila([50, 88], [13.6, 88], 11, { ...baixo, alto: [8, 15] }); C.fila([-13.6, 97], [x0 - 11, 97], 11, { ...baixo, alto: [8, 15] });
+  if (!esboco) C.fila([x1 + 11, 108], [50, 108], 11, { ...baixo, alto: [8, 15] }); if (!esboco) C.fila([50, 88], [13.6, 88], 11, { ...baixo, alto: [8, 15] }); C.fila([-13.6, 97], [x0 - 11, 97], 11, { ...baixo, alto: [8, 15] });
   // a rua das lojas tem prédios atrás, dos dois lados, até a avenida; e a avenida fecha com uma fileira alta
-  C.fila([12.6, 90], [12.6, zK - 4], 11, { ...baixo, alto: [8, 13], placas: 0 }); C.fila([-12.6, zK - 4], [-12.6, 99], 11, { ...baixo, alto: [8, 13], placas: 0 });
+  if (!esboco) C.fila([12.6, 90], [12.6, zK - 4], 11, { ...baixo, alto: [8, 13], placas: 0 }); if (!esboco) C.fila([-12.6, zK - 4], [-12.6, 99], 11, { ...baixo, alto: [8, 13], placas: 0 });
   C.fila([-7.4, zK + 3], [-70, zK + 3], 12, baixo); C.fila([70, zK + 3], [7.4, zK + 3], 12, baixo); C.fila([-70, zK + 3 - 12], [-70, zK + 3], 12, baixo);
   C.fila([80, zK + 30], [-80, zK + 30], 14, { alto: [16, 34], larg: [9, 16], placas: 2, topos: .4 });
   T.bloco(0, -.185, zK + 17, 190, .2, 17, asfalto); for (const z of [zK + 7, zK + 27.4]) T.bloco(0, -.14, z, 190, .22, 4.4, guia); for (let i = -20; i <= 20; i++) T.bloco(i * 4.4, .016, zK + 17, 2.2, .01, .16, tinta(0xe9e6de, .9)); for (let i = 0; i < 9; i++) T.bloco(-4.4 + i * 1.1, .016, zK + 17, .55, .012, 14, tinta(0xe9e6de, .9)); // avenida, faixa e calçadas

@@ -21,10 +21,11 @@ import { abrir } from "../carros3d.js";
 import { montarNakamise, montarBairro, FIM } from "./nakamise.js";
 import { montarIncensario, MEIO } from "./incensario.js";
 import { montarSalao } from "./salao-do-sensoji.js";
-import { montarBarracas, montarVarais, montarRedor, vidaNoChao, chaoDoRedor, PASSAGENS } from "./redor-do-sensoji.js";
+import { montarBarracas, montarVarais, montarRedor, vidaNoChao, chaoDoRedor, PASSAGENS, rascunho } from "./redor-do-sensoji.js";
 import { criarProntos } from "./prontos.js";
 import { vestir, medir, prontas } from "../materiais-templo.js";
 import { luzDoTemplo } from "../luz-templo.js";
+import { montarEsboco, limpa } from "./esboco-do-sensoji.js";
 import { pisa } from "./chao-do-templo.js";
 import { canteiroRedondo, montarVolta, chaoDaVolta, naVolta, POMBOS } from "./volta-do-sensoji.js";
 import { criarFolhagem } from "./folhagem.js";
@@ -39,6 +40,7 @@ const FUMO = PLANTA.incensario, VARAIS = [[-10.6, -7.6, 0], [10.6, -7.6, 0], [-9
 const PATIO = [-32.4, 26.4, -17.2, 47.6];
 
 export function montar({ cena, renderer, sit }) {
+  rascunho.limpa = sit.esboco ? limpa : null;
   const noite = sit.hora === "noite", tarde = sit.hora === "tarde", neve = sit.tempo === "neve", chuva = sit.tempo === "chuva", est = sit.estacao;
   const acaso = gerador(145), rnd = (a, b) => a + acaso() * (b - a), L = B.criarLotes(cena), anim = [];
   const ceu = B.ceuELuz(cena, renderer, { hora: sit.hora, tempo: sit.tempo, giro: tarde ? 235 : 118, alcance: 52, centro: [-6, 0, 14], mudar: noite ? { alto: 0x070b18, meio: 0x161c30, hor: 0x54494f, amb: .6 } : {} }); // o céu da noite é o que se vê da varanda
@@ -70,7 +72,7 @@ export function montar({ cena, renderer, sit }) {
   const agua = chuva && chaoMolhado(cena, 0, { forca: .85 }); if (agua) agua.molhar(mLaje, mPedrisco);
   const folhagem = criarFolhagem(cena, { neve, est, rnd, corpo: (g, mx) => T.por(g, mSebe, mx, { metros: 1.4 }) });
   const mSebe = new THREE.MeshStandardMaterial({ map: neve ? B.chaoTex("#c9d6d2", ["#eef3f4", "#5a7350", "#dfe8e8"], rnd) : B.chaoTex("#30451f", ["#40592a", "#223315", "#4c6a34"], rnd), roughness: 1 }), sebe = (x0, z0, x1, z1) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2, w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); T.bloco(x, 0, z, w + 1, .3, d + 1, M.pedra0, { metros: 2 }); folhagem.sebe(x, .3, z, w + .7, .95, d + .7); };
-  const [X0, X1, Z0, Z2] = PATIO; sebe(X1 + .6, Z0 - .6, X1 + .6, PASSAGENS.leste[0][0]); sebe(X1 + .6, PASSAGENS.leste[0][1], X1 + .6, PASSAGENS.leste[1][0]); sebe(X1 + .6, PASSAGENS.leste[1][1], X1 + .6, Z2 + .6); sebe(20.4, Z0 - .6, X1 + .6, Z0 - .6); sebe(X0 - .6, Z0 - .6, -20.4, Z0 - .6); sebe(X0 - .6, Z0 - .6, X0 - .6, PASSAGENS.oeste[0]); sebe(X0 - .6, PASSAGENS.oeste[1], X0 - .6, 19); sebe(16, Z2 + .6, X1 + .6, Z2 + .6); sebe(X0 - .6, Z2 + .6, -30, Z2 + .6);
+  const [X0, X1, Z0, Z2] = PATIO; sebe(X1 + .6, Z0 - .6, X1 + .6, PASSAGENS.leste[0][0]); sebe(X1 + .6, PASSAGENS.leste[0][1], X1 + .6, PASSAGENS.leste[1][0]); sebe(X1 + .6, PASSAGENS.leste[1][1], X1 + .6, Z2 + .6); if (!sit.esboco) { sebe(20.4, Z0 - .6, X1 + .6, Z0 - .6); sebe(X0 - .6, Z0 - .6, -20.4, Z0 - .6); } sebe(X0 - .6, Z0 - .6, X0 - .6, PASSAGENS.oeste[0]); if (sit.esboco) { sebe(X0 - .6, 0, X0 - .6, 5); sebe(X0 - .6, 14, X0 - .6, 19); } else sebe(X0 - .6, PASSAGENS.oeste[1], X0 - .6, 19); sebe(16, Z2 + .6, X1 + .6, Z2 + .6); sebe(X0 - .6, Z2 + .6, -30, Z2 + .6);
 
   // ---------- frente do salão ----------
   zona = "salao";
@@ -152,7 +154,7 @@ export function montar({ cena, renderer, sit }) {
 
   // ---------- árvores: as do pátio têm canteiro de pedra; as de longe são só a copa ----------
   const mTerra = new THREE.MeshStandardMaterial({ map: B.chaoTex(neve ? "#dfe5ea" : "#5d4c37", neve ? ["#eef2f5", "#c8d0d6"] : ["#6d5a42", "#4a3c2b", "#776449"], rnd), roughness: 1 });
-  const perto = [], jardim = [], longe = [], medias = [], canteiros = []; for (const a of S.ARVORES) if (naVolta(a.x, a.z, -1.4)) continue; else if (Math.hypot(a.x + 3, a.z - 15) < 45) perto.push(a); else if (a.z > -60 && a.z < 50 && a.x > -80 && a.x < 80) jardim.push(a); else if (a.x > -56 && a.x < 56 && (a.z < -60 && a.z > -113 || a.z > 50)) continue; else if (a.x > -82 && a.x < 86 && (a.z < -50 || a.x > 50) && a.z > -124 && a.z < 112) medias.push(a); else longe.push(a);
+  const perto = [], jardim = [], longe = [], medias = [], canteiros = []; for (const a of S.ARVORES) if (naVolta(a.x, a.z, -1.4) || sit.esboco && limpa(a.x, a.z)) continue; else if (Math.hypot(a.x + 3, a.z - 15) < 45) perto.push(a); else if (a.z > -60 && a.z < 50 && a.x > -80 && a.x < 80) jardim.push(a); else if (a.x > -56 && a.x < 56 && (a.z < -60 && a.z > -113 || a.z > 50)) continue; else if (a.x > -82 && a.x < 86 && (a.z < -50 || a.x > 50) && a.z > -124 && a.z < 112) medias.push(a); else longe.push(a);
   for (const { x, z } of perto) if (x > X0 && x < X1 && z > Z0 && z < Z2) { canteiros.push([x, z]); canteiroRedondo({ T, M, mTerra, rnd, x, z, r: 1.45 }); for (const [a, b, e] of [[-.75, .5, .5], [.62, .72, .44], [.68, -.62, .5], [-.62, -.7, .42], [-1, -.1, .32]]) folhagem.moita(x + a, .36 + e * .3, z + b, e); }
   const lug = (l) => l.map(({ x, z, e }) => [x, 0, z, e * 1.25]), folha = neve ? "neve" : null;
   B.arvores(cena, lug(perto.filter(a => a.perene)), { folha: folha || "verde", semente: 21, densidade: .7 }); B.arvores(cena, lug(perto.filter(a => !a.perene)), { forma: est === 0 ? "sakura" : "alta", folha: folha || ["sakura", "verde", "seca", null][est], semente: 22, densidade: .7 });
@@ -163,10 +165,10 @@ export function montar({ cena, renderer, sit }) {
 
   // ---------- em volta: o jardim, o lado leste e o chão ----------
   zona = "redor"; const prontos = criarProntos(cena, { noite }), redor = montarRedor({ cena, T, M, tinta, luzente, noite, neve, est, rnd, acaso, placa: placaB, mSebe, sebe, mLaje, prontos, folhagem, temBone: !sit.boneDevolvido });
-  const cantos = B.criarLotesPorCanto(cena, (x, z) => z < -50 ? (x < -28 ? "danjuro" : x < 28 ? "atras" : "leste-n") : z < 34 ? "leste" : x < 30 ? "budas" : x < 55 ? "heinai" : "benten"), volta = (destino = cantos, montarVolta({ cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, neve, chuva, folhagem, prontos })); destino = L; if (!sit.gravar) volta.pessoas();
+  const cantos = B.criarLotesPorCanto(cena, (x, z) => z < -50 ? (x < -28 ? "danjuro" : x < 28 ? "atras" : "leste-n") : z < 34 ? "leste" : x < 30 ? "budas" : x < 55 ? "heinai" : "benten"), volta = (destino = cantos, montarVolta({ esboco: sit.esboco, cena, T, M, tinta, luzente, mLaje, rnd, acaso, est, noite, neve, chuva, folhagem, prontos })); destino = L; if (!sit.gravar) volta.pessoas();
 
   // ---------- fora do templo: a rua das lojas e o bairro (nakamise.js), o hotel alto a oeste e a Skytree ----------
-  zona = "redor"; const rua = montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso }); montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta }); B.predios(cena, [[-255, 24, 16, 46, 82]], { noite, tarde, semente: 12, y: -.2 });
+  zona = "redor"; const rua = montarNakamise({ cena, L, T, M, luzente, tinta, noite, tarde, neve, rnd, acaso }); montarBairro({ cena, L, T, noite, tarde, neve, rnd, acaso, tinta, esboco: sit.esboco }); if (sit.esboco) montarEsboco({ cena, L, T, M, tinta }); B.predios(cena, [[-255, 24, 16, 46, 82]], { noite, tarde, semente: 12, y: -.2 });
   { const { x, z, alto } = PLANTA.skytree, k = 330 / Math.hypot(x, z), claro = noite ? { emissive: 0xffffff, emissiveIntensity: .75 } : {}, trelica = S.texSkytree(noite); S.skytree(L.por, { trelica: new THREE.MeshStandardMaterial({ map: trelica, roughness: .6, ...claro, ...(noite ? { emissiveMap: trelica } : {}) }), escuro: tinta(noite ? 0x4c4338 : 0x9fb0be, .6), luz: noite ? B.aceso(0xffeec4, 1) : tinta(0xe8eef2, .5), antena: noite ? B.aceso(0xd9b878, .9) : tinta(0xd5dde3, .5) }, x * k, -1, z * k, alto * k); }
 
   // ---------- gente ----------
