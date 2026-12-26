@@ -378,6 +378,7 @@ export function criarLotes(cena) {
   let sujo = true, tudo = false;
   return {
     montar(k, lista) { lotes[k] = new Lote(k, lista, cena); },
+    mover(k, i) { const it = lotes[k]?.itens[i]; if (it) { it.p.setFromMatrixPosition(it.e.m); sujo = true; } }, // a física mudou e.m
     esconder(k, i) { lotes[k].itens[i].fora = sujo = true; },
     // chamado a cada quadro; só trabalha quando você andou uns 8 cm, virou uns 8 graus ou uma peça mudou.
     // sombras: neste quadro as sombras vão ser refeitas, e quem está atrás de você também faz sombra.
