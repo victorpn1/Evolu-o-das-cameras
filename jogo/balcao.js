@@ -54,6 +54,7 @@ export const restam = (s) => Math.max(0, POR_VISITA - (s.negociadas || 0));
 export function sair(s, c, recebido, daLoja = true) {
   s.compras.splice(s.compras.indexOf(c), 1);
   if (daLoja) s.negociadas = (s.negociadas || 0) + 1;
+  if (daLoja && c.tipo !== "lente") s.naLoja = [...(s.naLoja || []), { id: c.id, visita: s.visitas }].slice(-3); // espera a revisão atrás do balcão (loja-uso.js)
   s.tive ||= []; if (!s.tive.includes(c.id)) s.tive.push(c.id);
   s.ganho = (s.ganho || 0) + recebido;
   s.melhorLucro = Math.max(s.melhorLucro || 0, recebido - c.pago - (c.consertos || 0));

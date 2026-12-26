@@ -118,6 +118,15 @@ def f_loja():
     laco("loja", np.concatenate([x, x[:2 * SR]]) * .32 + ar, -34, taxa="48k")
 
 
+def f_ar():
+    """O ar-condicionado da loja: o sopro largo, o motor lá em cima e a grade que vibra de leve."""
+    t = seg(LACO + 2)
+    sopro = passa(passa(ruido(LACO + 2), "low", 900, 1), "high", 90, 1) + .22 * passa(ruido(LACO + 2), "band", [1400, 4200], 1)
+    motor = sum(a * np.sin(2 * np.pi * hz * t + f) for hz, a, f in ((48, .5, 0), (96, .28, 1), (144, .12, 2), (240, .05, .4)))
+    grade = passa(ruido(LACO + 2), "band", [310, 360], 2) * (.5 + .5 * np.sin(2 * np.pi * t * 5 / LACO)) ** 4
+    laco("ar", sopro / sopro.std() + motor * .5 + grade / grade.std() * .12, -32, taxa="48k")
+
+
 def f_cidade():
     """A cidade de longe: estrada gravada, abafada pela distância, e o ronco grave de tudo junto."""
     a = ler("estrada")
