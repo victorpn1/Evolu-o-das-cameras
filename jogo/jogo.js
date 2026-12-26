@@ -36,7 +36,7 @@ import { porObjetos, LOJA } from "./objetos3d.js";
 import { criarVendedor } from "./vendedor.js";
 import { montarVidaDaLoja } from "./loja-vida.js";
 import { desenharEtiqueta as escreverEtiqueta, ETIQUETA, criarPapeis, criarLivros, aMao, versoLiso } from "./papeis.js";
-import { tocar, pararTeste, tocarTeste } from "./sons.js";
+import { tocar, tocarLeve, pararTeste, tocarTeste } from "./sons.js";
 import * as ambiente from "./ambiente.js";
 import { desenharAssistencia, avaliarMinha, falaLaudo, TECNICO } from "./assistencia.js";
 import { aplicarCombinado } from "./pechincha.js";
@@ -47,6 +47,7 @@ import { criarFregueses } from "./fregueses.js";
 import { criarLuzDaLoja, TOM as LUZ_DA_LOJA } from "./luz-loja.js";
 import { gastar, vidroUsado } from "./materiais-loja.js";
 import { montarUsoDaLoja, texTapete, ventar, ventarNoren } from "./loja-uso.js";
+import { abrirFisica, criarFisica } from "./fisica.js";
 import { receberOnline } from "./oficina.js";
 import { montarTelaBancada, noticiasOnline } from "./bancada.js";
 import { atualizarPedidosOnline, abertos as pedidosAbertos, combina, textoDo as textoDoPedido } from "./compradores.js";
@@ -391,6 +392,7 @@ function montarInstancias() {
   }
 }
 function esconderItens(ids) {
+  for (const id of ids) { const k = PECA_DO_ITEM.get(+id); if (k) k.oculta = true; }
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const [k, lista] of Object.entries(inst)) {
     if (PECAS[k].visual) { lista.forEach((it, i) => { if (ids.includes(it.id)) lotes.esconder(k, i); }); continue; }
@@ -443,6 +445,7 @@ const NO_ALTO = []; // caixas do que fica perto do teto: as bandeirinhas desviam
 
 // ---------- caixote plástico com junk dentro ----------
 // Empilha as peças como se tivessem caído ali: cada uma pousa no fundo ou em cima das que já estão, no ponto mais baixo que achar.
+const CAIXOTES = [], NO_CAIXOTE = []; // o que a física move (fisica.js)
 const FORRO = .17; // fundo falso: com ele a mesma quantidade de peças passa da borda, como nas lojas de verdade
 function empilhar(base, w, h, d, pecas) {
   const postas = [];
@@ -472,6 +475,7 @@ function empilhar(base, w, h, d, pecas) {
     const lugar = base.clone().multiply(mat(m.x - (m.c * ox + m.s * oz), m.y - m.cx.min.y, m.z - (-m.s * ox + m.c * oz), m.ry)).multiply(mat(0, 0, 0, 0, m.rx)), id = p.por(lugar), c = p.cx;
     // três de cada quatro câmeras também estão no saquinho (as lentes já vêm nele)
     if (!p.modelo && ITENS[id]?.camera && id % 4) peca("saco", lugar, (c.min.x + c.max.x) / 2, (c.min.y + c.max.y) / 2, (c.min.z + c.max.z) / 2, (c.max.x - c.min.x) * .64, (c.max.y - c.min.y) * .64, (c.max.z - c.min.z) * .64, C(0xffffff), id);
+    NO_CAIXOTE.push({ caixote: CAIXOTES.at(-1), base: lugar.clone(), id, alto: p.modelo ? COM_MODELO.get(ITENS[id].camera.id).medidas[1] : 0, ficha: ITENS[id]?.camera?.id, partes: [] });
   }
 }
 function caixote(base, w = .5, h = .3, d = .36, cheio = true) {
@@ -486,8 +490,10 @@ function caixote(base, w = .5, h = .3, d = .36, cheio = true) {
     })
     : medir(b => cameraDoEstoque(b, "junk", ["slr", "rf", "compacta", "compacta"])));
   peca("liso", base, 0, FORRO / 2 + .008, 0, w - .034, FORRO, d - .026, C(0x24221f)); // forro escuro, para as peças não sumirem lá no fundo
+  CAIXOTES.push({ base: base.clone(), w, h, d, forro: FORRO + .008 });
   empilhar(base, w, h, d, pecas);
-  for (let i = 0; i < 7; i++) peca("saco", base, rnd(-.36, .36) * w, FORRO + rnd(.03, .1), rnd(-.33, .33) * d, rnd(.05, .08), rnd(.03, .045), rnd(.045, .07), C(0xffffff), -1, [rnd(-.3, .3), rnd(3), 0]); // sacos vazios no meio
+  for (let i = 0; i < 7; i++) { peca("saco", base, rnd(-.36, .36) * w, FORRO + rnd(.03, .1), rnd(-.33, .33) * d, rnd(.05, .08), rnd(.03, .045), rnd(.045, .07), C(0xffffff), -1, [rnd(-.3, .3), rnd(3), 0]); // sacos vazios no meio
+    const e = inst.saco.at(-1), b = new THREE.Matrix4(); e.m.decompose(_v, _q, _s); NO_CAIXOTE.push({ caixote: CAIXOTES.at(-1), base: b.compose(_v, _q, new THREE.Vector3(1, 1, 1)), id: -1, partes: [{ k: "saco", e }] }); }
 }
 // caixote de apoio: fechado de tralha até a boca (caixas, sacos e cabos), só para ver, não para pegar
 function caixoteDeTralha(base, w, h, d) { junto(() => {
@@ -507,7 +513,7 @@ function filaCaixotes(cx, cz, comp, giro) {
     peca("liso", base, x, ALT_JUNK - .003, 0, .49, .007, .4, C(0x8a6a42)); // tábua que segura a inclinação
     caixote(base.clone().multiply(mat(x + rnd(-.006, .006), ALT_JUNK + .044, -.012, rnd(-.015, .015), .22)), .5, .26, .36, true);
   }
-  solidoGirado(cx, cz, comp + .04, .42, giro, ALT_JUNK + .26);
+  solidoGirado(cx, cz, comp + .04, .42, giro, ALT_JUNK + .26); VOLUMES.at(-1).junk = true;
 }
 
 // ---------- armário de vidro alto, lotado ----------
@@ -812,6 +818,34 @@ sombrear({ LARG, FUNDO, ALT, chao: chaoLoja, forro: forroLoja, volumes: [...VOLU
 // parede, forro e piso: encardido perto do chão e das mãos (depois de sombrear, que troca o material de cada um)
 for (const m of [paredeE, paredeD, paredeF]) gastar(m.material, { caixa: false, risco: .02, sujo: .2, pe: .4, mao: .1, metros: 1.1 });
 gastar(forroLoja.material, { caixa: false, risco: 0, sujo: .2, pe: 0, metros: 1.4 }); gastar(chaoLoja.material, { caixa: false, risco: .05, sujo: .2, pe: 0, brilho: .5, metros: 1.6 }); ventarNoren(cena);
+// ---------- física dos caixotes de junk (fisica.js) ----------
+// Só as peças dos caixotes entram na conta. ?fisica=0 no endereço desliga, para comparar.
+const LEVADAS = new Set(SAVE.levadas), RAPIER = new URLSearchParams(location.search).get("fisica") === "0" ? null : await abrirFisica();
+let fisica = null; const PECA_DO_ITEM = new Map();
+if (RAPIER) {
+  const pecas = NO_CAIXOTE.filter(k => !LEVADAS.has(ITENS[k.id]?.n)); // o que você já levou não segura as outras
+  for (const k of pecas) if (k.id >= 0) PECA_DO_ITEM.set(k.id, k);
+  for (const [k, lista] of Object.entries(inst)) lista.forEach((e, i) => { const c = PECA_DO_ITEM.get(e.id); if (c) c.partes.push({ k, e, i }); });
+  for (const c of pecas) if (c.id < 0) c.partes[0].i = inst.saco.indexOf(c.partes[0].e);
+  fisica = criarFisica(RAPIER, { caixotes: CAIXOTES, pecas, volumes: VOLUMES.filter(v => !v.junk),
+    mover({ k, e, i }, c) { if (c.oculta) return; if (PECAS[k].visual) lotes.mover(k, i); else if (malhasInst[k]) { malhasInst[k].setMatrixAt(i, e.m); malhasInst[k].instanceMatrix.needsUpdate = true; } },
+    moverBase(c) { if (ITENS[c.id]) ITENS[c.id].base = c.base; },
+    toque(f) { if (!naRua()) tocarLeve(`toque-${1 + Math.random() * 3 | 0}`, .1 + .35 * f, .85 + Math.random() * .4); } });
+  fisica.assentar();
+}
+// Um quadro da física. As sombras, que são caras, acompanham em passos largos e acertam quando tudo para.
+let sombraEm = 0;
+function andarFisica(dt, agora) {
+  const r = fisica?.andar(dt); if (!r) return;
+  miraForcada = true;
+  if (r === "parou" || (qualidade.nivel() !== "baixa" && agora - sombraEm > 140)) { sombraEm = agora; renderer.shadowMap.needsUpdate = true; }
+}
+let remexeuEm = 0;
+function remexer() {
+  if (segurando || !noJunk || performance.now() - remexeuEm < 450) return;
+  remexeuEm = performance.now(); fisica.remexer(noJunk.peca, noJunk.ponto); tocarLeve("remexer", .3, .9 + Math.random() * .2);
+}
+
 montarInstancias();
 montarEtiquetas();
 luzLoja = criarLuzDaLoja(cena);
@@ -821,7 +855,6 @@ luzLoja.pronto.then(tem => { // sem a gravação, a loja fica com as lâmpadas e
 });
 SINAIS.montar();
 // o que você já comprou nesta visita não volta para a prateleira quando a página recarrega
-const LEVADAS = new Set(SAVE.levadas);
 const vagaDoDestaque = (est) => { const v = VAGAS.destaques[DESTAQUES.indexOf(est)]; return v && mat(v.x, v.y, v.z, v.giro); };
 const marcarCompra = (est) => USO.comprada(est.base || vagaDoDestaque(est), ETIQUETAS.find(t => t.est.n === est.n)); // carimbo na etiqueta e marca limpa no pó
 { const ids = Object.keys(ITENS).filter(id => LEVADAS.has(ITENS[id].n)).map(Number); for (const id of ids) marcarCompra(ITENS[id]); if (ids.length) { esconderItens(ids); for (const id of ids) delete ITENS[id]; } }
@@ -914,6 +947,7 @@ function colocarModelo(obj, { lugar = "balcao", vaga: vagaDada = null, tamanho =
   if (!semEtiqueta && (nome || preco)) { const e = etiqueta(nome, preco, est); e.position.set(0, .001, tamanho * .55).applyEuler(pivo.rotation).add(pivo.position); e.rotation.y = pivo.rotation.y; e.rotation.order = "YXZ"; cena.add(e); }
   pivo.userData = { nome, preco, ficha, junk, est, tamanho, alt, miolo, lod, caixa: caixaMira, perto: perto || null, completo: completo || null, giroBase: miolo.quaternion.clone() };
   cena.add(pivo); pegaveis.push(pivo);
+  const noCaixote = PECA_DO_ITEM.get(v.ids[0]); if (noCaixote) fisica.ligar(noCaixote, pivo);
   if (distante) abrirGlb({ arquivo: distante }).then(leve => { if (!leve) return; normalizar(leve, tamanho); acabamento(leve, est); lod.addLevel(leve, 2.2); });
   atualizarSombras();
   return pivo;
@@ -1018,6 +1052,7 @@ function pegavelDeItem(id) {
   const pivo = new THREE.Group(); pivo.add(miolo); it.base.decompose(pivo.position, pivo.quaternion, new THREE.Vector3());
   pivo.userData = { nome: nomeItem(it), preco: it.preco, ficha: it.camera?.id, lente: it.lente?.id, est: it, junk: it.junk, emPe: it.emPe, tamanho: Math.max(dim.x, dim.y, dim.z), alt: dim.y, miolo, giroBase: miolo.quaternion.clone(), provisorio: true };
   cena.add(pivo); pegaveis.push(pivo); it.pivo = pivo;
+  const noCaixote = PECA_DO_ITEM.get(+id); if (noCaixote) fisica.ligar(noCaixote, pivo);
   return pivo;
 }
 // Arrastar um .glb para a janela: aparece em cima do balcão (só nesta visita, não fica salvo).
@@ -1183,7 +1218,7 @@ cena.add(camera);
 const luzMao = new THREE.PointLight(0xffffff, 0, 1.5, 2); luzMao.position.set(.25, .2, .1); camera.add(luzMao);
 const mirar = new THREE.Raycaster(); mirar.far = 1.8;
 const CENTRO = new THREE.Vector2(0, 0);
-let mirando = null, segurando = null, distMao = .35;
+let mirando = null, segurando = null, distMao = .35; let noJunk = null; // noJunk: a peça do caixote que está na mira e o ponto, mesmo a que não está à venda
 const _ultPos = new THREE.Vector3(), _ultQ = new THREE.Quaternion();
 let miraForcada = true;
 function atualizarMira() {
@@ -1191,7 +1226,7 @@ function atualizarMira() {
   // a mira (raio contra milhares de peças) só é refeita quando você anda ou olha para outro lado
   if (!segurando && !miraForcada && camera.position.distanceToSquared(_ultPos) < 1e-6 && Math.abs(camera.quaternion.dot(_ultQ)) > .999999) return;
   _ultPos.copy(camera.position); _ultQ.copy(camera.quaternion); miraForcada = false;
-  mirando = null;
+  mirando = noJunk = null;
   if (!segurando && !naRua()) { // da rua, o raio acharia as peças da loja através do chão
     mirar.setFromCamera(CENTRO, camera);
     // câmeras soltas (.glb ou provisórias já pegas) e as peças instanciadas das câmeras provisórias
@@ -1199,9 +1234,9 @@ function atualizarMira() {
     for (const hit of mirar.intersectObjects(alvos, true)) {
       if (hit.object === vendedor.caixa) { mirando = { vendedor: true, userData: {} }; break; }
       const k = Object.keys(malhasInst).find(k => malhasInst[k] === hit.object);
-      if (k) { const id = inst[k][hit.instanceId]?.id; if (ITENS[id] && !ITENS[id].pivo) { mirando = { item: id, userData: { nome: nomeItem(ITENS[id]), lente: ITENS[id].lente } }; break; } continue; }
+      if (k) { const id = inst[k][hit.instanceId]?.id, j = PECA_DO_ITEM.get(id); if (j && !j.pivo) noJunk ||= { peca: j, ponto: hit.point }; if (ITENS[id] && !ITENS[id].pivo) { mirando = { item: id, userData: { nome: nomeItem(ITENS[id]), lente: ITENS[id].lente } }; break; } continue; }
       let o = hit.object; while (o && !pegaveis.includes(o)) o = o.parent;
-      if (o) { mirando = o; break; }
+      if (o) { mirando = o; if (o.userData.fisica) noJunk ||= { peca: o.userData.fisica, ponto: hit.point }; break; }
     }
   }
   if (freguesPerto && !mirando?.vendedor) mirando = { fregues: freguesPerto, userData: {} };
@@ -1210,18 +1245,20 @@ function atualizarMira() {
   else if (segurando) dica.textContent = "Arraste para girar · números testam · C põe na sacola · roda aproxima · F abre no site · clique ou E devolve";
   else if (mirando?.fregues) dica.textContent = `Clique ou E para falar com ${mirando.fregues.tipo === "tuanny" ? "a Tuanny" : "o freguês"}`;
   else if (mirando?.vendedor) dica.textContent = `Clique ou E para falar com ${VENDEDOR}` + (sacola.length ? ` · B paga ${ieneFmt(totalSacola())}` : "") + (noBalcao() ? " · V negocia" : "");
-  else if (mirando) dica.textContent = (estDoAlvo(mirando)?.vitrine && !estDoAlvo(mirando).liberada ? `Clique ou E para pedir ao vendedor · ${mirando.userData.nome || "câmera"}` : `Clique ou E para pegar · ${mirando.userData.nome || "câmera"}`) + (noBalcao() ? " · V negocia" : "");
+  else if (mirando) dica.textContent = (estDoAlvo(mirando)?.vitrine && !estDoAlvo(mirando).liberada ? `Clique ou E para pedir ao vendedor · ${mirando.userData.nome || "câmera"}` : `Clique ou E para pegar · ${mirando.userData.nome || "câmera"}${noJunk ? " · R remexe" : ""}`) + (noBalcao() ? " · V negocia" : "");
+  else if (noJunk) dica.textContent = "R remexe o caixote";
   else if (sacola.length && pertoDoCaixa()) dica.textContent = `B paga ${ieneFmt(totalSacola())} no caixa · V dá peças na troca · Tab mostra a sacola`;
   else if (naOficina()) dica.innerHTML = `<kbd>E</kbd> Entrar na assistência técnica do ${TECNICO}`;
   else if (naEstacao()) dica.innerHTML = "<kbd>E</kbd> Entrar na estação: casa e passeios";
   else if (noCorreio()) { const n = prontos(SAVE).length; dica.innerHTML = `<kbd>E</kbd> Caixa de correio: ${n ? `${n} ${n === 1 ? "encomenda pronta" : "encomendas prontas"} para enviar` : "entregar fotos encomendadas"}`; }
   else if (naRua()) dica.textContent = "A estação, nesta calçada, leva para casa e aos passeios";
   else if (noBalcao()) dica.textContent = "V vende ou troca as suas peças";
-  dica.classList.toggle("ver", !!(segurando || mirando || (sacola.length && pertoDoCaixa()) || noBalcao() || naRua()));
+  dica.classList.toggle("ver", !!(segurando || mirando || noJunk || (sacola.length && pertoDoCaixa()) || noBalcao() || naRua()));
 }
 function pegar(p) {
   const u = p.userData;
   segurando = { p, pos: p.position.clone(), quat: p.quaternion.clone() };
+  if (u.fisica) fisica.tirar(u.fisica);
   camera.add(p);
   distMao = u.tamanho * 2;
   p.position.set(0, -u.alt / 2, -distMao); p.quaternion.identity();
@@ -1234,12 +1271,17 @@ function pegar(p) {
   if (u.est && testesFeitos(SAVE, u.est).includes("luz")) marcarVidro(p); // já testada antes de recarregar a página
   mostrarFicha(u);
 }
-function devolver() {
+function devolver(guardar = false) { // guardar: vai para a sacola, e não de volta ao lugar
   if (!segurando) return;
-  const { p, pos, quat } = segurando;
+  const { p, pos, quat } = segurando, u = p.userData; let daMao = null;
   largarCompleto(p);
+  if (u.fisica && guardar !== true) { // de onde ela sai: o pivô que deixa o miolo como está agora na mão
+    u.miolo.updateWorldMatrix(true, false); const m = u.miolo.matrixWorld.clone().multiply(new THREE.Matrix4().compose(u.miolo.position, u.giroBase, new THREE.Vector3(1, 1, 1)).invert());
+    daMao = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }; m.decompose(daMao.pos, daMao.quat, new THREE.Vector3());
+  }
   cena.add(p); p.position.copy(pos); p.quaternion.copy(quat);
   p.userData.miolo.quaternion.copy(p.userData.giroBase);
+  if (daMao) { p.position.copy(daMao.pos); p.quaternion.copy(daMao.quat); fisica.soltar(u.fisica, daMao); }
   segurando = null; controles.enabled = true; luzMao.intensity = 0;
   atualizarSombras(); miraForcada = true;
   painel.classList.remove("ver");
@@ -1298,7 +1340,7 @@ function atualizarBolso() {
 function porNaSacola() {
   const p = segurando?.p, u = p?.userData, est = u?.est;
   if (!est?.precoNum) { avisar("Essa peça não está à venda."); return; }
-  devolver();
+  devolver(true);
   p.visible = false; pegaveis.splice(pegaveis.indexOf(p), 1);
   sacola.push({ p, est, nome: u.nome || nomeItem(est) });
   atualizarSombras(); miraForcada = true;
@@ -1308,7 +1350,7 @@ function porNaSacola() {
 }
 function tirarDaSacola(i) {
   const x = sacola.splice(i, 1)[0]; if (!x) return;
-  x.p.visible = true; pegaveis.push(x.p);
+  x.p.visible = true; pegaveis.push(x.p); if (x.p.userData.fisica) fisica.soltar(x.p.userData.fisica);
   atualizarSombras(); miraForcada = true;
   avisar(`${x.nome} voltou para a prateleira.`); atualizarBolso();
 }
@@ -1887,6 +1929,7 @@ addEventListener("keydown", e => {
   if (e.code === "KeyH") { casa ? viajarParaLoja() : viajarParaCasa(); return; }
   if (casa) { if (e.code === "KeyE" && (controles.isLocked || arrasto)) { acaoNaCasa(); return; } if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey) agachado = !agachado; if (e.code === "KeyB") abrirBancada("bancada"); if (e.code === "KeyV") abrirBancada("online"); if (e.code === "KeyO") abrirBancada("pedidos"); if (e.code === "KeyR" && !e.ctrlKey && !e.metaKey) abrirFotos(); if (e.code === "KeyN") avisar("Para passar o dia, durma: clique na cama da sala.", 4000); if (e.code === "Escape") painel.classList.remove("ver"); if (e.code === "KeyP") alternarMedidor(); return; }
   if (e.code === "KeyE" && (controles.isLocked || arrasto)) { acao(); }
+  if (e.code === "KeyR" && !e.ctrlKey && !e.metaKey && (controles.isLocked || arrasto)) remexer();
   if (e.code === "KeyF" && segurando) abrirNoSite();
   if (e.code === "KeyI" && segurando) avisar("Escolha um teste na ficha e aperte o número dele.");
   if (/^Digit[1-9]$/.test(e.code) && segurando) { const est = segurando.p.userData.est; if (est?.estado) testar(testesDe(est)[+e.code.slice(5) - 1]); return; }
@@ -1949,7 +1992,7 @@ function frame() {
   }
   if (controles.isLocked || arrasto) { caminhar(camera, livre, dt, !segurando && !conversa.aberta()); camera.position.y += escada.chao(camera.position.z); } // lá fora, o chão sobe com a escada
   const j = quemJoga(); escada.andar(dt, camera.position, _olhando, fregueses.naPorta()); fregueses.andar(dt, j);
-  andarInspecao(agora);
+  andarInspecao(agora); andarFisica(dt, agora);
   conferirPerto();
   andarVendedor(dt);
   if ((controles.isLocked || arrasto) && !conversa.aberta()) atualizarMira();
@@ -1985,4 +2028,4 @@ aquecer().finally(carga.fechar).then(() => { if (chegada) setTimeout(() => avisa
 addEventListener("resize", () => { casa?.redimensionar(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // Para testes: window.loja expõe a cena e as funções principais.
-window.loja = { luzLoja, ajustes, abrirAjustes, qualidade, atualizarBolso, fregueses, conversarCom, oracao, omikuji, abrirCorreio, viajarParaTemplo, sairDoTemplo, passeios, abrirEstacao, voltarDoPasseio, tutorial, frame, pecasAVenda, lotes, escada, vendedor, conversa, conversar, falas, guia, abrirGuia, abrirBalcao, fecharBalcao, bancada, abrirBancada, telaFotos, abrirFotos, dormir, aquecer, viajarParaTecnica, sairDaTecnica, troca, irParaCasa, voltarDaCasa, casa: () => casa, SAVE, sacola, porNaSacola, pagar, tirarDaSacola, THREE, cena, camera, renderer, colocarModelo, VAGAS, pegaveis, pegar, devolver, FICHAS, LENTES, ESTOQUE, ITENS, inst, malhasInst, ETIQUETAS, folhas: () => [...PAPELADA.folhas, ...SINAIS.folhas(), ...LIVROS.folhas], livre, pegavelDeItem, testar, testesDe };
+window.loja = { fisica, remexer, andarFisica, atualizarMira, mirando: () => mirando, noJunk: () => noJunk, segurando: () => segurando, luzLoja, ajustes, abrirAjustes, qualidade, atualizarBolso, fregueses, conversarCom, oracao, omikuji, abrirCorreio, viajarParaTemplo, sairDoTemplo, passeios, abrirEstacao, voltarDoPasseio, tutorial, frame, pecasAVenda, lotes, escada, vendedor, conversa, conversar, falas, guia, abrirGuia, abrirBalcao, fecharBalcao, bancada, abrirBancada, telaFotos, abrirFotos, dormir, aquecer, viajarParaTecnica, sairDaTecnica, troca, irParaCasa, voltarDaCasa, casa: () => casa, SAVE, sacola, porNaSacola, pagar, tirarDaSacola, THREE, cena, camera, renderer, colocarModelo, VAGAS, pegaveis, pegar, devolver, FICHAS, LENTES, ESTOQUE, ITENS, inst, malhasInst, ETIQUETAS, folhas: () => [...PAPELADA.folhas, ...SINAIS.folhas(), ...LIVROS.folhas], livre, pegavelDeItem, testar, testesDe };
