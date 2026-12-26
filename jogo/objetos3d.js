@@ -28,8 +28,8 @@ const CASA = [
 ];
 // Loja: balcão (tampo em y = .98), entrada e teto. O relógio da parede é de loja-uso.js, porque anda. Nada aqui usa o sorteio da loja.
 export const LOJA = [
-  ["caixa-registradora", 2.1, .98, -5.52, -1.95], ["calculadora", 1.83, .981, -5.4, .25, { deita: -Math.PI / 2 }], ["fita", 1.66, .98, -5.36, .5], ["telefone", 1.74, .98, -5.67, VIRA + .2],
-  ["extintor", 1.72, 0, -.2, VIRA], ["porta-guarda-chuva", .76, 0, -.18], ["camera-teto", 1.35, 2.193, -6.4],
+  ["caixa-registradora", 2.085, .98, -5.505, -1.95], ["calculadora", 1.83, .981, -5.4, .25, { deita: -Math.PI / 2 }], ["fita", 1.66, .98, -5.36, .5], ["telefone", 1.74, .98, -5.67, VIRA + .2],
+  ["extintor", 1.72, 0, -.2, VIRA], ["porta-guarda-chuva", .76, 0, -.18], ["camera-teto", 1.85, 2.193, -4.53],
   ["rosas", 1.47, .982, -5.72, .3, { escala: .55 }],
   ["ventilador", 1.53, .625, -7.66, .5], ["escada-dobravel", 1.52, 0, -9.35, .2], ["caixa-aberta", 2.3, 0, -8.0, -.3], // no depósito atrás do balcão
 ];

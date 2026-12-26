@@ -51,7 +51,7 @@ Fica separado do site: nada aqui passa pelo `construir.py`. O service worker do 
 - `papo.js`: as falas de quem passa e o pedido de retrato. O Victor aparece num lugar por dia (`visitaDe`); com `?victor` no endereço, em todos. A Tuanny vem com ele (`com`, em `corpos.js`): na loja espera perto da porta; nos passeios os dois andam pelo caminho marcado com `visita: true` em cada lugar.
 - `fregueses.js`: os outros clientes da loja (no máximo dois), que andam pelos corredores, olham as vitrines e abrem caminho. Não levam peças do estoque.
 - `conversa.js` e `conversa.css`: o que ele diz e a caixa de diálogo.
-- `ferramentas/conferir-atravessados.js` (na raiz do repositório): abre a loja e lista os objetos que se atravessam. Rode depois de mudar móveis, caixotes ou modelos. Cada modelo 3D precisa do campo `medidas` em `modelos.js`, para a loja reservar o espaço dele.
+- `ferramentas/conferir-atravessados.js` (na raiz do repositório): abre a loja e lista os objetos que se atravessam, com cartazes, avisos, cartões de marca e livros conferidos um a um. Rode depois de mudar móveis, caixotes ou modelos. Cada modelo 3D precisa do campo `medidas` em `modelos.js`, para a loja reservar o espaço dele.
 - `CHECKLIST-NIVEIS.md`: o que todo cenário precisa ter antes de ficar pronto. `ferramentas/rever-nivel.js` (na raiz do repositório) fotografa um lugar pelos olhos do jogador para essa conferência, e o agente `.claude/agents/game-designer.md` faz a revisão. `FONTES-LIVRES.md`: de onde baixar modelos e sons, e com que licença.
 - `guia.js` e `guia.css`: o guia "Como jogar" (tecla G ou botão da entrada), em 15 páginas. Os números das regras vêm de `carteira.js`, `inspecao.js` e `balcao.js`; as fotos de `guia/` saem do jogo com `node ferramentas/fotos-do-guia.js`. Tecla ou regra nova: atualize a página dela.
 - `musica.js` e `musica.css`: as músicas de fundo, a tecla M e o volume (guardados no navegador). As músicas (`musica/`) são originais: a da loja sai de `python3 ferramentas/musica.py` e as dos outros lugares, de `python3 ferramentas/trilhas.py`, com os instrumentos FluidR3 GM (de Frank Wen, licença MIT).
@@ -88,7 +88,7 @@ placa no começo de cada área (cores e nomes em japonês na lista `MARCAS`). As
 
 ### Surpresas nas vitrines
 Números em `SURPRESAS` (`estoque.js`). As raras por engano do junk são à parte.
-- **Etiqueta antiga**: 1,5% das câmeras (e 0,15% das lentes) dos armários têm o preço de anos atrás, de 35% a 55% do mercado. O papel é amarelado, e o Mori-san conta em que canto está uma delas.
+- **Etiqueta antiga**: 1,5% das câmeras (e 0,15% das lentes) dos armários têm o preço de anos atrás, de 35% a 55% do mercado. O papel é pardo e manchado, e o Mori-san conta em que canto está uma delas.
 - **Joia**: 1% das câmeras dos armários é muito rara ou lendária, pelo preço de mercado, se a marca da área tiver uma. Somando com o sorteio comum, sai uma lendária nos armários a cada 1 ou 2 visitas (antes, 2 a 3).
 - **Peça do dia** (本日の一品): em 35% das visitas, a vitrine do balcão abre com uma muito rara ou lendária.
 

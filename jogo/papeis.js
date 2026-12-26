@@ -105,11 +105,12 @@ export function criarPapeis(cena) {
     else { const [t, s, c] = CARTAZES[+n.slice(6)], f = foto(420, 420).image; g.drawImage(f, 14, 14, 392, 392, 0, 0, w, h * .76); g.fillStyle = c; g.fillRect(0, h * .74, w, h * .26); g.fillStyle = "#f7f3e8"; g.textAlign = "center"; g.font = `900 ${h * .095}px ${FONTE}`; g.fillText(t, w / 2, h * .855, w * .9); g.font = `600 ${h * .055}px ${FONTE}`; g.fillText(s, w / 2, h * .94, w * .9); g.fillStyle = "rgba(255,244,214,.1)"; g.fillRect(0, 0, w, h); for (const px of [w * .33, w * .66]) { g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(px, 0, 2, h); } }
     g.restore(); onde[n] = { r, u0: x / cv.width, u1: (x + w) / cv.width, v0: 1 - (y + h) / cv.height, v1: 1 - y / cv.height };
   });
+  const folhas = []; // onde ficou cada papel, para ferramentas/conferir-atravessados.js
   return {
-    nomes, avisos: Object.keys(AVISOS), cartazes: CARTAZES.map((_, i) => "cartaz" + i),
+    folhas, nomes, avisos: Object.keys(AVISOS), cartazes: CARTAZES.map((_, i) => "cartaz" + i),
     // papel com o centro em (x, y, z) e a frente para o giro ry; dobra: quanto a ponta de baixo levanta da parede
     por(nome, larg, x, y, z, ry = 0, rz = 0, rx = 0, dobra = .006) {
-      const o = onde[nome], alt = larg / o.r, b = pos.length / 3; q.setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
+      const o = onde[nome], alt = larg / o.r, b = pos.length / 3; q.setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1)); folhas.push({ nome, m: m.clone(), larg, alt });
       for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) { const t = j / 2; v.set((i - .5) * larg, (.5 - t) * alt, t * t * dobra).applyMatrix4(m); pos.push(v.x, v.y, v.z); uv.push(i ? o.u1 : o.u0, o.v1 + (o.v0 - o.v1) * t); }
       for (let j = 0; j < 2; j++) { const k = b + j * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
       return alt;
@@ -143,10 +144,12 @@ export function criarLivros(cena) {
   }
   const pos = [], uv = [], nor = [], idx = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3(), molde = new THREE.BoxGeometry(1, 1, 1), P0 = molde.attributes.position, N0 = molde.attributes.normal, U0 = molde.attributes.uv, m = new THREE.Matrix4(), q = new THREE.Quaternion();
   const FOLHAS = [.5 / LARG, 0]; // o miolo usa a cor clara da borda do primeiro lombo
+  const folhas = [];
   return {
+    folhas,
     // caixa l (grossura) × a × p; a lombada (ou a capa) fica na face +z antes do giro
     por(l, a, p, matriz, qual = acaso() * NL | 0, capa = -1) {
-      const b = pos.length / 3; n3.getNormalMatrix(matriz);
+      const b = pos.length / 3; n3.getNormalMatrix(matriz); folhas.push({ nome: "livro", m: matriz.clone(), larg: l, alt: a, fundo: p });
       for (let i = 0; i < 24; i++) {
         const face = i >> 2; v.set(P0.getX(i) * l, P0.getY(i) * a, P0.getZ(i) * p).applyMatrix4(matriz); pos.push(v.x, v.y, v.z); v.set(N0.getX(i), N0.getY(i), N0.getZ(i)).applyMatrix3(n3).normalize(); nor.push(v.x, v.y, v.z);
         const u = U0.getX(i), t = U0.getY(i);

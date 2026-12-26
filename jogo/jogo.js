@@ -767,7 +767,7 @@ quadro(placa(["MORI", ["正規販売店", .5]], { w: 256, h: 160, fundo: "#f5d21
     caixa(.07, .04, 1.24, x, ALT - .02, z, M.branco, false); // calha, abas do refletor, dois tubos e os soquetes
     for (const s of [-1, 1]) { caixa(.062, .004, 1.22, x + s * .062, ALT - .03, z, M.branco, false).rotation.z = s * .42; const t = new THREE.Mesh(geoTubo, M.luz); t.position.set(x + s * .034, ALT - .056, z); cena.add(t); for (const e of [-1, 1]) caixa(.022, .036, .02, x + s * .034, ALT - .054, z + e * .59, M.cinza, false); }
   }
-  for (const [x, z] of [[-.4, -1.0], [1.4, -4.6]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .035, 20), M.branco); d.position.set(x, ALT - .018, z); cena.add(d); }
+  for (const [x, z] of [[-.4, -1.0], [1.4, -4.55]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .035, 20), M.branco); d.position.set(x, ALT - .018, z); cena.add(d); }
   // A luz dos tubos vem gravada (luz-loja.js). Ao vivo ficam três lâmpadas com metade da luz direta do teto, para a sombra nítida embaixo das peças.
   const pts = [[-1.45, -2.1, true], [.6, -1.45, true], [1.3, -5.0, true]];
   for (const [x, z, sombra] of pts) {
@@ -791,11 +791,12 @@ if (SAVE.conversa?.fotoDaLoja) USO.pendurarFoto().then(() => atualizarSombras())
   const paises = ["uk", "fr", "de", "it", "se", "ca", "us", "jp", "ch", "br"];
   const texs = Object.fromEntries(paises.map(p => [p, ventar(matTex(bandeira(p), .2))]));
   // dois varais atravessam a loja e dois seguem os corredores; na entrada não há, para se ver a loja inteira da porta
-  const varais = [[XE + .5, -2.9, XD - .5, -2.6], [XE + .5, -5.4, .8, -5.5], [-1.1, -.55, -1.1, -5.6], [1.02, -1.75, 1.02, -5.1]];
+  const varais = [[XE + .5, -2.9, XD - .5, -2.6], [XE + .5, -5.4, .8, -5.5], [-1.1, -.55, -1.1, -5.6], [1.02, -1.75, 1.02, -4.62]];
   let k = 0;
   for (const [x0, z0, x1, z1] of varais) {
     const dx = x1 - x0, dz = z1 - z0, comp = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
     const fio = caixa(.004, .004, comp, (x0 + x1) / 2, ALT - .06, (z0 + z1) / 2, M.cinza, false); fio.rotation.y = ang;
+    for (const [x, z] of [[x0, z0], [x1, z1]]) { caixa(.005, .064, .005, x, ALT - .032, z, M.cinza, false); caixa(.016, .004, .016, x, ALT - .002, z, M.cinza, false); } // os ganchos no forro
     for (let t = .2; t < comp - .12; t += .3) {
       const f = new THREE.Mesh(pano(k), texs[paises[k++ % paises.length]]); f.scale.set(.25, .165, 1); f.userData.nome = "bandeira"; f.castShadow = true;
       f.position.set(x0 + dx * t / comp, ALT - .168, z0 + dz * t / comp);
@@ -2027,4 +2028,4 @@ aquecer().finally(carga.fechar).then(() => { if (chegada) setTimeout(() => avisa
 addEventListener("resize", () => { casa?.redimensionar(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // Para testes: window.loja expõe a cena e as funções principais.
-window.loja = { fisica, remexer, andarFisica, atualizarMira, mirando: () => mirando, noJunk: () => noJunk, segurando: () => segurando, luzLoja, ajustes, abrirAjustes, qualidade, atualizarBolso, fregueses, conversarCom, oracao, omikuji, abrirCorreio, viajarParaTemplo, sairDoTemplo, passeios, abrirEstacao, voltarDoPasseio, tutorial, frame, pecasAVenda, lotes, escada, vendedor, conversa, conversar, falas, guia, abrirGuia, abrirBalcao, fecharBalcao, bancada, abrirBancada, telaFotos, abrirFotos, dormir, aquecer, viajarParaTecnica, sairDaTecnica, troca, irParaCasa, voltarDaCasa, casa: () => casa, SAVE, sacola, porNaSacola, pagar, tirarDaSacola, THREE, cena, camera, renderer, colocarModelo, VAGAS, pegaveis, pegar, devolver, FICHAS, LENTES, ESTOQUE, ITENS, inst, malhasInst, ETIQUETAS, livre, pegavelDeItem, testar, testesDe };
+window.loja = { fisica, remexer, andarFisica, atualizarMira, mirando: () => mirando, noJunk: () => noJunk, segurando: () => segurando, luzLoja, ajustes, abrirAjustes, qualidade, atualizarBolso, fregueses, conversarCom, oracao, omikuji, abrirCorreio, viajarParaTemplo, sairDoTemplo, passeios, abrirEstacao, voltarDoPasseio, tutorial, frame, pecasAVenda, lotes, escada, vendedor, conversa, conversar, falas, guia, abrirGuia, abrirBalcao, fecharBalcao, bancada, abrirBancada, telaFotos, abrirFotos, dormir, aquecer, viajarParaTecnica, sairDaTecnica, troca, irParaCasa, voltarDaCasa, casa: () => casa, SAVE, sacola, porNaSacola, pagar, tirarDaSacola, THREE, cena, camera, renderer, colocarModelo, VAGAS, pegaveis, pegar, devolver, FICHAS, LENTES, ESTOQUE, ITENS, inst, malhasInst, ETIQUETAS, folhas: () => [...PAPELADA.folhas, ...SINAIS.folhas(), ...LIVROS.folhas], livre, pegavelDeItem, testar, testesDe };
