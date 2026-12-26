@@ -257,7 +257,7 @@ export function montarVista(cena, { chuva = false, hora = "noite" } = {}) {
 
   // ---------- quem passeia lá embaixo ----------
   const povo = new THREE.Group(); povo.name = "pessoas"; cena.add(povo); moveis.push(povo);
-  const passeantes = gente(povo, [{ pts: [[-15.9, -92], [-15.9, 92]], n: 32, larg: 1, vel: .7 }, { pts: [[-11.6, -92], [-11.6, 92]], n: 16, larg: 1.8, vel: .95 }], { chao: () => SOLO, semente: 14, quimonos: .4, chuva });
+  const passeantes = gente(povo, [{ pts: [[-15.9, -92], [-15.9, 92]], n: 32, larg: 1, vel: .7 }, { pts: [[-11.6, -92], [-11.6, 92]], n: 16, larg: 1.8, vel: .95 }], { chao: () => SOLO, semente: 14, quimonos: .4, chuva, sombra: false });
   if (chuva) { moveis.push(chover(cena, { n: 4200, piso: -7, area: [26, 13, 26], luz: .5, coberto: [[-4, 60, -60, 60, 99]] })); } // o prédio e a varanda de cima cobrem o apartamento
   povo.traverse(o => { o.castShadow = o.receiveShadow = false; });
 
