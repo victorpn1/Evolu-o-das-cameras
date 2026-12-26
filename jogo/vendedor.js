@@ -90,7 +90,7 @@ function montar(no, avental, visual, cores) {
     abertos.push(peca(cabeca, rosto((k) => k.calado(() => { Q.oval(olho, l * 21, 3, .017, .0225, { fora: .002, bojo: .007, n: 26 }); Q.oval(0xffffff, l * 21, 3, .0058, .0068, { fora: .0095, dx: .0058, dy: .0085 }); Q.oval(0xffffff, l * 21, 3, .0028, .003, { fora: .009, dx: -.006, dy: -.0095 }); }))));
     arcos.push(peca(cabeca, rosto((k) => k.calado(() => { const p = Q.plano(l * 21, 2); k.tubo(olho, [-1, -.55, 0, .55, 1].map((t) => p(t * .0245, .018 * (1 - t * t) - .008, .0035).toArray()), [.0036, .0054, .0036], { n: 9, passos: 3 }); }))));
   }
-  const boca = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: cores.boca, roughness: .9, flatShading: true })); boca.position.set(0, tecnico ? .084 : .078, tecnico ? .172 : .17); cabeca.add(boca);
+  const boca = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({ color: cores.boca, roughness: .9, flatShading: true })); boca.scale.set(.02, .004, .012); boca.position.set(0, tecnico ? .084 : .078, tecnico ? .172 : .17); cabeca.add(boca);
 
   // ---------- braços ----------
   const bracos = [-1, 1].map(l => {
