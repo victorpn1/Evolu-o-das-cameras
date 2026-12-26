@@ -30,7 +30,7 @@ const LUGARES = {
 };
 const PASSEIOS = {
   parque: { musica: "parque", fundos: { folhas: .7, passaros: .6, agua: .18 }, soltos: [], piso: "cascalho" },
-  templo: { musica: "santuario", vol: .7, fundos: { folhas: .3, multidao: .4 }, soltos: [[["sino-templo"], .45, 40, 80]], piso: "pedra" },
+  templo: { musica: "santuario", vol: .7, fundos: { folhas: .3, multidao: .4 }, soltos: [], piso: "pedra" },
   santuario: { musica: "santuario", fundos: { folhas: .8, passaros: .25 }, soltos: [[["sino-templo"], .5, 35, 70], [["bambu"], .4, 12, 28]], piso: "pedra" },
   shibuya: { musica: "shibuya", fundos: { cidade: .5, multidao: .9 }, sinal: CUCO, soltos: [[["carro-1", "carro-2"], .15, 12, 30, CARRO_LONGE], [["trem"], .3, 40, 80]], piso: "pedra" },
   rio: { musica: "rio", fundos: { agua: .6, cidade: .3 }, soltos: [[["trem"], .25, 40, 80]], piso: "pedra" },
@@ -123,6 +123,14 @@ function ajustarFundos(quais) {
 }
 
 // O aviso dos semáforos: s é o que sinal() devolveu, r a gravação do lugar. Some com a distância e vem do lado de onde está a faixa.
+let ouvido = 0; // quando se mediu pela última vez
+// Lugar grande soa diferente em cada canto. ouvir(x, z), do lugar, devolve { nome: volume } dos fundos naquele ponto; soam, os sons que
+// saem de um ponto: { nomes, x, z, alcance, vol, cada: [mínimo, máximo em segundos] }. Os dois são opcionais.
+function porOndeSeAnda(cam) {
+  const agora = performance.now() / 1000; if (agora - ouvido < .25) return; ouvido = agora; const { x, z } = cam.position, e = cam.matrixWorld.elements;
+  if (passeio.ouvir) { const q = passeio.ouvir(x, z), f = { ...atual.fundos }; for (const n in q) f[n] = Math.round(q[n] * (atual.fundos[n] && !Array.isArray(atual.fundos[n]) ? atual.fundos[n] : 1) * 40) / 40; ajustarFundos({ ...f, ...extras }); }
+  for (const s of passeio.soam || []) { s.vez ??= agora + sorteio(...s.cada) * .5; if (agora < s.vez) continue; s.vez = agora + sorteio(...s.cada); const a = s.x - x, b = s.z - z, d = Math.hypot(a, b); if (d < s.alcance) soltar(s.nomes[Math.floor(Math.random() * s.nomes.length)], s.vol * (1 - d / s.alcance) ** 1.5 * sorteio(.7, 1), { lado: d < .5 ? 0 : (a * e[0] + b * e[2]) / d * .7, tom: sorteio(.94, 1.06) }); }
+}
 let aviso = null; // o que está tocando: { nome, f, g, p }
 function avisarPedestres(r, s, cam, abafa = 1) {
   const nome = r && s?.aberto && cam && !document.hidden ? r.nome : null, ctx = audio().ctx;
@@ -168,6 +176,7 @@ addEventListener("som:efeito", e => {
   else if (nome === "trem") soltar("trem-perto", .8);
   else if (nome === "fogo") soltar(`fogo-${1 + Math.floor(Math.random() * 3)}`, sorteio(.6, .9), { lado: sorteio(-.4, .4), tom: sorteio(.9, 1.1) });
   else if (nome === "correio") soltar("correio", .7);
+  else if (nome === "acender") soltar("acender", .5);
   else if (nome === "sino") soltar("sino-templo", .6);
 });
 
@@ -202,6 +211,7 @@ export function andar({ casa, camera, escada, chuva = false }) {
   });
   const cam = passeio ? passeio.camera : casa ? casa.camera : camera;
   if (cam) passos(cam);
+  if (cam && (passeio?.ouvir || passeio?.soam)) porOndeSeAnda(cam);
   avisarPedestres(atual.sinal, passeio ? passeio.sinal?.() : escada.sinal(), cam, onde === "escada" ? (escada.chao(camera.position.z) / escada.chao(99)) ** 2 : 1);
 }
 

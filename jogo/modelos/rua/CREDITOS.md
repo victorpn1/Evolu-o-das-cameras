@@ -70,3 +70,19 @@ coleção [ChrisWu132/real-3d-models](https://github.com/ChrisWu132/real-3d-mode
 | carro-coberto.glb | covered_car |
 | banqueta.glb | metal_stool_02 |
 | mesa-de-cafe.glb | outdoor_table_chair_set_01 |
+
+## Museu de Arte de Cleveland (CC0 1.0, domínio público)
+Os dois guardiões Niō do portão Hōzōmon, em `ferramentas/templo/nio.mjs`: espelhados, reduzidos e pintados como os do Sensō-ji.
+
+| Arquivo | Original no Sketchfab (clevelandart) |
+|---|---|
+| nio-a.glb | 1972.158.1 Guardian Figure: Nio, edc2b197b0114e11b5815eb07cbf5f7a |
+| nio-un.glb | 1972.158.2 Guardian Figure: Nio, e639779b520a415d982d77e3823687d4 |
+
+## Feitos para o jogo
+`bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `danjuro.glb`, `jizo-da-paz.glb`, `jizo-pequeno.glb`, `raijin.glb`, `fujin.glb` (Kaminarimon), `tenryu.glb`, `kinryu.glb` (os dragões do verso) e `senhora-de-bronze.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
+
+## Texturas do Sensō-ji (Poly Haven, CC0 1.0, domínio público)
+
+Em `jogo/texturas/templo`, preparadas por `ferramentas/templo/texturas.py`: fine_grained_wood, clay_plaster, granular_concrete,
+rock_tile_floor e concrete_pavement, de [Poly Haven](https://polyhaven.com).
