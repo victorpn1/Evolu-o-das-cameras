@@ -29,7 +29,7 @@ export const texCarpete = () => tela(512, 512, (g, w, h) => {
 // Fundo dos armários: chapa escura, clara só perto das fitas de luz dos lados e do alto.
 export const texFundoArmario = () => tela(256, 256, (g, w, h) => {
   g.fillStyle = "#26282b"; g.fillRect(0, 0, w, h); const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, "rgba(255,255,255,.85)"); l.addColorStop(.035, "rgba(240,245,255,.4)"); l.addColorStop(.12, "rgba(200,210,225,.09)"); l.addColorStop(.5, "rgba(4,5,7,.6)"); l.addColorStop(.88, "rgba(200,210,225,.09)"); l.addColorStop(.965, "rgba(240,245,255,.4)"); l.addColorStop(1, "rgba(255,255,255,.85)"); g.fillStyle = l; g.fillRect(0, 0, w, h);
-  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.35)"); g.fillStyle = v; g.fillRect(0, 0, w, h); graos(g, w, h, 1500, .025);
+  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.35)"); g.fillStyle = v; g.fillRect(0, 0, w, h);
 });
 
 // Fotos coladas pela loja: cenas pequenas, em cor ou preto e branco. Inventadas, como as de um álbum velho.
@@ -51,13 +51,13 @@ export function foto(w = 300, h = 220) {
 
 // Mural: fotos lado a lado, meio tortas, cobrindo a parede. vazios: retângulos [x, y, w, h] em metros, do canto de cima à esquerda.
 export function texMural(larg, alt, vazios = []) {
-  const K = 420, fotos = Array.from({ length: 14 }, () => foto().image);
+  const K = 420, N = 33, fotos = Array.from({ length: N }, () => foto().image);
   return tela(larg * K | 0, alt * K | 0, (g) => {
     for (let y = .01, k = 0; y < alt - .1;) {
       const h = rnd(.125, .165); for (let x = .01; ;) {
         const em = acaso() < .22, w = em ? h * .72 : h * rnd(1.28, 1.42); if (x + w > larg - .01) break; let coube = false;
         if (!vazios.some(([a, b, c, d]) => x < a + c + .01 && x + w > a - .01 && y < b + d + .01 && y + h > b - .01) && y + h < alt) {
-          coube = true; g.save(); g.translate((x + w / 2) * K, (y + h / 2) * K); g.rotate(rnd(-.045, .045)); const W = w * K, H = h * K, f = fotos[k++ * 5 % 14];
+          coube = true; g.save(); g.translate((x + w / 2) * K, (y + h / 2) * K); g.rotate(rnd(-.045, .045)); const W = w * K, H = h * K, f = fotos[k++ * 5 % N];
           if (acaso() < .16) { g.fillStyle = "#17130f"; g.fillRect(-W / 2, -H / 2, W, H); g.drawImage(f, em ? 80 : 0, 0, em ? 158 : 300, 220, -W / 2 + 7, -H / 2 + 7, W - 14, H - 14); } else g.drawImage(f, em ? 80 : 0, 0, em ? 158 : 300, 220, -W / 2, -H / 2, W, H);
           if (acaso() < .3) { g.fillStyle = "rgba(236,226,190,.75)"; g.fillRect(-14, -H / 2 - 7, 28, 14); } g.restore();
         } x += coube ? w + rnd(.004, .016) : .02;

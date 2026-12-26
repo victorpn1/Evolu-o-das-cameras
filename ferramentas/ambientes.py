@@ -118,6 +118,15 @@ def f_loja():
     laco("loja", np.concatenate([x, x[:2 * SR]]) * .32 + ar, -34, taxa="48k")
 
 
+def f_ar():
+    """O ar-condicionado da loja: o sopro largo, o motor lá em cima e a grade que vibra de leve."""
+    t = seg(LACO + 2)
+    sopro = passa(passa(ruido(LACO + 2), "low", 900, 1), "high", 90, 1) + .22 * passa(ruido(LACO + 2), "band", [1400, 4200], 1)
+    motor = sum(a * np.sin(2 * np.pi * hz * t + f) for hz, a, f in ((48, .5, 0), (96, .28, 1), (144, .12, 2), (240, .05, .4)))
+    grade = passa(ruido(LACO + 2), "band", [310, 360], 2) * (.5 + .5 * np.sin(2 * np.pi * t * 5 / LACO)) ** 4
+    laco("ar", sopro / sopro.std() + motor * .5 + grade / grade.std() * .12, -32, taxa="48k")
+
+
 def f_cidade():
     """A cidade de longe: estrada gravada, abafada pela distância, e o ronco grave de tudo junto."""
     a = ler("estrada")
@@ -215,6 +224,15 @@ def s_porta():
     """O sininho da porta da loja: duas batidas de latão."""
     g = lambda k, f: f * sino([(1960 * k, 1, .35), (4130 * k, .5, .22), (6420 * k, .3, .12), (2010 * k, .5, .3)], 1.2)
     solto("porta", sala(montar(1.6, [(.02, g(1, 1)), (.13, g(1.19, .7)), (.27, g(1, .55)), (.42, g(1.19, .35)), (.6, g(1, .18))]), .3, .2), .5)
+
+
+def s_tique():
+    """O tique e o taque de um relógio de parede a pilha: dois arquivos em um, a cada .5 s."""
+    def bate(hz, f):
+        t = seg(.09)
+        corpo = sum(a * np.sin(2 * np.pi * h * t) * np.exp(-t / d) for h, a, d in ((hz, 1, .006), (hz * 1.62, .6, .004), (hz * .31, .5, .014)))
+        return f * (corpo + passa(ruido(.09), "band", [2500, 9000]) * np.exp(-t / .0016) * .5)
+    solto("tique", sala(montar(1, [(.02, bate(2350, 1)), (.52, bate(2050, .85))]), .12, .12), .5)
 
 
 def s_furin():

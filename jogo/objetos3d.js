@@ -26,11 +26,11 @@ const CASA = [
   ["vaso-sanitario", .83, .004, 3.69], ["toalha", .755, .762, 3.45], ["papel", .92, .762, 3.45, -.5],
   ["pato", -.05, .385, 3.9, .6], ["banquinho", .465, .004, 3.5], ["xampu", .43, .244, 3.48, .4], ["banheira", -.07, .004, 4.06, Math.PI / 2], ["pia-banheiro", .28, .004, 5.02, VIRA], ["cesto-roupa", .92, .004, 5.06, VIRA], ["escova-vaso", 1.11, .004, 3.45],
 ];
-// Loja: balcão (tampo em y = .98), entrada e teto. Nada aqui usa o sorteio da loja.
+// Loja: balcão (tampo em y = .98), entrada e teto. O relógio da parede é de loja-uso.js, porque anda. Nada aqui usa o sorteio da loja.
 export const LOJA = [
   ["caixa-registradora", 2.1, .98, -5.52, -1.95], ["calculadora", 1.83, .981, -5.4, .25, { deita: -Math.PI / 2 }], ["fita", 1.66, .98, -5.36, .5], ["telefone", 1.74, .98, -5.67, VIRA + .2],
   ["extintor", 1.72, 0, -.2, VIRA], ["porta-guarda-chuva", .76, 0, -.18], ["camera-teto", 1.35, 2.193, -6.4],
-  ["relogio-parede", 2.363, 1.86, -5.62, -Math.PI / 2], ["rosas", 1.47, .982, -5.72, .3, { escala: .55 }],
+  ["rosas", 1.47, .982, -5.72, .3, { escala: .55 }],
   ["ventilador", 1.53, .625, -7.66, .5], ["escada-dobravel", 1.52, 0, -9.35, .2], ["caixa-aberta", 2.3, 0, -8.0, -.3], // no depósito atrás do balcão
 ];
 // Oficina do Tanaka-san: balcão (.98), bancada do fundo (.88), painel de ferramentas, banco de espera e vitrine.

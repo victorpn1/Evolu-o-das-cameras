@@ -7,8 +7,9 @@
 // o bloco de etiquetas e o montinho das velhas. No balcão, o chá esfriou.
 import * as THREE from "three";
 import { texCarpete } from "./ambientacao.js";
+import { gastar } from "./materiais-loja.js";
 
-export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido, papeis, livros, CAIXINHAS, CORES_CAIXINHA, CORES_CAIXOTE, XE, XD, FUNDO, ALT, NO_ALTO }) {
+export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido, papeis, livros, lente: teleObjetiva, CAIXINHAS, CORES_CAIXINHA, CORES_CAIXOTE, XE, XD, FUNDO, ALT, NO_ALTO }) {
   let s = 1974; const acaso = () => (s = (s * 16807) % 2147483647) / 2147483647, rnd = (a, b) => a + acaso() * (b - a), um = (l) => l[acaso() * l.length | 0];
   const cores = new Map(), C = (h) => { if (!cores.has(h)) cores.set(h, new THREE.Color(h)); return cores.get(h); };
   const O = mat(0, 0, 0), PLASTICO = C(0xffffff), meia = Math.PI / 2;
@@ -37,7 +38,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
     // estojos de couro no saquinho, com etiqueta
     const estojo = (x, y, l = rnd(.13, .17), a = rnd(.09, .12)) => junto(() => { const p = rnd(.1, .14), h = um(COURO), z = rnd(-.02, .05), g = rnd(-.15, .15); bloco(l, a, p, x, y, z, h, g, E); bloco(l * .5, a * .7, .05, x, y + .004, z + p / 2 + .022, h, g, E); saco(l * 1.3, a * 1.35, p * 1.6, x, y - .004, z + .01, E, g); peca("etiqueta", E, x + rnd(-.03, .03), y + a * .62, z + p / 2 + .062, .05, .036, 1, C(um([0xffffff, 0xf7d9df, 0xcdeadb])), -1, [-.15, g, rnd(-.2, .2)]); });
     for (let x = -.27; x < -.05; x += .19) estojo(x, niveis[1]); for (let x = .6; x < L / 2 - .08; x += .19) estojo(x, niveis[1]);
-    for (const x of [-.87, -.7]) estojo(x, niveis[2]); for (const x of [.1, .21]) bloco(.09, rnd(.16, .22), .14, x, niveis[2], .04, um([0x1f2023, 0xe9e2cf]), 0, E);
+    for (const x of [-.87, -.7]) estojo(x, niveis[2]); for (const x of [.1, .21]) { const a = rnd(.16, .22); peca(um(CAIXINHAS), E, x, niveis[2] + a / 2, .04, .09, a, .14, um(CORES_CAIXINHA)); }
     for (const x of [.1, .28]) estojo(x, niveis[3], .15, .1); for (const x of [-.88, -.7, -.52]) estojo(x, niveis[4], .15); for (const x of [.7, .9]) estojo(x, niveis[4], .15);
     // primeiro vão: bolsas de câmera, uma encostada na outra, e caixas
     for (let x = -L / 2 + .16; x < .2; x += .285) junto(() => { const h = um([0x23252a, 0x3a3f36, 0x4a3426, 0x2b3142]), a = rnd(.17, .22), g = rnd(-.08, .08), y = niveis[0]; bloco(.25, a, .15, x, y, .02, h, g, E); bloco(.254, a * .55, .026, x, y + a * .45, .1, h, g, E); bloco(.2, a * .4, .05, x, y + .012, .115, h, g, E); bloco(.03, .02, .012, x, y + a * .42, .118, 0xb9bcc0, g, E); peca("argola", E, x, y + a, .02, .17, .16, .1, C(0x1b1c1f), -1, [rnd(-.5, .2), g, 0]); peca("etiqueta", E, x + .06, y + a * .3, .147, .05, .036, 1, C(um([0xffffff, 0xf7d9df, 0xcdeadb])), -1, [-.1, g, rnd(-.3, .3)]); });
@@ -122,7 +123,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
   {
     const y = .982, z0 = -5.25;
     // teles grandes em pé, amarradas com barbante: já têm dono
-    const tele = (x, z, a, r, h, anel) => { tubo(r * .78, a * .5, x, y, z, h); tubo(r, a * .32, x, y + a * .5, z, h); tubo(r * 1.1, a * .18, x, y + a * .82, z, ESCURO); tubo(r * .8, .012, x, y + a * .2, z, 0x4a4c50); tubo(r * 1.015, .005, x, y + a * .56, z, anel); tubo(r * .98, .004, x, y + a, z, 0x2c2e32); };
+    const tele = (x, z, a, r, h, anel) => { teleObjetiva(mat(x, y, z, x * z * 9), r, a, h > 0x808080); tubo(r * 1.07, .016, x, y + a - .012, z, ESCURO); tubo(r * .9, .003, x, y + a + .004, z, 0x2c2e32); tubo(r * 1.03, .004, x, y + a - .03, z, anel); };
     junto(() => { [[1.02, -5.33, .2, .038, 0x232427, 0xc9a24a], [1.02, -5.435, .26, .043, 0xa9a69b, 0x3b7a4b], [1.02, -5.545, .29, .045, 0x1b1c1f, 0xc4231a], [1.02, -5.65, .24, .04, 0x3a3c41, 0xe9e6dc]].forEach(a => tele(...a));
     for (const d of [-1, 1]) bloco(.003, .005, .41, 1.02 + d * .049, y + .125, -5.49, 0xf4f0e4); for (const z of [-5.284, -5.696]) bloco(.101, .005, .003, 1.02, y + .125, z, 0xf4f0e4); });
     papeis.por("vendido", .105, 1.024, y + .1, -5.279, .05, .06, 0, .01);
@@ -150,7 +151,7 @@ export function montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido,
 
   // ---------- espelho convexo no teto, no fim do corredor: mostra a loja inteira ----------
   const R = .34, lente = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, 0, .54).rotateX(meia).translate(0, 0, -R * Math.cos(.54)), new THREE.MeshBasicMaterial({ color: 0xdfe3e6 }));
-  const esp = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(.54), .011, 10, 48), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .5 })), costas = new THREE.Mesh(new THREE.CylinderGeometry(R * Math.sin(.54), .06, .05, 32).rotateX(-meia).translate(0, 0, -.026), aro.material);
+  const esp = new THREE.Group(), aro = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(.54), .011, 10, 48), new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .5 })), costas = new THREE.Mesh(new THREE.CylinderGeometry(R * Math.sin(.54), .06, .05, 32).rotateX(-meia).translate(0, 0, -.026), gastar(new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: .6 }), { caixa: false, risco: .2, sujo: .3, pe: 0 }));
   esp.add(lente, aro, costas); esp.position.set(.6, ALT - .215, -5.28); esp.lookAt(.75, 1.05, -1.4); esp.userData.nome = "espelho"; cena.add(esp); haste([.6, ALT - .002, -5.37], [.6, ALT - .13, -5.36], .008, 0x55585d);
   NO_ALTO.push(new THREE.Box3(new THREE.Vector3(.4, ALT - .42, -5.4), new THREE.Vector3(.8, ALT, -5.2)));
   // o reflexo é fotografado uma vez, quando tudo já está no lugar

@@ -45,6 +45,8 @@ import { falante, visitaDe } from "./papo.js";
 import { mercado } from "./demanda.js";
 import { criarFregueses } from "./fregueses.js";
 import { criarLuzDaLoja, TOM as LUZ_DA_LOJA } from "./luz-loja.js";
+import { gastar, vidroUsado } from "./materiais-loja.js";
+import { montarUsoDaLoja, texTapete, ventar, ventarNoren } from "./loja-uso.js";
 import { receberOnline } from "./oficina.js";
 import { montarTelaBancada, noticiasOnline } from "./bancada.js";
 import { atualizarPedidosOnline, abertos as pedidosAbertos, combina, textoDo as textoDoPedido } from "./compradores.js";
@@ -52,7 +54,7 @@ import { montarTelaFotos, buscarNoLaboratorio, noMural, legendaDe } from "./reve
 import { temRolo, acharRolo, PISTA as PISTA_ROLO } from "./rolo-achado.js";
 import { NOTAS, defeitoDe, serve, lenteFixa } from "./achados.js";
 import { tempoDe, eventosDe, LUGARES as LUGARES_PASSEIO, CASA as ESTACAO_CASA, LOJA as ESTACAO_LOJA, TEMPLO, duracao } from "./passeios/calendario.js";
-import { TARDE, hora, testesDe, testesFeitos, anotarTeste, pistasDe, aVista, daTempo, fechou } from "./inspecao.js";
+import { TARDE, ABRE, hora, testesDe, testesFeitos, anotarTeste, pistasDe, aVista, daTempo, fechou } from "./inspecao.js";
 
 const LARG = 4.8, FUNDO = 7, ALT = 2.3, XE = -LARG / 2, XD = LARG / 2;
 const OLHO = 1.6, OLHO_AGACHADO = .85, RAIO = 0.2;
@@ -239,8 +241,11 @@ const M = {
   fundoArmario: new THREE.MeshStandardMaterial({ map: texFundoArmario(), color: 0xb4b6ba, roughness: .8 }),
   luz: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 2.6 }),
   ledArmario: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf8fbff, emissiveIntensity: 2.2 }),
-  tapeteVerde: new THREE.MeshStandardMaterial({ color: 0x2f6b4a, roughness: .8 }),
+  tapeteVerde: new THREE.MeshStandardMaterial({ map: texTapete(), roughness: .8 }),
 };
+// cinquenta anos de uso (materiais-loja.js): veio e canto gasto na madeira, risco no metal, encardido no plástico, dedo no vidro
+gastar(M.madeira, { veio: 1, risco: .12, sujo: .2, mao: .5, raspa: 0xe6cfa4, canto: .5 }); gastar(M.aluminio, { risco: .3, raspa: 0xf2f4f6, canto: .3, brilho: .45, mao: .16 }); gastar(M.cinza, { risco: .16, raspa: 0xc9ccd0, pe: .5 });
+gastar(M.preto, { caixa: false, risco: .1, sujo: .12, pe: 0 }); gastar(M.branco, { risco: .06, raspa: 0xcfcabd, sujo: .22 }); vidroUsado(M.vidro); gastar(M.fundoArmario, { risco: .05, sujo: .3, raspa: 0x4a4d52, canto: 0, pe: 0, metros: .9 });
 
 const geoCaixa = new THREE.BoxGeometry(1, 1, 1);
 const raiz = cena;
@@ -270,6 +275,8 @@ const PECAS = {
   borda: { geo: new THREE.BoxGeometry(1, 1, 1), mat: new THREE.MeshStandardMaterial({ roughness: .12, emissive: 0x9fd8c4, emissiveIntensity: .28 }), sombra: false }, // canto do vidro, esverdeado
 };
 const CAIXINHAS = ["caixinha", "caixinhaB", "caixinhaC", "caixinhaD"];
+gastar(PECAS.liso.mat, { risco: .12, raspa: 0xd9d6cf, canto: .3 }); gastar(PECAS.metal.mat, { risco: .3, raspa: 0xf4f5f6, canto: .4, brilho: .45 }); gastar(PECAS.papelao.mat, { risco: .05, sujo: .3, raspa: 0xe2c79c, canto: .45, pe: .35 });
+gastar(PECAS.tubo.mat, { risco: .1, caixa: false }); gastar(PECAS.caixote.mat, { risco: .16, sujo: .3, raspa: 0xfff3cf, canto: .28, pe: .4 }); for (const k of ["caixinha", "caixinhaB", "caixinhaC", "caixinhaD"]) gastar(PECAS[k].mat, { risco: .06, sujo: .24, raspa: 0xf3efe4, canto: .7, pe: 0 });
 Object.defineProperties(PECAS, Object.getOwnPropertyDescriptors(PECAS_VISUAIS)); // o desenho das câmeras e lentes (provisorias.js)
 const INVISIVEIS = ["corpo", "topo", "lente", "vidroLente"]; // caixas simples: só para a mira e para medir
 const inst = Object.fromEntries(Object.keys(PECAS).map(k => [k, []]));
@@ -506,6 +513,7 @@ function filaCaixotes(cx, cz, comp, giro) {
 // (cx, cz): centro no chão; giro: para onde a frente de vidro aponta (0 = +z); larg: largura da frente.
 // estoque: de que seção vêm as câmeras (veja LUGARES em estoque.js); cameras: fração da fileira que é câmera.
 // remarcadas: prateleiras em que o Mori-san já trocou as etiquetas (papel limão; o preço em si não muda).
+const TUBOS = []; // os tubos de luz em pé dos armários, para os soquetes (loja-uso.js)
 const PE_ARMARIO = .4; // base fechada: a prateleira mais baixa fica nesta altura, para não precisar buscar peça no chão
 const SINAIS = criarSinais(cena, FONTE); // faixas e placas das áreas de cada marca (marcas.js)
 // Que marca fica em cada pedaço de prateleira: lista de [{ x0, x1, zona }] por prateleira. Armário largo tem duas colunas.
@@ -548,6 +556,7 @@ function armario(cx, cz, giro, larg, { alt = 1.95, prof = .45, prat = alt > 1.9 
     caixa(.035, alt, .035, sx * (larg / 2 - .018), alt / 2, zf - .018, M.aluminio, false, g);
     caixa(.016, altV - .02, prof - .05, sx * (larg / 2 - .012), pe + altV / 2 - .01, -.005, M.vidro, false, g);
     caixa(.02, altV - .06, .02, sx * (larg / 2 - .05), pe + (altV - .06) / 2 + .01, zf - .034, M.ledArmario, false, g); // tubo de luz em pé, junto do montante
+    TUBOS.push({ m: base.clone().multiply(mat(sx * (larg / 2 - .05), pe + (altV - .06) / 2 + .01, zf - .034)), c: altV - .06 });
   }
   // portas de correr de vidro, com o perfil de madeira no meio, já gasto na altura da mão, e a fechadura
   plano(larg - .04, altV - .02, M.vidro, 0, pe + (altV - .02) / 2, zf, 0, 0, g);
@@ -704,7 +713,7 @@ filaCaixotes(-.2, -FUNDO + .45 + .23, 1.08, 0);
 filaCaixotes(-1.36, -.465 - .23, 1.08, Math.PI);
 // O que se juntou em cinquenta anos: estante de revistas, tripés, acessórios pendurados, balcão cheio, avisos e o piso (loja-vida.js).
 const PAPELADA = criarPapeis(cena), LIVROS = criarLivros(cena);
-const espelhoDaLoja = montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido, papeis: PAPELADA, livros: LIVROS, CAIXINHAS, CORES_CAIXINHA, CORES_CAIXOTE, XE, XD, FUNDO, ALT, NO_ALTO });
+const espelhoDaLoja = montarVidaDaLoja({ cena, peca, junto, mat, caixa, plano, solido, papeis: PAPELADA, lente: (b, r, c, claro) => { const v = lenteVisual(null, claro, r, c); peca(v.k, b, 0, c / 2, 0, r, r, c, v.cor, -1, [-Math.PI / 2, 0, 0]); }, livros: LIVROS, CAIXINHAS, CORES_CAIXINHA, CORES_CAIXOTE, XE, XD, FUNDO, ALT, NO_ALTO });
 PAPELADA.fechar(); LIVROS.fechar();
 quadro(placa(["MORI", ["正規販売店", .5]], { w: 256, h: 160, fundo: "#f5d21a", cor: "#111" }), .34, .2, XD - .51, 1.75, -2.45, -Math.PI / 2);
 
@@ -744,16 +753,12 @@ quadro(placa(["MORI", ["正規販売店", .5]], { w: 256, h: 160, fundo: "#f5d21
   for (let x = x0 + .04; ;) { const w = rnd(.12, .22), h = rnd(.12, .24); if (x + w > XD - .03) break; peca("caixinha", mat(x + w / 2, 1.961, -FUNDO + .16, rnd(-.05, .05)), 0, h / 2, 0, w, h, .24, sorteia(CORES_CAIXINHA)); x += w + rnd(.02, .06); }
 }
 
-// Teto: lâmpadas fluorescentes sem calha, ar-condicionado de teto e detector de fumaça.
+// Teto: lâmpadas fluorescentes sem calha, e detector de fumaça (o ar-condicionado está em loja-uso.js).
 {
   const geoTubo = new THREE.CylinderGeometry(.015, .015, 1.16, 14).rotateX(Math.PI / 2), tubos = [[-1.2, -1.1], [.9, -1.1], [-1.2, -3.4], [.9, -3.4], [-1.2, -5.7], [.9, -5.7], [-.3, -6.2], [1.7, -3.5]];
   for (const [x, z] of tubos) {
     caixa(.07, .04, 1.24, x, ALT - .02, z, M.branco, false); // calha, abas do refletor, dois tubos e os soquetes
     for (const s of [-1, 1]) { caixa(.062, .004, 1.22, x + s * .062, ALT - .03, z, M.branco, false).rotation.z = s * .42; const t = new THREE.Mesh(geoTubo, M.luz); t.position.set(x + s * .034, ALT - .056, z); cena.add(t); for (const e of [-1, 1]) caixa(.022, .036, .02, x + s * .034, ALT - .054, z + e * .59, M.cinza, false); }
-  }
-  for (const [x, z] of [[.7, -2.2], [-1.2, -6.0]]) {
-    caixa(.62, .16, .62, x, ALT - .08, z, M.branco); NO_ALTO.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, ALT - .08, z), new THREE.Vector3(.64, .18, .64)));
-    plano(.36, .36, matTex(texGrade, .05), x, ALT - .161, z, 0, Math.PI / 2);
   }
   for (const [x, z] of [[-.4, -1.0], [1.4, -4.6]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .035, 20), M.branco); d.position.set(x, ALT - .018, z); cena.add(d); }
   // A luz dos tubos vem gravada (luz-loja.js). Ao vivo ficam três lâmpadas com metade da luz direta do teto, para a sombra nítida embaixo das peças.
@@ -766,10 +771,18 @@ quadro(placa(["MORI", ["正規販売店", .5]], { w: 256, h: 160, fundo: "#f5d21
   cena.add(new THREE.HemisphereLight(0xf4f7ff, 0x5a564e, 1.05));
 }
 
+// Acabamento: o que envelhece, o que se mexe e o que muda por causa de quem joga (loja-uso.js). As câmeras que você vendeu ao Mori-san
+// em visitas passadas esperam a revisão na cômoda atrás do balcão; são só para ver.
+const deQuem = gerador(SAVE.semente ^ 0x5eed);
+const USO = montarUsoDaLoja({ cena, M, peca, junto, mat, caixa, plano, tubosDeLuz: TUBOS, XE, XD, FUNDO, ALT, NO_ALTO, texGrade, minutosDoDia: ABRE + SAVE.minutos, vendidas: (SAVE.naLoja || []).filter(v => v.visita < SAVE.visitas && v.visita > SAVE.visitas - 4 && FICHAS[v.id]).map(v => ({
+  nome: nomeCamera(FICHAS[v.id]), monta: (base) => montarCamera(peca, base, formaDe(FICHAS[v.id]), { camera: FICHAS[v.id] }, nItem++, deQuem) })) });
+
+if (SAVE.conversa?.fotoDaLoja) USO.pendurarFoto().then(() => atualizarSombras()); // a foto de 1974 já está no prego
+
 // Bandeirinhas de vários países atravessando a loja logo abaixo do teto.
 {
   const paises = ["uk", "fr", "de", "it", "se", "ca", "us", "jp", "ch", "br"];
-  const texs = Object.fromEntries(paises.map(p => [p, matTex(bandeira(p), .2)]));
+  const texs = Object.fromEntries(paises.map(p => [p, ventar(matTex(bandeira(p), .2))]));
   // dois varais atravessam a loja e dois seguem os corredores; na entrada não há, para se ver a loja inteira da porta
   const varais = [[XE + .5, -2.9, XD - .5, -2.6], [XE + .5, -5.4, .8, -5.5], [-1.1, -.55, -1.1, -5.6], [1.02, -1.75, 1.02, -5.1]];
   let k = 0;
@@ -794,6 +807,9 @@ sombrear({ LARG, FUNDO, ALT, chao: chaoLoja, forro: forroLoja, volumes: [...VOLU
   [paredeF, LARG, ALT, (u, v) => [XE + u * LARG, v * ALT, -FUNDO + .004], [0, 0, 1]],
 ] });
 
+// parede, forro e piso: encardido perto do chão e das mãos (depois de sombrear, que troca o material de cada um)
+for (const m of [paredeE, paredeD, paredeF]) gastar(m.material, { caixa: false, risco: .02, sujo: .2, pe: .4, mao: .1, metros: 1.1 });
+gastar(forroLoja.material, { caixa: false, risco: 0, sujo: .2, pe: 0, metros: 1.4 }); gastar(chaoLoja.material, { caixa: false, risco: .05, sujo: .2, pe: 0, brilho: .5, metros: 1.6 }); ventarNoren(cena);
 montarInstancias();
 montarEtiquetas();
 luzLoja = criarLuzDaLoja(cena);
@@ -804,7 +820,9 @@ luzLoja.pronto.then(tem => { // sem a gravação, a loja fica com as lâmpadas e
 SINAIS.montar();
 // o que você já comprou nesta visita não volta para a prateleira quando a página recarrega
 const LEVADAS = new Set(SAVE.levadas);
-{ const ids = Object.keys(ITENS).filter(id => LEVADAS.has(ITENS[id].n)).map(Number); if (ids.length) { esconderItens(ids); for (const id of ids) delete ITENS[id]; } }
+const vagaDoDestaque = (est) => { const v = VAGAS.destaques[DESTAQUES.indexOf(est)]; return v && mat(v.x, v.y, v.z, v.giro); };
+const marcarCompra = (est) => USO.comprada(est.base || vagaDoDestaque(est), ETIQUETAS.find(t => t.est.n === est.n)); // carimbo na etiqueta e marca limpa no pó
+{ const ids = Object.keys(ITENS).filter(id => LEVADAS.has(ITENS[id].n)).map(Number); for (const id of ids) marcarCompra(ITENS[id]); if (ids.length) { esconderItens(ids); for (const id of ids) delete ITENS[id]; } }
 for (const est of [...Object.values(ITENS), ...DESTAQUES]) aplicarCombinado(SAVE, est); // preços já combinados nesta visita
 atualizarSombras();
 
@@ -964,6 +982,7 @@ DESTAQUES.forEach((est, i) => {
   const v = VAGAS.destaques[i]; if (!v) return;
   if (!LEVADAS.has(est.n)) { porModelo(est, COM_MODELO.get(est.camera.id), v); return; }
   // já comprado: a vaga fica vazia, sem as peças provisórias que o modelo cobria
+  marcarCompra(est);
   v.livre = false; esconderItens(v.ids); for (const id of v.ids) delete ITENS[id];
 });
 // no resto da loja, toda câmera sorteada que já tem modelo 3D aparece com ele no lugar do provisório
@@ -1299,7 +1318,7 @@ function pagar(troca = []) {
   const conta = contaTroca(troca, t);
   if (conta.pagar > SAVE.dinheiro) { avisar(`Faltam ${ieneFmt(conta.pagar - SAVE.dinheiro)}. Aperte Tab e devolva alguma peça.`, 4500); return; }
   const rolos = [];
-  for (const x of sacola) { const r = acharRolo(SAVE, x.est, x.nome, testesFeitos(SAVE, x.est).includes("abrir")); if (r) rolos.push(x.nome); SAVE.compras.push({ ...registro(x.est, SAVE.visitas, [...testesFeitos(SAVE, x.est)]), nome: x.nome, inspecionado: false }); SAVE.levadas.push(x.est.n); cena.remove(x.p); }
+  for (const x of sacola) { const r = acharRolo(SAVE, x.est, x.nome, testesFeitos(SAVE, x.est).includes("abrir")); if (r) rolos.push(x.nome); SAVE.compras.push({ ...registro(x.est, SAVE.visitas, [...testesFeitos(SAVE, x.est)]), nome: x.nome, inspecionado: false }); SAVE.levadas.push(x.est.n); cena.remove(x.p); marcarCompra(x.est); } atualizarSombras();
   if (troca.length) entregarNaTroca(SAVE, troca, t);
   SAVE.dinheiro += conta.troco - conta.pagar; SAVE.gasto += t;
   const n = sacola.length; sacola.length = 0; vendedor.gesto("aceno"); tocar("arigatou-gozaimashita", vendedor);
@@ -1465,6 +1484,8 @@ function virarParaQuemFala(cam, dt) { // um pouco abaixo do rosto, para sobrar e
 }
 function andarVendedor(dt) {
   vendedor.andar(dt, camera); conversa.andar(dt);
+  if (USO.andar(dt, ABRE + SAVE.minutos) && camera.position.z < 0) { const q = USO.relogio, d = q.distanceTo(camera.position); if (d < 3.2) dispatchEvent(new CustomEvent("som:efeito", { detail: { nome: "tique", vol: .5 * (1 - d / 3.2) ** 2, lado: .4 } })); }
+  if (SAVE.conversa?.fotoDaLoja && !USO.temFoto() && !conversa.aberta()) USO.pendurarFoto().then(atualizarSombras); // a foto de 1974 no prego vazio
   vendedor.apressar(fechou(SAVE));
   if (conversa.aberta()) virarParaQuemFala(camera, dt); else if (!cumprimentou && !segurando && (controles.isLocked || arrasto) && camera.position.distanceTo(vendedor.rosto) < 3) {
     cumprimentou = true; vendedor.gesto("tchau"); tocar("irasshaimase", vendedor); avisar(`${VENDEDOR}:「いらっしゃいませ!」 Precisando, é só chamar.`, 4000);
