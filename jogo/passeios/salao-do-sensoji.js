@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import * as B from "./base.js";
 import { PISO, LARG, FRENTE } from "./sensoji.js";
+import { vestir } from "../materiais-templo.js";
 
 const PI = Math.PI, TETO = PISO + 7.3, DIVISA = -31.6;
 
@@ -47,9 +48,9 @@ function pintarTennin(rnd, espelha) {
 
 // K: { cena, L, T, M, tinta, luzente, noite, rnd }. Devolve quem atende e o que não se atravessa.
 export function montarSalao({ cena, T, M, tinta, luzente, noite, rnd, mGavetas, mCortina, placa }) {
-  const atende = [], sorte = [], tijolo = B.textura(B.tela(512, 512, (g) => { g.fillStyle = "#23282a"; g.fillRect(0, 0, 512, 512); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const v = rnd(-9, 9); g.fillStyle = `rgb(${78 + v},${86 + v},${88 + v})`; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 14); } }), true);
+  const atende = [], sorte = [], tijolo = B.textura(B.tela(512, 512, (g) => { g.fillStyle = "#4a4c4a"; g.fillRect(0, 0, 512, 512); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const v = rnd(-9, 9); g.fillStyle = `rgb(${122 + v},${124 + v},${120 + v})`; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 14); } }), true);
   const proprio = (map, forca, r = .7) => new THREE.MeshStandardMaterial({ map, roughness: r, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: forca }), mPiso = new THREE.MeshStandardMaterial({ map: tijolo, roughness: .32, metalness: .1 }), brilho = noite ? .55 : .4;
-  const mMad = tinta(0x7a4a2c, .7), mMadE = tinta(0x3a2418, .75), mOuro = B.mat(0xd9a441, .32, .7, { emissive: 0xa8691c, emissiveIntensity: .45 }), mLuz = luzente(0xffe2ad, noite ? 2 : 1.7), mVela = luzente(0xffc070, 3);
+  const mMad = vestir(B.mat(0x7a4a2c, .7), "tabua"), mMadE = vestir(B.mat(0x3a2418, .75), "laca"), mOuro = B.mat(0xd9a441, .32, .7, { emissive: 0xa8691c, emissiveIntensity: .45 }), mLuz = luzente(0xffe2ad, noite ? 2 : 1.7), mVela = luzente(0xffc070, 3);
   T.bloco(0, PISO, (FRENTE - 34) / 2, LARG - .3, .025, 13.4, mPiso, { metros: 3 });
 
   // ---------- teto em quadros, com as três pinturas ----------

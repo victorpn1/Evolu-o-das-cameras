@@ -387,6 +387,58 @@ def s_gagaku():
     solto("gagaku", sala(x * np.minimum(1, np.minimum(t / 1.5, (dura - t) / 2.5)), 2.2, .45, 4000), .75)
 
 
+def f_sutra():
+    """Monges recitando no salão: seis vozes graves quase na mesma nota, sílaba por sílaba, e o peixe de madeira (mokugyo) no passo. Sem palavras de verdade."""
+    n, passo = 22 * SR, .4
+    t, x = np.arange(n) / SR, np.zeros(n)
+    vogais = {"a": (720, 1180, 2500), "o": (430, 820, 2400), "u": (330, 1150, 2250), "e": (460, 1750, 2450), "i": (290, 2050, 2800), "n": (250, 1000, 2200)}
+    fala = [list(vogais)[int(i)] for i in np.random.default_rng(8).choice(6, 50, p=[.24, .24, .16, .12, .1, .14])]  # 50 sílabas em 20 s: o laço fecha certo
+    for v in range(6):
+        nota = 104 * (1, 1.004, .996, 1.008, .75, 1.002)[v]
+        cai = 1 + .012 * np.sin(2 * np.pi * t / 20 * (1 + v % 3) + v) + .004 * np.sin(2 * np.pi * (4.6 + v * .13) * t)
+        fase, y = 2 * np.pi * np.cumsum(nota * cai) / SR, np.zeros(n)
+        alvo = np.repeat([vogais[fala[i % 50]] for i in range(56)], int(passo * SR), axis=0)[:n]
+        liso = np.ones(2200) / 2200
+        alvo = np.stack([fftconvolve(np.pad(alvo[:, k], (1100, 1099), "edge"), liso, "valid")[:n] for k in range(3)], 1)
+        for h in range(1, 30):
+            hz = nota * h
+            y += sum(g / (1 + ((hz - alvo[:, k]) / (70 + 25 * k)) ** 2) for k, g in enumerate((1, .5, .2))) / h ** .55 * np.sin(h * fase + v * h)
+        quando = (t + sorte.uniform(0, .03)) % passo / passo
+        x += y * (.45 + .55 * np.minimum(1, quando / .16) * np.minimum(1, (1 - quando) / .22)) * sorte.uniform(.7, 1)
+    b = seg(.3)
+    toque = sum(a * np.sin(2 * np.pi * hz * b) * np.exp(-b / d) for hz, a, d in ((196, 1, .06), (402, .5, .035), (815, .16, .012)))
+    x = x / np.abs(x).max() + montar(22, [(i * passo * 2 + .01, toque * .5) for i in range(27)])
+    laco("sutra", passa(sala(x, 2.6, .7, 2200)[:n], "low", 2600, 1), -25)
+
+
+def moeda(k, f=1):
+    return f * sino([(3150 * k, 1, .05), (5120 * k, .8, .035), (7430 * k, .55, .02), (9900 * k, .3, .012)], .4, .0005)
+
+
+def s_moedas():
+    """Moedas que batem nas ripas da caixa de ofertas e caem lá no fundo."""
+    b = seg(.12)
+    ripa = lambda hz: sum(a * np.sin(2 * np.pi * hz * m * b) * np.exp(-b / d) for m, a, d in ((1, 1, .025), (2.3, .5, .012), (4.1, .2, .006)))
+    for q, ev in enumerate((((.02, 1), (.11, .7), (.2, .5), (.24, .35), (.47, .3)), ((.02, .9), (.06, .7), (.17, .8), (.26, .5), (.3, .4), (.39, .45), (.62, .25)))):
+        som = [(t, moeda(sorte.uniform(.86, 1.16), f)) for t, f in ev] + [(t, ripa(sorte.uniform(330, 520)) * f * .8) for t, f in ev]
+        solto(f"moedas-{q + 1}", sala(montar(.9, som), .7, .25, 3500), .7)
+
+
+def s_gota():
+    """Um pingo da concha na pedra molhada."""
+    t = seg(.12)
+    p = lambda hz, f: f * np.sin(2 * np.pi * (hz * t + hz * 2.6 * t ** 2)) * np.exp(-t / .018)
+    solto("gota", sala(montar(.35, [(.01, p(1250, 1)), (.055, p(1900, .35))]), .4, .2), .5)
+
+
+def s_acender():
+    """Riscar o fósforo e a ponta do incenso pegar fogo."""
+    t = seg(1.6)
+    risca = passa(ruido(1.6), "band", [2200, 9000]) * (np.exp(-((t - .1) / .05) ** 2) + .9 * np.exp(-np.abs(t - .3) / .13) * (t > .2))
+    chama = passa(ruido(1.6), "band", [180, 1400]) * np.exp(-((t - .55) / .3) ** 2) * 1.4
+    solto("acender", sala(risca + chama, .3, .1), .55)
+
+
 TODOS = {n: f for n, f in list(globals().items()) if n[:2] in ("f_", "s_")}
 DE_GRAVACAO = {"f_cidade", "f_folhas", "f_passaros", "f_cigarras", "f_agua", "f_chuva", "f_ondas", "s_ferramentas", "s_passos", "s_semaforo"}
 

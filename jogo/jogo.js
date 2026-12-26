@@ -1649,7 +1649,7 @@ async function viajarParaTemplo(hora = casa ? "noite" : SAVE.minutos ? "tarde" :
   await carga.abrir({ melodia, de: naFita(aPe ? "casa" : "estacao"), para: naFita("templo"), texto: TEMPLO.nome, detalhe: `${TEMPLO.jp} · ${aPe ? `${TEMPLO.aPe} minutos a pé` : `${TEMPLO.min} minutos de trem`}` });
   try {
     const m = await modulo; if (casa) { voltarDaCasa(); entrada.style.display = "none"; } painel.classList.remove("ver"); painelSacola.classList.remove("ver");
-    casa = montarTemplo({ renderer, dia: SAVE.dia, hora, de, papo: papoDoTemplo, conversando: () => conversa.aberta(), papelNaMao: () => naMao(SAVE), nos: SAVE.nos }, m); controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null; dica.classList.remove("ver"); retomarCasa(false);
+    casa = montarTemplo({ renderer, dia: SAVE.dia, hora, de, papo: papoDoTemplo, conversando: () => conversa.aberta(), papelNaMao: () => naMao(SAVE), nos: SAVE.nos, boneDevolvido: !!SAVE.bone && SAVE.bone !== "mao", comBone: () => SAVE.bone === "mao" }, m); controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null; dica.classList.remove("ver"); retomarCasa(false);
     await aquecer(); setTimeout(() => { if (casa?.templo && !telaEmCasa()) avisar("O salão fica no alto da escada; a sorte se tira nos balcões. À esquerda há um jardim, e atrás do portão, a rua das lojas.", 7000); }, 900);
   } catch (e) { console.error(e); avisar("O caminho está fechado. Tente de novo.", 4000); if (casa?.templo) { casa.encerrar(); voltarDaCasa(); } }
   finally { await carga.fechar(); passando = false; }
@@ -1722,6 +1722,9 @@ function acaoNaCasa() {
   if (alvoCasa?.abre === "papo") { const p = casa.alguem(); if (p) conversarCom(p, papoDoTemplo); return; }
   if (alvoCasa?.abre === "rezar") { abrirTelaEmCasa(oracao); return; }
   if (alvoCasa?.abre === "sorte" || alvoCasa?.abre === "varal") { abrirTelaEmCasa(omikuji, alvoCasa.abre === "sorte" ? "tirar" : "amarrar", alvoCasa.ponto); return; }
+  if (alvoCasa?.abre === "incenso") { const n = casa.acender(); avisar(n === 1 ? "Você acendeu um incenso. A fumaça sobe devagar e ele fica aqui, queimando com os dos outros." : "Mais um incenso aceso.", 5000); return; }
+  if (alvoCasa?.abre === "bone") { SAVE.bone = "mao"; salvar(SAVE); casa.pegarBone(); avisar("Um boné amarelo de escola. O dono não deve estar longe; o balcão de amuletos, no salão, guarda o que se perde.", 7000); return; }
+  if (alvoCasa?.abre === "entregarBone") { SAVE.bone = SAVE.dia; salvar(SAVE); avisar("“Ah, o menino do bolinho! A avó dele telefonou agora há pouco. Obrigada por trazer.”", 7000); return; }
   if (alvoCasa?.abre === "saidaDoTemplo") { sairDoTemplo(); return; }
   if (alvoCasa?.abre === "tecnico") { abrirBalcao(true); return; }
   if (alvoCasa?.abre === "saida") { sairDaTecnica(); return; }
