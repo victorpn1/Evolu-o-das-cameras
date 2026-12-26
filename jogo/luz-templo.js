@@ -8,7 +8,7 @@
 import * as THREE from "three";
 
 // [canto de baixo, canto de cima, distância entre pontos], em metros
-export const CAIXAS = { patio: [[-60, .3, -113], [77.7, 12.2, 101.2], .85], salao: [[-18.24, 3.2, -35.8], [18.24, 10.8, -16.42], .38], portao: [[-15.96, .2, 45.4], [15.96, 7.8, 63.64], .38] };
+export const CAIXAS = { patio: [[-144, .3, -113], [86.9, 12.2, 157.8], .95], salao: [[-18.24, 3.2, -35.8], [18.24, 10.8, -16.42], .38], portao: [[-15.96, .2, 45.4], [15.96, 7.8, 63.64], .38] };
 const base = new URL("./luz/", import.meta.url).href;
 async function volume(nome, info) {
   const im = await createImageBitmap(await (await fetch(`${base}templo-${nome}.webp`)).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }), c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);

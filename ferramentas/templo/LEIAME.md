@@ -20,7 +20,7 @@ Por que caixas de pontos, e não uma imagem por peça como na casa: o templo tem
 `nio.mjs` prepara os dois modelos do museu (espelha, reduz, pinta) e grava `jogo/modelos/rua/nio-a.glb` e `nio-un.glb`. Uso: `node nio.mjs <pasta com a/ e un/ baixados> <pasta de saída>`. Fonte e licença em `jogo/modelos/rua/CREDITOS.md`.
 
 ## Estátuas esculpidas em código
-`esculpir.mjs` faz os dois Budas (Nison-butsu), o trono de lótus, o Danjūrō em "Shibaraku" e os Jizō: soma volumes macios, tira a superfície, reduz e pinta a pátina. Uso, numa pasta com `meshoptimizer` e `@gltf-transform` instalados (os mesmos de `nio.mjs`): `node esculpir.mjs <pasta de saída> [nome ...]`; copie os .glb para `jogo/modelos/rua/`.
+`esculpir.mjs` faz os dois Budas (Nison-butsu), o trono de lótus, o Danjūrō em "Shibaraku", os Jizō, as quatro figuras do Kaminarimon (raijin, fujin, tenryu, kinryu) e a senhora de bronze do oeste: soma volumes macios, tira a superfície, reduz e pinta a pátina. Uso, numa pasta com `meshoptimizer` e `@gltf-transform` instalados (os mesmos de `nio.mjs`): `node esculpir.mjs <pasta de saída> [nome ...]`; copie os .glb para `jogo/modelos/rua/`.
 
 ## Volta do templo
 `jogo/passeios/volta-do-sensoji.js` tem tudo o que fica atrás do salão e a leste do portão, com as medidas da planta. A caixa `patio` da luz gravada cobre também essas áreas: mudou prédio, muro ou pedestal ali, grave o pátio de novo.

@@ -2,7 +2,7 @@
 // Tudo o que é folha sai num desenho só. A luz vem macia, como se a folhagem fosse redonda, e não carta por carta.
 //
 //   const F = criarFolhagem(cena, { neve, est, rnd, corpo })     corpo: (geometria, matriz) => põe o miolo na cena
-//   F.sebe(x, y, z, larg, alt, fundo); F.moita(x, y, z, r, achata); F.fechar();
+//   F.sebe(x, y, z, larg, alt, fundo, giro); F.moita(x, y, z, r, achata); F.fechar();
 import * as THREE from "three";
 import * as B from "./base.js";
 
@@ -18,10 +18,11 @@ export function criarFolhagem(cena, { neve = false, est = 1, rnd, corpo }) {
   const torta = (g, f) => { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)], k = Math.sin(x * 3.1 + z * 2.3) * .5 + Math.sin(x * 7.3 - z * 5.1 + y * 4) * .5; a.setXYZ(i, x * (1 + k * f), y * (1 + k * f * .5), z * (1 + k * f)); } g.computeVertexNormals(); return g; };
   return {
     // o alto e os quatro lados; embaixo, menos folha e mais sombra, como fica quando se poda
-    sebe(x, y, z, w, h, d) {
-      const nx = Math.max(1, Math.round(w / .5)), nz = Math.max(1, Math.round(d / .5)), g = new THREE.BoxGeometry(w - .16, h - .06, d - .16, nx, 2, nz), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i) + x, Z = a.getZ(i) + z, k = Math.sin(X * 2.1 + Z * 1.7) * .035 + Math.sin(X * 5.7 - Z * 4.3) * .025; a.setXYZ(i, a.getX(i) + (d > w ? k : 0), a.getY(i) + (a.getY(i) > 0 ? k * .8 : 0), a.getZ(i) + (w >= d ? k : 0)); } g.computeVertexNormals(); corpo(g, B.matriz(x, y + h / 2 - .03, z));
+    sebe(x, y, z, w, h, d, giro = 0) {
+      const co = Math.cos(giro), si = Math.sin(giro);
+      const nx = Math.max(1, Math.round(w / .5)), nz = Math.max(1, Math.round(d / .5)), g = new THREE.BoxGeometry(w - .16, h - .06, d - .16, nx, 2, nz), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i) + x, Z = a.getZ(i) + z, k = Math.sin(X * 2.1 + Z * 1.7) * .035 + Math.sin(X * 5.7 - Z * 4.3) * .025; a.setXYZ(i, a.getX(i) + (d > w ? k : 0), a.getY(i) + (a.getY(i) > 0 ? k * .8 : 0), a.getZ(i) + (w >= d ? k : 0)); } g.computeVertexNormals(); corpo(g, B.matriz(x, y + h / 2 - .03, z, 0, giro, 0));
       const faces = [[w * d, () => [rnd(-w / 2, w / 2), h, rnd(-d / 2, d / 2), 0, 1, 0]], [w * h, () => [rnd(-w / 2, w / 2), Math.sqrt(rnd(0, 1)) * h, d / 2, 0, .2, 1]], [w * h, () => [rnd(-w / 2, w / 2), Math.sqrt(rnd(0, 1)) * h, -d / 2, 0, .2, -1]], [d * h, () => [w / 2, Math.sqrt(rnd(0, 1)) * h, rnd(-d / 2, d / 2), 1, .2, 0]], [d * h, () => [-w / 2, Math.sqrt(rnd(0, 1)) * h, rnd(-d / 2, d / 2), -1, .2, 0]]];
-      for (const [area, f] of faces) for (let i = 0; i < area * 40; i++) { const [a, b, c, ...v] = f(); folha(x + a * .985, y + b - .03, z + c * .985, ...v, .3, .5 + .5 * b / h); }
+      for (const [area, f] of faces) for (let i = 0; i < area * 40; i++) { const [a, b, c, p, q, r] = f(); folha(x + (a * co + c * si) * .985, y + b - .03, z + (c * co - a * si) * .985, p * co + r * si, q, r * co - p * si, .3, .5 + .5 * b / h); }
     },
     moita(x, y, z, r, achata = .8, { miolo = true, tom = 1 } = {}) {
       if (miolo) corpo(torta(new THREE.IcosahedronGeometry(1, 1), .1), B.matriz(x, y, z, 0, x * 5, 0, r * .9, r * achata * .9, r * .9));

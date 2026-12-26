@@ -7,13 +7,13 @@
 import * as THREE from "three";
 import { matriz, tela, textura } from "./base.js";
 
-export const PISO = 3.06, LARG = 34.5, FRENTE = -21, FUNDO = -53, ALTO = PISO + 8.6; // salão: piso, largura, paredes da frente e de trás, beiral
+export const PISO = 3.06, LARG = 34.5, FRENTE = -21, FUNDO = -53.7, ALTO = PISO + 8.6; // salão: piso, largura, paredes da frente e de trás, beiral
 export const PLANTA = {
   salao: { x: 0, z: -36.5, w: 48.5, d: 43 }, portao: { x: 0, z: 54.4, w: 31.8, d: 18.6 }, pagode: { x: -57.5, z: 41.2 }, incensario: { x: .2, z: -.4 },
   fonte: { x: 9.35, z: 6.8, w: 10.3, d: 14 }, // a fonte onde se lavam as mãos (omizuya)
   barracas: [{ x: 10.1, z: 27.3, w: 9.8, d: 14.8 }, { x: -10.1, z: 27.3, w: 9.8, d: 14.6 }, { x: -9.6, z: 7.5, w: 8.4, d: 13.2 }], // papel da sorte, amuletos e incenso
   // Nakamise, a rua das lojas, e o portão Kaminarimon no fim dela. De verdade ela tem 250 m; aqui, uns 65.
-  nakamise: { z0: 72, passo: 3.5, lojas: 18, frente: 5.4, fundo: 4.3 }, kaminarimon: { x: 0, z: 146 },
+  nakamise: { z0: 72, passo: 3.5, lojas: 18, frente: 5.4, fundo: 4.3 }, kaminarimon: { x: 0, z: 152 },
   skytree: { x: 1305, z: 359, alto: 634 }, // do outro lado do rio
   casa: { x: -208.6, z: -24.6 }, // o apartamento do jogador, a oeste (vista3d.js)
   terreno: [-112, 84, -112, 82], // x0, x1, z0, z1: dentro disto só há templo
@@ -114,7 +114,7 @@ export function construir(L, M, { fino = true, porFora = false, zona = () => {} 
 
   // ---------- salão principal (Kannon-dō) ----------
   zona("salao");
-  { const { x, z, w, d } = PLANTA.salao, H = 17, meio = (FRENTE + FUNDO) / 2, F = FRENTE - FUNDO, zP = -18.1; // zP: a beira do piso, onde acaba a escadaria (templo.js)
+  { const { x, z, w, d } = PLANTA.salao, H = 17.74, meio = (FRENTE + FUNDO) / 2, F = FRENTE - FUNDO, zP = -18.1; // zP: a beira do piso, onde acaba a escadaria (templo.js)
     bloco(0, 0, (zP + FUNDO - 3) / 2, LARG + 5, PISO, zP - FUNDO + 3, M.pedra, { metros: 3 });
     for (const s of [-1, 1]) { bloco(s * LARG / 2, PISO, meio, .3, 8.4, F, M.branco); for (let i = 0; i <= 7; i++) bloco(s * (LARG / 2 + .05), PISO, FRENTE - i * F / 7, .55, 8.4, .5, M.verm); for (let i = 0; i < 7; i++) if (i % 2) bloco(s * (LARG / 2 + .2), PISO + 1.2, FRENTE - (i + .5) * F / 7, .12, 3, 2.8, M.grade); else bloco(s * (LARG / 2 + .2), PISO, FRENTE - (i + .5) * F / 7, .1, 4.6, 3.2, M.vermE); for (const [y, a] of [[.1, .4], [4.9, .4], [6.7, .35]]) bloco(s * (LARG / 2 + .06), PISO + y, meio, .5, a, F, M.verm); }
     bloco(0, PISO, FUNDO, LARG, 8.4, .3, M.vermE); for (let i = 0; i <= 7; i++) bloco((i / 7 - .5) * LARG, PISO, FUNDO - .1, .5, 8.4, .5, M.verm);
@@ -146,7 +146,7 @@ export function construir(L, M, { fino = true, porFora = false, zona = () => {} 
   if (fino) { zona("portao"); const { x, z } = PLANTA.kaminarimon;
     for (const s of [-1, 1]) { for (const a of [2.6, 5.5]) for (const b of [-2.3, 2.3]) { cilindro(x + s * a, 0, z + b, .34, .36, 6.2, M.verm, { lados: 18 }); cilindro(x + s * a, 0, z + b, .46, .5, .28, M.pedra, { lados: 18 }); }
       bloco(x + s * 4.05, 0, z, 2.9, .9, 4.6, M.pedra); bloco(x + s * 4.05, .9, z, 2.5, 4.6, .2, M.vermE); for (const t of [-1, 1]) { for (let i = 0; i < 9; i++) bloco(x + s * 4.05 + (i - 4) * .29, .9, z + t * 2.2, .08, 3.6, .08, M.verm); for (const y of [.9, 2.7, 4.5]) bloco(x + s * 4.05, y, z + t * 2.2, 2.6, .16, .14, M.verm); bloco(x + s * 4.05, 4.7, z + t * 2.2, 2.7, .8, .12, M.branco); }
-      cilindro(x + s * 4.05, .9, z + 1, .55, .7, 1.7, M.grade); cilindro(x + s * 4.05, 2.6, z + 1, .4, .6, 1, M.grade); por(new THREE.SphereGeometry(.36, 12, 10), M.grade, matriz(x + s * 4.05, 3.9, z + 1)); bloco(x + s * 5.75, 0, z, .3, 5.6, 4.4, M.vermE); }
+      bloco(x + s * 5.75, 0, z, .3, 5.6, 4.4, M.vermE); }
     for (const b of [-2.3, 2.3]) for (const [y, e] of [[5.5, .5], [6.3, .4]]) bloco(x, y, z + b, 12, e, .4, M.verm); for (const a of [-5.5, -2.6, 2.6, 5.5]) bloco(x + a, 5.6, z, .34, .45, 4.8, M.verm); bloco(x, 6.6, z, 12, .2, 5, M.vermE);
     forro(x, 7, z, 16.4, 9.6, 12.2, 5.2, .7, .7); aguas(x, 7, z, 16.4, 9.6, 4.7, { cume: 11.6, k: .4, bico: .7 }); }
 

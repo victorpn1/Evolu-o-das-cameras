@@ -80,7 +80,7 @@ Os dois guardiões Niō do portão Hōzōmon, em `ferramentas/templo/nio.mjs`: e
 | nio-un.glb | 1972.158.2 Guardian Figure: Nio, e639779b520a415d982d77e3823687d4 |
 
 ## Feitos para o jogo
-`bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `danjuro.glb`, `jizo-da-paz.glb` e `jizo-pequeno.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
+`bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `danjuro.glb`, `jizo-da-paz.glb`, `jizo-pequeno.glb`, `raijin.glb`, `fujin.glb` (Kaminarimon), `tenryu.glb`, `kinryu.glb` (os dragões do verso) e `senhora-de-bronze.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
 
 ## Texturas do Sensō-ji (Poly Haven, CC0 1.0, domínio público)
 

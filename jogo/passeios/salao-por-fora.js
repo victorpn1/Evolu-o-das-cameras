@@ -8,10 +8,10 @@ import * as B from "./base.js";
 import { PISO, LARG } from "./sensoji.js";
 
 const PI = Math.PI, { sin, cos, abs, min, max, hypot, round, atan2 } = Math;
-export const BORDA = LARG / 2 + 2.5, Z_FRENTE = -18.1, Z_FUNDO = -56; // a beira da varanda
+export const BORDA = LARG / 2 + 2.5, Z_FRENTE = -18.1, Z_FUNDO = -56.7; // a beira da varanda
 export const ESCADA = { z: -37, meia: 4.8, n: 18, passo: .3 }, ANEXO = { x: -(BORDA + 2.1), z: -24.6, w: 4.2, l: 7.4 };
 const PE = BORDA + .15 + ESCADA.n * ESCADA.passo; // onde a escada lateral chega ao chão
-const CERCA = { oeste: -26.1, leste: 24.4, frente: -16.5, fundo: Z_FUNDO - 2.6 };
+const CERCA = { oeste: -26.1, leste: 24.4, frente: -16.5, fundo: Z_FUNDO - 2.2 };
 
 const cubo = new THREE.BoxGeometry(1, 1, 1);
 // curva do telhado de cobre, de lado: s de -1 a 1
