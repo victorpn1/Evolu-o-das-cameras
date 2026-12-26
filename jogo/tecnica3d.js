@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { criarVendedor } from "./vendedor.js";
 import { miniatura } from "./casa.js";
 import { porObjetos, OFICINA } from "./objetos3d.js";
+import { porVidaDaOficina } from "./vida-oficina.js";
 import { mat, caixa, cano, torno, bola, cabo, placa, grupo, muro, pintar, madeira, juntar } from "./formas3d.js";
 
 const XE = -1.8, XD = 1.8, FUNDO = -4.3, TETO = 2.55;
@@ -22,7 +23,7 @@ const escrito = (w, h, fundo, linhas, cor = "#222", borda) => pintar(w, h, g => 
   for (const [t, e] of linhas) { const a = h * .84 * e / soma; g.font = `700 ${a * .74}px ${JP}`; g.fillText(t, w / 2, y + a / 2, w * .8); y += a; }
 });
 
-export function montarTecnica({ env, sombra = () => {} }) {
+export function montarTecnica({ env, sombra = () => {}, dia = 1 }) {
   const cena = new THREE.Scene(); cena.environment = env; cena.environmentIntensity = .3; cena.background = new THREE.Color(0x0d1220);
   const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, .03, 60);
   camera.position.set(.95, 1.6, -.5); camera.lookAt(.25, 1.25, -3);
@@ -135,8 +136,9 @@ export function montarTecnica({ env, sombra = () => {} }) {
 
   const tecnico = criarVendedor({ cena, lugar: TANAKA, cores: CORES, avental: ["修理", "TANAKA"], visual: "tecnico", tarefas: ["trabalha", "trabalha", "coca"], ve: 1.75 });
   peitoril.receiveShadow = true;
+  const maisObjetos = porVidaDaOficina({ cena, XE, XD, FUNDO, BALCAO, JAN, MAD, CLARA, ACO, PRETO, LATAO, dia }); // estante, fichas, revistas e as coisas da neta
   juntar(cena, [tecnico.no]); sombra();
-  const pronto = porObjetos(cena, sombra, OFICINA); // caixa registradora, telefone, rádio, microscópio, ferramentas, banco, planta…
+  const pronto = porObjetos(cena, sombra, [...OFICINA, ...maisObjetos]); // caixa registradora, telefone, rádio, microscópio, ferramentas, banco, planta…
 
   // ---------- o que dá para mirar e onde dá para pisar ----------
   const alvo = (w, h, d, x, y, z, abre) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false })); o.position.set(x, y, z); o.userData.abre = abre; cena.add(o); return o; };
@@ -144,7 +146,7 @@ export function montarTecnica({ env, sombra = () => {} }) {
   const alvos = [tecnico.caixa, alvo(lb, .35, B.z1 - B.z0, xb, B.alt + .02, zb, "tecnico"), alvo(lp, 2.1, .1, xp, 1.05, -.04, "saida")];
   const ray = new THREE.Raycaster(), CENTRO = new THREE.Vector2(); ray.far = 2.4;
   function mirar() { camera.updateMatrixWorld(); ray.setFromCamera(CENTRO, camera); const u = ray.intersectObjects(alvos)[0]?.object.userData; return u ? { abre: u.abre } : null; }
-  const RAIO = .2, solidos = [[XE, XD, FUNDO, B.z1], [XE, XE + .42, -1.63, -.47], [XD - .32, XD, -1.93, -.77], [JAN[0] - .05, JAN[1] + .05, -.35, 0]];
+  const RAIO = .2, solidos = [[XE, XD, FUNDO, B.z1], [XE, XE + .42, -2, -.47], [XD - .32, XD, -1.93, -.77], [JAN[0] - .05, JAN[1] + .05, -.35, 0], [XD - .3, XD, -.66, 0]];
   const livre = (x, z) => x > XE + RAIO && x < XD - RAIO && z < -.1 - RAIO && !solidos.some(([a, b, c, d]) => x > a - RAIO && x < b + RAIO && z > c - RAIO && z < d + RAIO);
   return {
     tecnica: true, cena, camera, pronto, mirar, livre, chao: () => 0, tecnico, lugarDaPorta: new THREE.Vector3(1, 1.5, 0),
