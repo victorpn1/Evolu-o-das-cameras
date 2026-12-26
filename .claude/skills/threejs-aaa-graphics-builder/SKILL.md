@@ -7,7 +7,7 @@ description: "Upgrade Three.js games from prototype visuals to premium browser g
 
 ## Neste projeto (vale mais que o resto deste guia)
 
-- Os outros guias citados aqui (`threejs-game-director`, `threejs-qa-release`, `threejs-image-generator`, `threejs-3d-generator`, `threejs-aaa-vfx-builder`) não estão instalados: pule esses passos. Nada de serviço pago de geração; modelos seguem `jogo/FONTES-LIVRES.md`.
+- Os outros guias citados aqui (`threejs-game-director`, `threejs-image-generator`, `threejs-3d-generator`, `threejs-aaa-vfx-builder`) não estão instalados: pule esses passos. Nada de serviço pago de geração; modelos seguem `jogo/FONTES-LIVRES.md`.
 - A régua é `jogo/CHECKLIST-NIVEIS.md`, e as imagens saem de `ferramentas/rever-nivel.js`. Os limites de triângulos daqui são só ponto de partida.
 - O jogo é JavaScript puro, com Three.js local em `jogo/vendor/`, sem TypeScript nem etapa de montagem. O estilo é o Japão de verdade, não ficção científica.
 
