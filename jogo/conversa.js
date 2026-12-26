@@ -130,7 +130,7 @@ export function criarFalas(x) {
     if (erro.length) { const p = erro[x.SAVE.semente % erro.length]; partes.push(`Ah, e hoje cedo despejei uma caixa inteira ${ondeFica(p)} sem olhar direito. Tinha uma ${p.est.lente ? "lente " : ""}${marca(p.est)} no meio.`); }
     // etiqueta velha num armário: só o canto, sem dizer a peça
     const antigas = ps.filter(p => p.est.antiga);
-    if (antigas.length) partes.push(`E ${ondeFica(antigas[x.SAVE.semente % antigas.length])} tem etiqueta que eu não troco faz anos, até amarelou.`);
+    if (antigas.length) partes.push(`E ${ondeFica(antigas[x.SAVE.semente % antigas.length])} tem etiqueta que eu não troco faz anos, já está parda e manchada.`);
     return volta(partes.join(" ") || "Hoje está calmo. Mas eu procuraria no junk: é lá que as coisas se escondem.");
   }
 

@@ -52,18 +52,18 @@ export const PAGINAS = [
       <li><b>Guarde, conserte ou venda</b>Fique com as preferidas e use as outras para fazer dinheiro.</li>
       <li><b>Fotografe e durma</b>Uma vez por dia, a estação da rua leva a um passeio. Em casa, clique na cama: amanhã o estoque é outro e a tarde recomeça.</li>
     </ol></div>
-    <p class="gu-nota">Você começa com ${iene(DINHEIRO_INICIAL)}. Dinheiro e coleção ficam salvos neste navegador. Na tela de entrada dá para fazer o tutorial da primeira compra quando quiser.</p>` },
+    <p class="gu-nota">Você começa com ${iene(DINHEIRO_INICIAL)}. Dinheiro e coleção ficam salvos neste navegador. Na tela de entrada dá para fazer o tutorial da primeira compra quando quiser. Se o jogo travar ou ficar lento, aperte ${k("K")} e escolha uma qualidade gráfica menor.</p>` },
 
   { id: "andar", nome: "Andar e pegar peças", corpo: () => `
     <p class="gu-intro">Aponte o centro da tela para uma peça. Quando o ponto virar um círculo amarelo, clique para pegar.</p>
     <div class="gu-duas">${foto("junk", "Caixotes amarelos de junk na frente de um armário de vidro com câmeras.", [[32, 18], [84, 5], [40, 72]])}
     <div>${legenda([
-      ["Vitrines", "Preço de mercado. A maioria funciona, mas algumas têm defeito que o vendedor não viu. As faixas coloridas mostram a área de cada marca."],
+      ["Vitrines", "Preço de mercado. A maioria funciona, mas algumas têm defeito que o vendedor não viu. Os cartões escritos à mão mostram a área de cada marca."],
       ["Destaques do dono", "As câmeras com o modelo 3D mais detalhado ficam abaixo da placa vermelha."],
-      ["Caixotes de junk", "Bem baratas e quase sempre com defeito. Em alguns dias, uma rara vai parar ali por engano, por uma parte do que vale."],
+      ["Caixotes de junk", "Bem baratas e quase sempre com defeito. Em alguns dias, uma rara vai parar ali por engano, por uma parte do que vale. As peças têm peso: aperte R para remexer e ver o que está embaixo."],
     ])}
     <p class="gu-solto"><b>Etiqueta parda e manchada.</b> Preço de anos atrás que ninguém atualizou. Aparece de vez em quando nas vitrines, até em câmera rara.</p>
-    ${teclas([[k("W", "A", "S", "D"), "Andar"], ["Mouse", "Olhar. Com uma peça na mão, gira a peça"], [k("Shift"), "Andar mais rápido"], [k("X"), "Agachar e levantar, para ver as prateleiras de baixo"], [`Clique ou ${k("E")}`, "Pegar e devolver"], ["Roda do mouse", "Aproximar a peça da mão"]])}</div></div>` },
+    ${teclas([[k("W", "A", "S", "D"), "Andar"], ["Mouse", "Olhar. Com uma peça na mão, gira a peça"], [k("Shift"), "Andar mais rápido"], [k("X"), "Agachar e levantar, para ver as prateleiras de baixo"], [`Clique ou ${k("E")}`, "Pegar e devolver"], ["Roda do mouse", "Aproximar a peça da mão"], [k("R"), "Remexer o caixote de junk que está na mira"]])}</div></div>` },
 
   { id: "testar", nome: "Testar antes de comprar", corpo: () => `
     <p class="gu-intro">Com a peça na mão, a ficha abre à direita. Aperte o número do teste que quiser fazer. No disparo, escute: o som também é pista.</p>
@@ -220,7 +220,7 @@ export const PAGINAS = [
 
   { id: "teclas", nome: "Todas as teclas", corpo: () => `
     <div class="gu-colunas">
-    <section><h3>Andando</h3>${teclas([[k("W", "A", "S", "D"), "Andar"], [k("Shift"), "Andar mais rápido"], [k("X"), "Agachar e levantar"], [`Clique ou ${k("E")}`, "Pegar a peça"], [k("Tab"), "Sacola"], [k("L"), "Álbum da coleção"], [k("O"), "Pedidos da internet"], [`${k("E")} no correio`, "Entregar encomendas de fotos"], [k("H"), "Atalho para casa, de trem"]])}</section>
+    <section><h3>Andando</h3>${teclas([[k("W", "A", "S", "D"), "Andar"], [k("Shift"), "Andar mais rápido"], [k("X"), "Agachar e levantar"], [`Clique ou ${k("E")}`, "Pegar a peça"], [k("R"), "Remexer o caixote de junk"], [k("Tab"), "Sacola"], [k("L"), "Álbum da coleção"], [k("O"), "Pedidos da internet"], [`${k("E")} no correio`, "Entregar encomendas de fotos"], [k("H"), "Atalho para casa, de trem"]])}</section>
     <section><h3>Com a peça na mão</h3>${teclas([["Mouse", "Girar"], ["Roda do mouse", "Aproximar"], [`${k("1")} a ${k("4")}`, "Fazer um teste"], [k("C"), "Pôr na sacola"], [k("F"), "Abrir a ficha no site"], [`Clique ou ${k("E")}`, "Devolver"]])}</section>
     <section><h3>Com as pessoas</h3>${teclas([[k("E"), "Conversar com quem está perto"], ["Número", "Escolher a resposta"]])}</section>
     <section><h3>No balcão</h3>${teclas([["Clique", "Conversar com o Mori-san. Escolha a resposta pelo número"], [k("B"), "Pagar a sacola"], [k("V"), "Vender e trocar"]])}</section>
@@ -228,7 +228,7 @@ export const PAGINAS = [
     <section><h3>No templo</h3>${teclas([[`Clique ou ${k("E")}`, "Rezar na caixa de ofertas, tirar a sorte num balcão ou amarrar o papel no varal"], [`${k("1")} a ${k("5")}`, "Escolher o pedido e a moeda"], [k("espaço"), "Fazer cada gesto e sacudir o tubo"], [k("Q"), "Erguer e baixar a câmera"]])}</section>
     <section><h3>Em casa</h3>${teclas([[k("W", "A", "S", "D"), "Andar"], [`Clique ou ${k("E")}`, "Ver a ficha, usar a mesa, o notebook ou a porta"], ["Clique na cama", "Dormir e passar para o dia seguinte"], ["Roda do mouse", "Olhar mais de perto"], [k("B"), "Bancada de trabalho"], [k("V"), "Vender online"], [k("O"), "Pedidos da internet"], [k("R"), "Filmes, fotos e mural"], [k("H"), "Voltar para a loja"]])}</section>
     <section><h3>Com a câmera erguida</h3>${teclas([["Clique", "Fotografar"], [k("1", "2"), "Abertura"], [k("3", "4"), "Tempo"], [k("5", "6"), "ISO, na digital"], [k("7"), "Automático ou manual"], [k("-", "="), "Compensar a exposição"], [k("F"), "Flash"], [k("R"), "Câmera em pé"], [`${k("Shift")} e roda`, "Zoom"], [k("Tab"), "Fotos do dia"]])}</section>
-    <section><h3>Sempre</h3>${teclas([[k("G"), "Abrir e fechar este guia"], [k("M"), "Ligar e desligar a música"], [k("Esc"), "Pausar"]])}</section>
+    <section><h3>Sempre</h3>${teclas([[k("G"), "Abrir e fechar este guia"], [k("K"), "Ajustes: qualidade gráfica, música, sons e velocidade do mouse"], [k("M"), "Ligar e desligar a música"], [k("Esc"), "Pausar"]])}</section>
     <section><h3>Imagem</h3>${teclas([[k("T"), "Trocar a textura dos modelos 3D"], [k("P"), "Medidor de desempenho"]])}</section>
     </div>
     <p class="gu-nota">Tem um modelo 3D em .glb? Arraste o arquivo para a janela e ele aparece em cima do balcão.</p>
