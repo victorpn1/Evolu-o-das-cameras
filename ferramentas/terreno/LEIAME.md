@@ -16,3 +16,4 @@ Precisa de rasterio, laspy, pyproj, mapbox-vector-tile, scipy, matplotlib.
 ## Conferir uma construção escondida pelas árvores
 10. `pontos.py` separa os pontos de uma área; `copas.py` os mostra por altura; `telhados.py` ajusta planos e diz para que lado cada telhado desce (daí saem giro, beiral e cumeeira). `zoom.py x0 x1 z0 z1 nome` põe foto aérea e relevo lado a lado.
 11. O laser não mede o chão debaixo de telhado nem os patamares da escadaria: esses planos ficam em `PLANOS`, no relevo, decididos por fotos do lugar.
+12. `node ferramentas/terreno/inclinacao.cjs` mede a inclinação de cada rua. Os caminhos (`caminho()` no relevo) têm perfil alisado; alturas decididas entram em `fixos`.

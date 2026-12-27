@@ -37,7 +37,7 @@ import { TEMPO } from "./jogo/passeios/base.js";
 
 const $ = (i) => document.getElementById(i), tela = $("tela"), entrar = $("entrar");
 // nome, x, z, para onde olha (graus), arfagem
-const PONTOS = [["Chegada", 48.1, 173, 42, 2], ["Rua do bairro", -29.8, 78, -8, 4], ["Grande portão", -20.6, 23, 2, 6], ["Estacionamento", -19, -10, 48, 0], ["Santuário", -45.5, -52, 40, 5], ["Pé da escadaria", -.6, -7.4, 0, 12], ["Cruzamento com a rua", 0, -30.5, 22, 0], ["Pagode", -1.6, -196, 34, 10], ["Mirante", -5.5, -232.8, 190, -4], ["Banheiros e trilha", 13, -224.2, -98, -4]];
+const PONTOS = [["Chegada", 48.1, 173, 42, 2], ["Rua do bairro", -29.8, 78, -8, 4], ["Grande portão", -20.6, 23, 2, 6], ["Estacionamento", -19, -10, 48, 0], ["Santuário", -45.5, -52, 40, 5], ["Pé da escadaria", -.6, -7.4, 0, 12], ["Curva da rua", .9, -32.4, 66, -4], ["Pagode", -1.4, -174.2, 14, 6], ["Mirante", -5.5, -232.8, 190, -4], ["Banheiros e trilha", 2.2, -199.6, -42, -4]];
 let hora = "manha", R, cena, cam, L, piso, T = 20, quadro = 0, antes = 0, olho = 1.6, dentro = false, fps = 60, px = 0, pz = 0, guinada = 0, arfa = 0;
 const teclas = {}, v = new THREE.Vector3();
 try { const s = JSON.parse(sessionStorage.chureito || "null"); if (s) { hora = s.hora; PONTOS.volta = s; } } catch {}
