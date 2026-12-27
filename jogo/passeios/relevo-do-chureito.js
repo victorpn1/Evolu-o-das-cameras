@@ -28,7 +28,7 @@ export function medido(x, z) {
   let y = bruto(x, z), soma = 1, total = y;
   for (const t of TRECHOS) {
     if (x < t.x0 || x > t.x1 || z < t.z0 || z > t.z1) continue; const [d, s] = perto(t.l, x, z), w = 1 - S(d, t.larg + .4, t.larg + 2.6); if (w <= 0) continue;
-    const k = w / (1 - w + 1e-4); soma += k; total += k * t.altura(s);
+    const k = w * w / (1 - w + .03); soma += k; total += k * t.altura(s);
   }
   y = total / soma; for (const p of PLANOS) { const d = foraDoPlano(p, x, z); if (d < p[6]) y = entre(p[5], y, S(d, 0, p[6])); } return y; }
 // a altura medida, com as três malhas emendadas sem degrau
