@@ -147,7 +147,7 @@ export function montarCasa({ pecas, env, abrirModelo, ferramentas = [], fotos = 
     const x = (col - (nafila - 1) / 2) * VAO, y = PRATELEIRAS[ORDEM[fil]];
     const vaga = new THREE.Group(); vaga.position.set(x, y, -.02); vaga.rotation.y = -.18; cena.add(vaga);
     const mini = miniatura(p.forma, p.antiga); vaga.add(mini);
-    if (p.modelo) abrirModelo(p.modelo).then(obj => {
+    if (p.modelo) abrirModelo(p.modelo, p).then(obj => {
       if (!obj) return;
       const cx = new THREE.Box3().setFromObject(obj); obj.position.y -= cx.min.y;
       obj.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });

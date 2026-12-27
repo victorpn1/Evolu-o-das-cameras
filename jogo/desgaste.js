@@ -59,7 +59,7 @@ const CORPO = /* glsl */`
   // 7. vidro da frente: riscos de pano, fungo que cresce por dentro e névoa
   { vec2 q = (P.xy - uVidro) / uLente.z; float a = S.x, c = cos(a), s = sin(a); vec2 k = mat2(c, -s, s, c) * (q * .3 + vec2(.17, .1)) + .5;   // um pedaço do desenho, com um foco por perto
     float fio = texture2D(uMarcas, k).b * vidro, bola = 1. - smoothstep(.45, .75, g_n(vec3(q * 2.4, S.y)));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .64, .58), min(1., fio * 3.4 * (.5 + .5 * bola)) * uLente.y); roughnessFactor = mix(roughnessFactor, .75, fio * uLente.y * vidro); metalnessFactor *= 1. - fio * uLente.y * .9;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .64, .58), min(1., fio * 3.4 * (.5 + .5 * bola) * uLente.y)); float fu = min(1., fio * uLente.y); roughnessFactor = mix(roughnessFactor, .75, fu * vidro); metalnessFactor *= 1. - fu * .9;
     float nv = vidro * uMais.z * (.45 + .3 * grosso); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.5, .52, .5), nv); roughnessFactor = mix(roughnessFactor, .6, nv); metalnessFactor *= 1. - nv * .8;
     float pano = texture2D(uMarcas, q * .16 + S.xy).r * uGasto.y * vidro; roughnessFactor = mix(roughnessFactor, .3, pano * .5); diffuseColor.rgb += pano * .10; }
 }
@@ -76,3 +76,27 @@ export function gastar(peca, mapas, marcas, vidro, d, zonas = null) {
   return larg;
 }
 export function mudar(peca, d) { peca.traverse(o => { const u = o.material?.userData.gasto; if (!u) return; u.uGasto.value.set(d.latao, d.risco, d.sujo, d.po); u.uMais.value.set(d.mao, d.mancha, d.nevoa, 0); u.uLente.value.x = d.couro; u.uLente.value.y = d.fungo; u.uSemente.value.set(...d.semente); }); }
+
+// ---------- no jogo ----------
+// Câmeras que já têm mapa de uso (modelos/uso/<ficha>-<material>.webp): os materiais do mapa, o vidro da frente e as zonas.
+const GASTAS = {
+  f1: { mapas: ["Holder2", "Lens1", "Props3", "Props4", "Base_Camera1"], vidro: { x: .030, y: -.0914, r: .052 } },
+  nf1: { mapas: ["tudo"], vidro: { x: 0, y: 0, r: 1 }, zonas: [[-.51, -.29, -.158, .002], [.232, -.29, .51, .002], [-.51, -.29, .51, .002], [.052, -.12, .186, .1]] }, // feita no Meshy; só corpo e tampa, sem vidro
+};
+// quanto do fungo e da névoa aparece antes do teste contra a luz: quem olha com atenção desconfia, mas só o teste confirma
+export const A_OLHO_NU = { fungo: .13, nevoa: .22 }, CONTRA_LUZ = 2.6; // contra a luz os fios do fungo ficam bem mais claros
+const texturas = {}, abrirMapa = (n, repete) => texturas[n] ??= Object.assign(new THREE.TextureLoader().load(new URL(`./modelos/uso/${n}.webp`, import.meta.url).href), { flipY: false, anisotropy: 8 }, repete ? { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping } : {});
+// Veste a câmera com as marcas do estado dela. obj já no tamanho certo e ainda fora da cena; devolve false se ela não tem mapa de uso.
+export function vestir(obj, ficha, estado, numero, contraLuz = 0) {
+  const g = GASTAS[ficha]; if (!g || !estado) return false;
+  const novos = []; obj.traverse(o => { if (o.isMesh) novos.push([o, o.material]); });
+  gastar(obj, Object.fromEntries(g.mapas.map(n => [n, abrirMapa(`${ficha}-${n}`)])), abrirMapa("marcas", true), g.vidro, desgasteDe(estado, numero), g.zonas);
+  for (const [o, orig] of novos) o.userData.materiais = { orig, simples: o.material };
+  mostrarVidro(obj, contraLuz);
+  return true;
+}
+// k: 0 a olho nu, 1 contra a luz
+export function mostrarVidro(obj, k) {
+  obj.traverse(o => { const u = o.userData.materiais?.simples.userData.gasto; if (!u) return; const d = u.defeito ??= { fungo: u.uLente.value.y, nevoa: u.uMais.value.z };
+    u.uLente.value.y = d.fungo * (A_OLHO_NU.fungo + (CONTRA_LUZ - A_OLHO_NU.fungo) * k); u.uMais.value.z = d.nevoa * (A_OLHO_NU.nevoa + (1 - A_OLHO_NU.nevoa) * k); });
+}
