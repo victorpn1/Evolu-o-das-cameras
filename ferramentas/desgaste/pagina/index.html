@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Câmera com desgaste próprio</title>
+<meta name="claude:search" content="Teste de desgaste em 3D: a mesma Canon F-1 em quatro estados de conservação, de excelente a junk, com latão nas quinas, riscos, sujeira, couro descolando e fungo na lente. A pessoa gira, aproxima e sorteia outras peças. Comparador de câmeras usadas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130d);--ink:light-dark(#1d1810,#f5efe2);--linha:light-dark(#ddd3bf,#40372a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Yu Gothic",sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px 20px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900;margin:0}h2{font-size:26px;line-height:1.15;font-weight:900;margin:24px 0 8px}
+#palco{position:relative;height:min(76vh,840px);min-height:520px;background:#c9bfa9;touch-action:none;cursor:grab}#palco:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nome{position:absolute;margin:12px;background:#f3e6bf;color:#1d1810;padding:6px 12px;border-radius:3px;font-weight:700;font-size:14px;line-height:1.3;pointer-events:none;box-shadow:0 1px 3px #0005}
+.nome b{font-size:19px;font-weight:900;display:block}
+.nome.j{background:#e8b21c}
+#n0,#n2{left:0}#n1,#n3{left:50%}#n0,#n1{top:0}#n2,#n3{top:50%}
+#espera{position:absolute;inset:auto 0 14px;text-align:center;font-weight:700;margin:0;color:#1d1810;pointer-events:none}
+#botoes{background:#e8b21c;color:#1d1810}#botoes>div{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 28px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}legend{float:left;font-size:14px;font-weight:700;margin-right:8px}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#fff;color:#1d1810;cursor:pointer}
+button[aria-pressed=true]{background:#1d1810;color:#fff}button:focus-visible{outline:3px solid #1767c4;outline-offset:2px}
+p,li{max-width:70ch}p{margin:8px 0}ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
+@media(max-width:700px){#palco{height:auto;aspect-ratio:1/1.15;max-height:80vh;min-height:0}.nome{margin:6px;padding:4px 8px;font-size:13px}.nome b{font-size:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><h1>A mesma câmera, quatro vidas</h1></header>
+<div id="palco"><canvas id="tela" aria-label="Quatro câmeras Canon F-1 em 3D, da melhor à pior conservada; arraste para girar, role para aproximar"></canvas>
+<div class="nome" id="n0"></div><div class="nome" id="n1"></div><div class="nome" id="n2"></div><div class="nome j" id="n3"></div><p id="espera" role="status">Carregando as câmeras…</p></div>
+<div id="botoes"><div>
+<fieldset id="vistas"><legend>Olhar</legend></fieldset>
+<fieldset><legend>Peças</legend><button id="outras">Sortear outras quatro</button><button id="hoje" aria-pressed="false">Como é no jogo hoje</button></fieldset>
+</div></div>
+<main>
+<p>Arraste para girar e role para chegar perto: as quatro giram juntas. São a Canon F-1 que já está no jogo, nas quatro notas que a loja usa.</p>
+<h2>O que procurar</h2>
+<ul>
+<li><b>Latão nas quinas:</b> a tinta preta gasta primeiro onde a mão, a alça e a mesa pegam.</li>
+<li><b>Riscos:</b> os finos só quebram o brilho; os fundos passam da tinta.</li>
+<li><b>Sujeira e pó:</b> juntam nos cantos e em cima.</li>
+<li><b>Couro:</b> na junk, um canto soltou e mostra a cola velha.</li>
+<li><b>Fungo na lente:</b> na junk, fios brancos crescem por dentro do vidro.</li>
+</ul>
+<h2>Como funciona</h2>
+<p>As marcas saem da nota, dos defeitos e do número da peça, que o jogo já sorteia. A mesma peça tem sempre as mesmas marcas, e duas peças nunca são iguais. <span id="peso"></span></p>
+<p>Modelo: <a href="https://sketchfab.com/models/0c7f6767dec14d4d96d1260a6107fd4e">Camera Canon F-1</a>, de Miguel Adão, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, com o desgaste acrescentado aqui.</p>
+</main>
+<script type="module" src="./pagina.js"></script>
+</body></html>
