@@ -4,6 +4,7 @@
 // pelos trilhos nem por dentro de quem está parado.
 const PASSO = .5, FOLGA = .55, CORPO = .33;   // m: a grade da busca, o espaço livre em volta de quem espera e em volta de quem anda
 const CHAMA = [3, 9], ANDA = [9, 45], BOM = 26; // m: da chegada até onde ele chama; quanto se anda com ele, e o tamanho de passeio preferido
+// Num lugar grande, o cenário diz perto de onde cada um chama (lugar.encontros: { fundo: { x, z, giro } }); sem isso, é perto da chegada.
 const ATE_O_MIRANTE = 200, EM_VOLTA = 4;       // m: quando o cenário já diz de onde aquele fundo se vê bem (lugar.mirantes: { fundo: [x, z] })
 const { hypot, min, max, abs, atan2 } = Math;
 
@@ -12,7 +13,7 @@ const daPonta = (a, b, x, z) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = 
 // Devolve { de: { x, z, giro }, ate: { x, z, giro, comFundo }, rota } ou null se não há onde ficar. rota é null se o melhor é ficar ali mesmo.
 // usados: onde outros clientes já estão, para não ficarem juntos.
 export function acharRota(lugar, fundo, povo = [], usados = []) {
-  const { inicio, assuntos } = lugar, T = [0, 9, 18, 27, 36, 45, 54, 63], todos = povo.flatMap(g => g.todos);
+  const { assuntos } = lugar, inicio = lugar.encontros?.[fundo] || lugar.inicio, T = [0, 9, 18, 27, 36, 45, 54, 63], todos = povo.flatMap(g => g.todos);
   const parados = todos.filter(p => !p.segs), trilhas = todos.flatMap(p => (p.segs || []).map(([, , a, b]) => [[a.x, a.y], [b.x, b.y], abs(p.lado)]));
   const seguro = (x, z) => !(lugar.recolher && T.some(t => lugar.recolher(x, z, t))), livre = (x, z, r) => lugar.livre(x, z, r) && seguro(x, z);
   const perto = new Map(), casa = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2); // quem está parado, por quadrados de 2 m

@@ -17,3 +17,4 @@ Precisa de rasterio, laspy, pyproj, mapbox-vector-tile, scipy, matplotlib.
 10. `pontos.py` separa os pontos de uma área; `copas.py` os mostra por altura; `telhados.py` ajusta planos e diz para que lado cada telhado desce (daí saem giro, beiral e cumeeira). `zoom.py x0 x1 z0 z1 nome` põe foto aérea e relevo lado a lado.
 11. O laser não mede o chão debaixo de telhado nem os patamares da escadaria: esses planos ficam em `PLANOS`, no relevo, decididos por fotos do lugar.
 12. `node ferramentas/terreno/inclinacao.cjs` mede a inclinação de cada rua. Os caminhos (`caminho()` no relevo) têm perfil alisado; alturas decididas entram em `fixos`.
+13. `node ferramentas/terreno/conferir.cjs [dia] [hora] [--rapido]` anda o mapa com `passa`: acusa ponto sem acesso, gente dentro de objeto e objeto que se atravessa. `DIA=28` escolhe o dia nas fotos.
