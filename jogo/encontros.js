@@ -7,6 +7,7 @@
 // rota.js acha no próprio cenário onde ela chama, aonde vai e o caminho. As falas do caminho ficam em roteiros.js.
 import * as THREE from "three";
 import { gente } from "./gente.js";
+import { lerDegraus } from "./degraus.js";
 import { PESSOAS, atualizarPedidos, propostaDaRua, aceitar, recusar, servem, textoDo } from "./pedidos.js";
 import { acharRota } from "./rota.js";
 import { porQue, chegou, noCaminho } from "./roteiros.js";
@@ -96,7 +97,7 @@ export function criarEncontros({ cena, lugar, SAVE, idLugar, hora, chuva = false
       e.parada = motivo;
     }
     const q = rota.em(e.s), para = p.conversa || (junto && e.parada);
-    if (!para) { v = (junto ? max(1.5, min(2.4, 2.5 - (e.d - 1.5) * .16)) : RAPIDO) * min(1, .35 + (rota.total - e.s) * .5) * desviar(e, q, j, dt); alvo = rota.em(min(rota.total, e.s + .5)).giro; if (p.gesto !== "nada") e.povo.gesto(p, "nada", t); }
+    if (!para) { v = (junto ? max(1.5, min(2.4, 2.5 - (e.d - 1.5) * .16)) : RAPIDO) * min(1, .35 + (rota.total - e.s) * .5) * desviar(e, q, j, dt); const w = lerDegraus(lugar.chao, q.x, q.z, sin(q.giro), cos(q.giro))?.w || 0; v += (min(v, 1) - v) * w; alvo = rota.em(min(rota.total, e.s + .5)).giro; if (p.gesto !== "nada") e.povo.gesto(p, "nada", t); }
     e.v += (v - e.v) * (1 - Math.exp(-dt * 6)); if (!v && e.v < .05) e.v = 0;
     const l = falasDe[i]; if (junto && !para && e.contou < l.length && e.s > rota.total * (.12 + .8 * e.contou / l.length) && t > e.falaAte + 1) dizer(e, l[e.contou++], t, 6.5);
     return alvo;

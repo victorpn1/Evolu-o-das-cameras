@@ -5,6 +5,7 @@
 // Eles não levam nada do estoque nem mexem em preço: o que está à venda continua sendo só seu.
 import * as THREE from "three";
 import { gente } from "./gente.js";
+import { lerDegraus, NA_ESCADA } from "./degraus.js";
 import { NOMES } from "./papo.js";
 import { ondeFica } from "./conversa.js";
 
@@ -27,9 +28,9 @@ export function criarFregueses({ cena, fora, chao, piso, porta, caixa, canto, ve
     const curto = [l[0]]; let a = 0; while (a < l.length - 1) { let b = l.length - 1; while (b > a + 1 && !reta(l[a], l[b], evita)) b--; curto.push(l[b]); a = b; } return curto.slice(1);
   }
   const F = QUEM.map((tipo, i) => ({ i, tipo, estado: "fora", x: porta.x, z: porta.fora, giro: Math.PI, d: 0, anda: 0, cam: [], ate: 0, contato: 0, parou: 0, tentou: 0 }));
-  const lado = (dentro) => ({ n: F.length, parado: true, tipo: (i) => F[i].tipo, pose: (t, i) => { const f = F[i]; return { x: f.x, z: f.z, y: f.z > 0 ? chao(f.z, f.x) : 0, giro: f.giro, d: f.d, anda: f.anda, esc: f.estado !== "fora" && (f.z < 0) === dentro ? 1 : .0001 }; } });
+  const lado = (dentro) => ({ n: F.length, parado: true, tipo: (i) => F[i].tipo, pose: (t, i) => { const f = F[i]; return { x: f.x, z: f.z, giro: f.giro, d: f.d, anda: f.anda, esc: f.estado !== "fora" && (f.z < 0) === dentro ? 1 : .0001 }; } });
   // a loja e a escada são duas cenas: o mesmo freguês existe nas duas, e só aparece naquela em que está
-  const dentro = gente(cena, [lado(true)], { semente: 77, sombra: false }), naEscada = gente(fora, [lado(false)], { semente: 77, sombra: false }); for (const p of [...dentro.todos, ...naEscada.todos]) p.fixo = true;
+  const naRua = (x, z) => z > 0 ? chao(z, x) : 0, dentro = gente(cena, [lado(true)], { semente: 77, sombra: false }), naEscada = gente(fora, [lado(false)], { chao: naRua, semente: 77, sombra: false }); for (const p of [...dentro.todos, ...naEscada.todos]) p.fixo = true;
   // as sombras da loja são paradas: cada um leva a sua mancha escura nos pés
   const c = document.createElement("canvas"); c.width = c.height = 64; { const g = c.getContext("2d"), d = g.createRadialGradient(32, 32, 4, 32, 32, 32); d.addColorStop(0, "rgba(0,0,0,.55)"); d.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }
   const pes = new THREE.InstancedMesh(new THREE.PlaneGeometry(.75, .75).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }), F.length); pes.frustumCulled = false; cena.add(pes);
@@ -83,7 +84,8 @@ export function criarFregueses({ cena, fora, chao, piso, porta, caixa, canto, ve
       if (p.conversa) { dentro.gesto(p, p.falando ? "fala" : "nada", tempo); f.ate = Math.max(f.ate, tempo + 3); continue; }
       if (f.espera > tempo) continue;
       if (f.cam.length) {
-        dentro.gesto(p, "nada", tempo); const [x, z] = f.cam[0], dx = x - f.x, dz = z - f.z, l = Math.hypot(dx, dz), v = VEL * (f.tipo.startsWith("senh") ? .75 : 1) * dt; f.alvo = l > .02 ? Math.atan2(dx, dz) : f.alvo;
+        dentro.gesto(p, "nada", tempo); const [x, z] = f.cam[0], dx = x - f.x, dz = z - f.z, l = Math.hypot(dx, dz), sobe = f.z > 0 && lerDegraus(naRua, f.x, f.z, Math.sin(f.giro), Math.cos(f.giro))?.w || 0, vel = VEL * (f.tipo.startsWith("senh") ? .75 : 1), v = (vel + (Math.min(vel, NA_ESCADA) - vel) * sobe) * dt; // na escada, um degrau por passo
+        f.alvo = l > .02 ? Math.atan2(dx, dz) : f.alvo;
         const perto = [...(j.z < .3 || f.z > 0 ? [[j.x, j.z, .62]] : []), ...outros(f)].some(([a, b, r]) => { const d = Math.hypot(a - f.x, b - f.z); return d < r && (a - f.x) * dx + (b - f.z) * dz > 0; });
         if (perto && !(f.passa > tempo)) { // alguém no caminho: espera, depois procura outra volta, e no fim pede licença
           f.parou += dt; if (f.parou > 1.2) { f.parou = 0; const fim = f.cam.at(-1), volta = f.z < 0 && f.estado !== "saindo" && f.estado !== "entrando" && rota([f.x, f.z], fim, [...outros(f), ...voce(.55)]); if (++f.tentou > 3) { f.passa = tempo + 2.5; f.tentou = 0; } else if (volta) f.cam = volta; else if (f.estado === "vendo") escolher(f); }
