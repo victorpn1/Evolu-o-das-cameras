@@ -117,7 +117,8 @@ const TERRACO = [[-19.4, 22], [-18.6, 15], [-20, 9.2], [-26, 9.2], [-26.6, 16], 
 const PRACA = [[1, -177], [3, -186], [3.6, -196], [7, -206], [7.6, -222.4], [-21, -223], [-27.4, -221], [-26, -205], [-21, -193], [-21, -183], [-14, -178.4], [-6, -180], [-2.4, -177]];
 export const MIRANTE = { x0: -19.5, x1: 13, z0: -238, z1: -231.6, y: 74.5 }, PAGODE = { x: -10.27, z: -216.14, lado: 7.3 }, SALAO = { x: sant(2.4, -97)[0], z: sant(2.4, -97)[1], giro: GIRO };
 const dentro = (p, x, z) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; return d; };
-export const POLIGONOS = { patio: PATIO, canteiro: CANTEIRO, terraco: TERRACO, praca: PRACA };
+const LARGO = [[-21, -198], [3.6, -198], [7, -206], [7.6, -222.4], [-21, -223], [-27, -221], [-26, -205]]; // o piso de pedra em volta do pagode
+export const POLIGONOS = { largo: LARGO, patio: PATIO, canteiro: CANTEIRO, terraco: TERRACO, praca: PRACA };
 
 const naEscada = (x, z, folga = .12) => { for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (d <= e.meia + folga && s > .02 && s < e.l.total - .02) return e.altura(s); } return null; };
 export function chao(x, z) {
@@ -131,7 +132,7 @@ const solo = (x, z) => {
   let y = medido(x, z); for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (e.plano(s)) { if (d < e.meia) y = Math.min(y, e.altura(s) - .05); } else if (d < e.meia + 1.3 && s > .3 && s < e.fim) y = Math.min(y, e.altura(s) - .3 + Math.max(0, d - e.meia - .25) * 1.2); }
   const [d, s] = perto(CHEGADA, x, z); if (d < 5.4) y = s > PONTE[0] && s < PONTE[1] ? Math.min(y, naChegada(s) - .55) : entre(naChegada(s) - .03, y, S(d, 3.4, 5.4));
   if (x > MIRANTE.x0 && x < MIRANTE.x1 && z > MIRANTE.z0 && z < MIRANTE.z1 - .1) y = Math.min(y, MIRANTE.y - .12);
-  return dentro(PATIO, x, z) || LEQUES.some(p => dentro(p, x, z)) || TRECHOS.some(t => x > t.x0 && x < t.x1 && z > t.z0 && z < t.z1 && perto(t.l, x, z)[0] < t.larg + .3) ? y - .12 : y; // sob a brita e o piso
+  return dentro(PATIO, x, z) || dentro(LARGO, x, z) || LEQUES.some(p => dentro(p, x, z)) || TRECHOS.some(t => x > t.x0 && x < t.x1 && z > t.z0 && z < t.z1 && perto(t.l, x, z)[0] < t.larg + .3) ? y - .12 : y; // sob a brita e o piso
 };
 export const ponte = { l: CHEGADA, de: PONTE[0], ate: PONTE[1], altura: naChegada };
 

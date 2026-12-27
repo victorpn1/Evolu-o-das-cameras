@@ -29,14 +29,14 @@ export function noMundo(m, metros) {
 // neve pousada no que olha para cima
 export function nevar(m) {
   const antes = m.onBeforeCompile, chave = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-    { vec3 _n = inverseTransformDirection(normalize(vNormal), viewMatrix) * (gl_FrontFacing ? 1. : -1.); float _k = smoothstep(.42, .72, _n.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9, .94, .98), _k); roughnessFactor = mix(roughnessFactor, .95, _k); }`); }; m.customProgramCacheKey = () => chave + "neve"; return m;
+    { vec3 _n = inverseTransformDirection(normalize(vNormal), viewMatrix) * (gl_FrontFacing ? 1. : -1.); float _k = smoothstep(.42, .72, _n.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .78, .86), _k); roughnessFactor = mix(roughnessFactor, .95, _k); }`); }; m.customProgramCacheKey = () => chave + "neve"; return m;
 }
 
 export function emL(L, x, y, z, g) {
   const G = B.matriz(x, y, z, 0, g, 0), por = (geo, m, mx, o) => L.por(geo, m, mx ? G.clone().multiply(mx) : G, o); return { por, ...B.formas(por) };
 }
 export function lotes(cena) {
-  const L = B.criarLotesPorCanto(cena, (x, z) => `${Math.floor(x / 48)},${Math.floor(z / 48)}`);
+  const L = B.criarLotesPorCanto(cena, (x, z) => `${Math.floor(x / 48)},${Math.floor(z / 48)}`, { juntar: true });
   const por = (geo, m, mx = null, o = {}) => {
     const v = m.userData.veste; if (v && !o.solto) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (mx) g.applyMatrix4(mx); medir(g, v); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), M = new THREE.Matrix4().makeTranslation(c); g.translate(-c.x, -c.y, -c.z); return L.por(g, m, M, { ...o, metros: 0 }); }
     if (!mx) { geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()), g = geo.clone().translate(-c.x, -c.y, -c.z); return L.por(g, m, new THREE.Matrix4().makeTranslation(c), o.metros || m.userData.metros ? { ...o, metros: o.metros || m.userData.metros } : o); }
@@ -45,7 +45,7 @@ export function lotes(cena) {
   return { por, ...B.formas(por), fechar: L.fechar };
 }
 
-export function materiais({ neve, noite, est, sakura, momiji, rnd }) {
+export function materiais({ neve, chuva, noite, est, sakura, momiji, rnd }) {
   const T = (c, manchas, o) => B.chaoTex(c, manchas, rnd, o), tx = (map, metros, o = {}) => { const m = new THREE.MeshStandardMaterial({ map, roughness: .93, ...o }); m.userData.metros = metros; return m; }, P = neve ? nevar : (m) => m;
   const pedras = (fundo, cores, n) => B.textura(B.tela(512, 512, (g) => { // pedra irregular com junta escura, como nos muros do morro
     g.fillStyle = fundo; g.fillRect(0, 0, 512, 512); const p = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) p.push([(i + (j % 2) * .5 + rnd(.12, .88) * .55) * 512 / n, (j + .5 + rnd(-.2, .2)) * 512 / n, cores[rnd(0, cores.length) | 0], rnd(-16, 16)]);
@@ -54,21 +54,23 @@ export function materiais({ neve, noite, est, sakura, momiji, rnd }) {
   }), true);
   const M = {
     // pisos
-    asfalto: P(tx(T("#6f7072", ["#86878a", "#595a5d", "#9a9994", "#4c4d50", "#7a756c"], { graos: 110000, n: 700 }), 2.6, { roughness: .95 })),
-    brita: P(tx(T("#a5a39d", ["#c0beb8", "#86847e", "#d2d0ca", "#918e86", "#6f6d68"], { graos: 90000, n: 500 }), 2.2, { roughness: .98 })),
+    asfalto: P(tx(T("#76726b", ["#8d8980", "#605c56", "#9f9a90", "#524f4a", "#7f786c"], { graos: 110000, n: 700 }), 2.6, { roughness: .95 })),
+    brita: P(tx(T("#837f76", ["#a8a49a", "#67635b", "#bab5aa", "#7a756a", "#524f49"], { graos: 110000, n: 500 }), 2.2, { roughness: .98 })),
     terra: P(tx(T(est === 2 ? "#87664a" : "#8d7152", ["#a48462", "#6d5540", "#b0946e", "#77603f"], { graos: 42000 }), 2.8, { roughness: .97 })),
     laje: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb3a99c, roughness: .92 }), "calcada", { relevo: .8 })), concreto: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb4b2aa, roughness: .92 }), "reboco", { relevo: .5 })),
-    pedra: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb0aca2, roughness: .92 }), "granito")), lajota: P(vestir(new THREE.MeshStandardMaterial({ color: 0xc3beb2, roughness: .9 }), "laje")),
-    pedraE: P(tx(pedras("#2e2b27", ["#7d786e", "#8b857a", "#6c675f", "#968f82", "#77705f"], 7), 3.1)), rocha: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8b867a, roughness: .96 }), "granito", { relevo: 1.3 })),
+    pedra: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb0aca2, roughness: .92 }), "granito")), lajota: P(vestir(new THREE.MeshStandardMaterial({ color: 0xa39d91, roughness: .92 }), "laje")),
+    pedraE: P(tx(pedras("#2e2b27", ["#7d786e", "#8b857a", "#6c675f", "#968f82", "#77705f"], 7), 2.4)), rocha: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8b867a, roughness: .96 }), "granito", { relevo: 1.3 })),
     degrau: P(noMundo(vestir(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92 }), "granito"), 1.5)),
     // madeira, metal e tinta
     madeira: P(vestir(new THREE.MeshStandardMaterial({ color: 0x7a604a, roughness: .88 }), "tabua")), deck: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8a6a55, roughness: .85 }), "tabua")), escuro: P(vestir(new THREE.MeshStandardMaterial({ color: 0x43352b, roughness: .85 }), "tabua")), claraMad: P(vestir(new THREE.MeshStandardMaterial({ color: 0xa88f6c, roughness: .85 }), "tabua")),
     vermelho: P(vestir(new THREE.MeshStandardMaterial({ color: 0xd5421c, roughness: .55 }), "laca", { relevo: .5 })), zarcao: P(vestir(new THREE.MeshStandardMaterial({ color: 0xdc7422, roughness: .6 }), "laca", { relevo: .5 })), preto: P(B.mat(0x24211f, .6)), pilar: P(B.mat(0x2a2523, .55, .15)), corte: B.mat(0x8f8778, .7),
     aco: B.mat(0xced2d2, .32, .7), ferro: B.mat(0x17181a, .5, .5), verde: P(B.mat(0x4f8a5a, .55, .1)), acoVerde: P(B.mat(0x55705f, .5, .3)), chapa: P(B.mat(0xb9bdbb, .5, .45)), cobre: P(B.mat(0x5d6f63, .6, .35)), ouro: B.mat(0xd0a548, .32, .9), palha: B.mat(0xcdb476, .95), papel: B.mat(0xf6f3ea, .9),
     parede: P(vestir(new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: .92 }), "reboco")), telha: P(B.mat(0x474a4d, .65, 0, { side: THREE.DoubleSide })),
-    agua: B.mat(neve ? 0x3f5358 : 0x4b666a, .1, .2), aviso: B.mat(0xe9a92c, .55), vidro: noite ? B.aceso(0xffd9a0, 1.3) : B.mat(0x36454c, .1, .4), luz: noite ? B.aceso(0xffc478, 2.6) : new THREE.MeshStandardMaterial({ color: 0xf6e6c4, roughness: .7, emissive: 0xffb050, emissiveIntensity: .12 }),
+    agua: B.mat(neve ? 0x3f5358 : 0x4b666a, .1, .2), aviso: B.mat(0xe9a92c, .55), vidro: noite ? B.aceso(0xffd9a0, 1.3) : B.mat(0x36454c, .1, .4), luz: noite ? B.aceso(0xffc478, 2.6) : new THREE.MeshStandardMaterial({ color: 0xf6e6c4, roughness: .7, emissive: 0xffb050, emissiveIntensity: .05 }),
   };
-  M.laca = M.vermelho; return M;
+  M.laca = M.vermelho; M.pedraE.bumpMap = M.pedraE.map; M.pedraE.bumpScale = 2.2;
+  if (chuva) for (const k of ["asfalto", "brita", "laje", "concreto", "pedra", "lajota", "degrau", "deck", "terra"]) { M[k].roughness *= k === "terra" || k === "brita" ? .62 : .4; M[k].color.multiplyScalar(.62); } // molhado: mais escuro e com brilho
+  return M;
 }
 
 // O terreno: a foto aérea medida dá a cor de longe; de perto entram folha seca, terra e capim, conforme a estação.
@@ -78,7 +80,7 @@ export function doTerreno(foto, { neve, est, sakura, momiji, rnd }) {
     g.fillStyle = fundo; g.fillRect(0, 0, W, W); const roda = (f, x, y, r) => { for (const a of [0, W, -W]) for (const b of [0, W, -W]) if (x + a > -r && x + a < W + r && y + b > -r && y + b < W + r) { g.save(); g.translate(x + a, y + b); f(); g.restore(); } };
     for (let i = 0; i < 260; i++) { const r = rnd(20, 90), c = i % 2 ? "#2a2216" : "#b09a74", e = rnd(.4, 1), t = rnd(0, 3); g.globalAlpha = rnd(.03, .1); g.fillStyle = c; roda(() => { g.rotate(t); g.beginPath(); g.ellipse(0, 0, r, r * e, 0, 0, 7); g.fill(); }, rnd(0, W), rnd(0, W), r); }
     for (let i = 0; i < 5200; i++) { const a = rnd(0, 6.28), l = rnd(8, 26), c = fios[rnd(0, fios.length) | 0]; g.globalAlpha = rnd(.25, .8); g.strokeStyle = c; g.lineWidth = rnd(.8, 1.7); const k = rnd(-6, 6); roda(() => { g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, k, l, 0); g.stroke(); }, rnd(0, W), rnd(0, W), l); }
-    for (let i = 0; i < 6400; i++) { const a = rnd(0, 6.28), s = rnd(3.5, 9), c = folhas[rnd(0, folhas.length) | 0], e = rnd(.35, .75); roda(() => { g.rotate(a); g.globalAlpha = .35; g.fillStyle = "#1a140c"; g.beginPath(); g.ellipse(1.5, 2, s, s * e, 0, 0, 7); g.fill(); g.globalAlpha = .95; g.fillStyle = c; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * e * 1.5, s, 0); g.quadraticCurveTo(0, s * e * 1.5, -s, 0); g.fill(); }, rnd(0, W), rnd(0, W), 12); }
+    for (let i = 0; i < 4200; i++) { const a = rnd(0, 6.28), s = rnd(4, 11), c = folhas[rnd(0, folhas.length) | 0], e = rnd(.35, .75); roda(() => { g.rotate(a); g.globalAlpha = .35; g.fillStyle = "#1a140c"; g.beginPath(); g.ellipse(1.5, 2, s, s * e, 0, 0, 7); g.fill(); g.globalAlpha = .95; g.fillStyle = c; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * e * 1.5, s, 0); g.quadraticCurveTo(0, s * e * 1.5, -s, 0); g.fill(); }, rnd(0, W), rnd(0, W), 12); }
     g.globalAlpha = 1;
   }), true);
   const m = new THREE.MeshStandardMaterial({ map: foto, color: 0xffffff, roughness: .97 }), tinta = new THREE.Color(...[[1, 1.02, .92], [.92, 1.08, .82], [1.12, .98, .82], [1.02, .97, .92]][est]), rubra = momiji ? new THREE.Color(1.35, .85, .66) : tinta;
@@ -90,7 +92,7 @@ export function doTerreno(foto, { neve, est, sakura, momiji, rnd }) {
       vec3 p1 = texture2D(uChao, vMundo.xz / 2.7).rgb, p2 = texture2D(uChao, vMundo.zx / 9.7 + .37).rgb; vec3 perto = mix(p1, p2, smoothstep(8., 60., longe) * .75);
       float cl = dot(aer, vec3(.3, .5, .2)), morro = 1. - smoothstep(-6., 34., vMundo.z - vMundo.x * .1); float k = mix(.62, .9, morro) * (1. - smoothstep(40., 190., longe) * .5);
       vec3 ch = perto * clamp(.62 + cl * 1.5, .66, 1.12); diffuseColor.rgb = mix(aer * (.35 + dot(perto, vec3(1.2))), ch, k);
-      ${neve ? "{ vec3 nn = inverseTransformDirection(normalize(vNormal), viewMatrix); float w = smoothstep(.5, .8, nn.y) * (.86 + .14 * smoothstep(.1, .3, dot(p1, vec3(.4)))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.88, .92, .97), w); }" : ""}`);
+      ${neve ? "{ vec3 nn = inverseTransformDirection(normalize(vNormal), viewMatrix); float w = smoothstep(.5, .8, nn.y) * (.86 + .14 * smoothstep(.1, .3, dot(p1, vec3(.4)))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.7, .76, .84), w); }" : ""}`);
   };
   m.customProgramCacheKey = () => "terreno" + neve; return m;
 }

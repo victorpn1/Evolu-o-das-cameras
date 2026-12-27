@@ -183,6 +183,8 @@ addEventListener("som:efeito", e => {
   else if (nome === "fogo") soltar(`fogo-${1 + Math.floor(Math.random() * 3)}`, sorteio(.6, .9), { lado: sorteio(-.4, .4), tom: sorteio(.9, 1.1) });
   else if (nome === "correio") soltar("correio", .7);
   else if (nome === "acender") soltar("acender", .5);
+  else if (nome === "sininho") soltar("furin", .9, { tom: .62 });
+  else if (nome === "moeda") soltar("moedas-1", .5);
   else if (nome === "sino") soltar("sino-templo", .6);
 });
 

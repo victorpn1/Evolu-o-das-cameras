@@ -71,7 +71,7 @@ export function criarPapo(x) {
   }
   const volta = (p, txt) => ({ txt, opcoes: menu(p) });
   function menu(p) {
-    const op = [];
+    const op = []; if (p.cansado && !p.aliviado) op.push(["Quer ajuda?", () => volta(p, "Só preciso de fôlego… e de alguma coisa quente. O carrinho do estacionamento vende amazake, mas lá embaixo eu não volto mais hoje.")]);
     const dele = PROPRIOS[p.tipo]; for (const [pergunta, l] of dele?.perguntas || []) op.push([pergunta, () => { p[pergunta] = (p[pergunta] ?? -1) + 1; return volta(p, l[p[pergunta] % l.length]); }]);
     op.push(["O que vale a pena ver aqui?", () => { const l = [...DO_LUGAR[x.lugar] || [], ...deHoje()], i = p.dica = p.dica ?? Math.floor(p.sorte * l.length); p.dica++; return volta(p, l[i % l.length]); }]);
     if (!dele) op.push([x.camera?.() ? "O que acha da minha câmera?" : "Você fotografa também?", () => volta(p, daCamera(p))]);
@@ -82,8 +82,8 @@ export function criarPapo(x) {
     op.push(["Até mais", null]); return op;
   }
   const nome = (p) => NOMES[tipoDe(p, NOMES)] || NOMES.comum;
-  const comecar = (p) => { const t = p.falou ? um(["Você de novo! Conseguiu a foto?", "Oi outra vez. Diga."], p, p.falou) : um(OI[tipoDe(p, OI)] || OI.comum, p); p.falou = (p.falou || 0) + 1; return { txt: t, opcoes: menu(p) }; };
-  return { comecar, nome };
+  const comecar = (p) => { const t = p.cansado && !p.aliviado ? um(["Só um… minutinho… Ufa. Trezentos e noventa e oito degraus.", "Me disseram que era “uma escadinha”. Ufa… uma escadinha!", "Espera… deixa eu… respirar. Pronto. Valeu cada degrau, olha esse Fuji."], p, p.falou || 0) : p.falou ? um(["Você de novo! Conseguiu a foto?", "Oi outra vez. Diga."], p, p.falou) : um(OI[tipoDe(p, OI)] || OI.comum, p); p.falou = (p.falou || 0) + 1; return { txt: t, opcoes: menu(p) }; };
+  return { comecar, nome, retratar(p) { p.topou = true; x.posar?.(p); } };
 }
 
 // O que a caixa de conversa (conversa.js) precisa de quem fala. povo: de onde a pessoa vem (gente.js)

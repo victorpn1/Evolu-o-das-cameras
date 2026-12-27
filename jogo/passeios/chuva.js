@@ -16,8 +16,8 @@ export function naFoto({ t, flash = 0, raio = 0, foco = 5 }) {
 }
 
 // A chuva acompanha a câmera: cai num bloco em volta dela, e por isso basta para o lugar inteiro.
-// piso: altura do chão; coberto: [[x0, x1, z0, z1, teto], ...], onde não chove abaixo do teto (até 6).
-export function chover(cena, { n = 5200, area = [26, 11, 26], piso = 0, coberto = [], luz = .8, cor = 0xc9d6e6 } = {}) {
+// piso: altura do chão, ou segue: true quando o chão sobe e desce; coberto: [[x0, x1, z0, z1, teto], ...], onde não chove abaixo do teto (até 6).
+export function chover(cena, { n = 5200, area = [26, 11, 26], piso = 0, coberto = [], luz = .8, cor = 0xc9d6e6, segue = false } = {}) {
   const r = gerador(4391 + n), geo = new THREE.InstancedBufferGeometry(), s = new Float32Array(n * 4); for (let i = 0; i < s.length; i++) s[i] = r();
   geo.setAttribute("position", new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.setAttribute("sorte", new THREE.InstancedBufferAttribute(s, 4)); geo.instanceCount = n;
   const q = [...Array(6)].map((_, i) => new THREE.Vector4(...(coberto[i] || [0, 0, 0, 0]).slice(0, 4))), tetos = [...Array(6)].map((_, i) => coberto[i]?.[4] ?? -1e3);
@@ -25,7 +25,7 @@ export function chover(cena, { n = 5200, area = [26, 11, 26], piso = 0, coberto 
     uniforms: { tempo: TEMPO, risco: RISCO, forca: FORCA, flash: FLASH, perto: PERTO, lente: LENTE, area: { value: new THREE.Vector3(...area) }, piso: { value: piso }, coberto: { value: q }, tetos: { value: tetos }, cor: { value: new THREE.Color(cor).multiplyScalar(luz) } },
     vertexShader: `attribute vec4 sorte; uniform float tempo, risco, forca, flash, perto, piso, tetos[6]; uniform vec2 lente; uniform vec3 area; uniform vec4 coberto[6]; varying vec2 q; varying float a, brilho;
       void main(){ q = position.xy * 2.; vec2 lado = area.xz * perto; float v = ${CAI.toFixed(1)} * (.85 + .3 * sorte.w), caiu = tempo * v + sorte.y * area.y; vec3 rumo = normalize(vec3(.1, -1., .05));
-        vec3 p; p.y = area.y - mod(caiu, area.y); p.xz = cameraPosition.xz + mod(sorte.xz * lado + rumo.xz * caiu - cameraPosition.xz, lado) - lado * .5; p.y += piso;
+        vec3 p; p.y = area.y - mod(caiu, area.y); p.xz = cameraPosition.xz + mod(sorte.xz * lado + rumo.xz * caiu - cameraPosition.xz, lado) - lado * .5; ${segue ? "p.y = cameraPosition.y - 4. + mod(-caiu - cameraPosition.y, area.y);" : "p.y += piso;"}
         a = 1.; for (int i = 0; i < 6; i++) if (p.x > coberto[i].x && p.x < coberto[i].y && p.z > coberto[i].z && p.z < coberto[i].w && p.y < tetos[i]) a = 0.;
         vec3 olho = p - cameraPosition; float d = length(olho), L = risco * (.7 + .6 * sorte.x), foraDeFoco = flash > 0. ? .008 + 3. * lente.x * abs(d - lente.y) / lente.y : 0.;
         float larg = max(.0035, d * .0011) + foraDeFoco; p += rumo * position.y * (L + foraDeFoco) + normalize(cross(rumo, olho)) * position.x * larg;

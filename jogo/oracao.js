@@ -73,11 +73,13 @@ export function montarOracao(caixa, s, x) {
   }
 
   // ---------- a moeda no ar ----------
+  // a caixa pode estar girada (giro, como em rotation.y): p(lado, frente) vira ponto no mundo
+  const naFrente = (c) => { const s = Math.sin(c.giro || 0), k = Math.cos(c.giro || 0); return { p: (a, b) => [c.x + a * k + b * s, c.z - a * s + b * k], de: ({ x, z }) => [(x - c.x) * k - (z - c.z) * s, (x - c.x) * s + (z - c.z) * k] }; };
   const voando = new Set();
   function lancar(valor) {
     const c = A.lugar.caixa, r = RAIO[valor] * 1.5, forma = new THREE.Shape().absarc(0, 0, r, 0, Math.PI * 2); if (FURO[valor]) forma.holes.push(new THREE.Path().absarc(0, 0, FURO[valor] * 1.5, 0, Math.PI * 2, true));
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: .003, bevelEnabled: false, curveSegments: 20 }), new THREE.MeshStandardMaterial({ color: COR[valor], roughness: .3, metalness: .85, emissive: COR[valor], emissiveIntensity: .18 })); A.cena.add(m);
-    const de = new THREE.Vector3(.14, -.2, -.42).applyQuaternion(A.camera.quaternion).add(A.camera.position), ate = new THREE.Vector3(c.x + (Math.random() - .5) * c.w * .45, c.y, c.z + (Math.random() - .5) * c.d * .4), t0 = performance.now(), dura = 850, cena = A.cena, g = [Math.random() * 6, 9 + Math.random() * 7]; voando.add(m);
+    const de = new THREE.Vector3(.14, -.2, -.42).applyQuaternion(A.camera.quaternion).add(A.camera.position), [cx, cz] = naFrente(c).p((Math.random() - .5) * c.w * .45, (Math.random() - .5) * c.d * .4), ate = new THREE.Vector3(cx, c.y, cz), t0 = performance.now(), dura = 850, cena = A.cena, g = [Math.random() * 6, 9 + Math.random() * 7]; voando.add(m);
     const voa = () => { const k = Math.min(1, (performance.now() - t0) / dura); m.position.lerpVectors(de, ate, k); m.position.y += Math.sin(k * Math.PI) * .42; m.rotation.set(g[0] + k * g[1], k * 4, 0); if (k < 1 && voando.has(m)) { requestAnimationFrame(voa); return; } if (voando.delete(m)) tinir(valor); cena.remove(m); m.geometry.dispose(); m.material.dispose(); };
     voa();
   }
@@ -85,8 +87,8 @@ export function montarOracao(caixa, s, x) {
   // ---------- o corpo: chegar perto da caixa, curvar-se e fechar os olhos ----------
   const _o = new THREE.Object3D();
   function aproximar(naCaixa = false) { // a câmera desliza até ficar de frente para a caixa; naCaixa: olha para baixo, para ver a moeda cair acima da carta
-    const c = A.lugar.caixa, cam = A.camera, z = Math.max(cam.position.z, c.z + c.d / 2 + 1.1), de = cam.position.clone(), qd = cam.quaternion.clone(), y = A.lugar.chao(c.x, z) + 1.6, ate = new THREE.Vector3(c.x + THREE.MathUtils.clamp(cam.position.x - c.x, -.7, .7), y, z), t0 = performance.now(), vez = ++volta;
-    _o.position.copy(ate); _o.up.set(0, 1, 0); const M = new THREE.Matrix4().lookAt(ate, new THREE.Vector3(c.x, c.y + (naCaixa ? -.62 : .25), c.z + (naCaixa ? 0 : -.8)), _o.up); base = { q: new THREE.Quaternion().setFromRotationMatrix(M), y };
+    const c = A.lugar.caixa, cam = A.camera, F = naFrente(c), [lado, frente] = F.de(cam.position), [x, z] = F.p(THREE.MathUtils.clamp(lado, -.7, .7), Math.max(frente, c.d / 2 + 1.1)), [mx, mz] = F.p(0, naCaixa ? 0 : -.8), de = cam.position.clone(), qd = cam.quaternion.clone(), y = A.lugar.chao(x, z) + 1.6, ate = new THREE.Vector3(x, y, z), t0 = performance.now(), vez = ++volta;
+    _o.position.copy(ate); _o.up.set(0, 1, 0); const M = new THREE.Matrix4().lookAt(ate, new THREE.Vector3(mx, c.y + (naCaixa ? -.62 : .25), mz), _o.up); base = { q: new THREE.Quaternion().setFromRotationMatrix(M), y };
     const anda = () => { if (vez !== volta || !aberta()) return; const k = Math.min(1, (performance.now() - t0) / 700), e = k * k * (3 - 2 * k); cam.position.lerpVectors(de, ate, e); cam.quaternion.slerpQuaternions(qd, base.q, e); if (k < 1) requestAnimationFrame(anda); }; anda();
   }
   const _q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);

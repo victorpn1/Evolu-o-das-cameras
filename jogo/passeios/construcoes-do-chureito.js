@@ -33,7 +33,7 @@ export function construir({ cena, L, m, duro, neve, noite }) {
   for (const a of [.8, 4]) peca("toro", a, -86.6, 0, [[0, 0, .6, .6]]);
   for (const [x, z, g] of [[-4.6, -3.2, .2 + Math.PI], [-12.6, -79.6, .6 + Math.PI]]) { por("adro", "santuarinho", x, chao(x, z) - .05, z, g); solido(x, z, g, 1.7, 1.7); }
   { const [x, z, g] = [26, -217.4, .72 + Q]; por("adro", "banheiro", x, chao(x, z) - .05, z, g + Math.PI); solido(x, z, .72, 8.8, 4.8); }
-  const lanternaDe = (grupo) => (x, z, g = 0) => { por("adro", grupo, x, chao(x, z) - .04, z, g); solido(x, z, 0, .22, .22); };
+  const lampadas = [], lanternaDe = (grupo, h) => (x, z, g = 0) => { lampadas.push([x, chao(x, z) + h, z]); por("adro", grupo, x, chao(x, z) - .04, z, g); solido(x, z, 0, .22, .22); };
 
   // ---------- grande portão: vermelhão, colunas de apoio, placa 三国第一山 e corda ----------
   { const [X, Z, g] = [-20.2, 16.4, .2], a = 6.5, k = a / 4, x = 1.47 * k, P = emL(L, X, chao(X, Z), Z, g), M = { ...m, vermelho: m.laca }; B.torii(P, 0, 0, 0, a, 0, M);
@@ -58,8 +58,8 @@ export function construir({ cena, L, m, duro, neve, noite }) {
   { const P = emL(L, 7.4, chao(7.4, -250.6), -250.6, .2); solido(7.4, -250.6, 0, .8, .8); P.bloco(0, -.2, 0, .75, .5, .75, m.pedra); for (let i = 0; i < 5; i++) { P.bloco(0, .3 + i * .36, 0, .36 - i * .02, .3, .36 - i * .02, m.pedra); P.por(B.telhado(.84 - i * .08, .84 - i * .08, .16, { bico: .03, passos: 3 }), m.pedra, B.matriz(0, .56 + i * .36, 0)); } P.cilindro(0, 2.1, 0, .03, .06, .35, m.pedra); }
 
   // ---------- os modelos, quando chegarem: cada malha vira uma só, com todas as cópias ----------
-  const vestido = new Map(), arruma = (mt) => { if (!vestido.has(mt.uuid)) { const c = mt.clone(); if (neve && !/luz|vidro|letras/.test(mt.name)) nevar(c); if (/luz/.test(mt.name)) { c.emissive.set(0xffb860); c.emissiveMap = null; c.emissiveIntensity = noite ? 2.4 : .16; } vestido.set(mt.uuid, c); } return vestido.get(mt.uuid); };
+  const vestido = new Map(), arruma = (mt) => { if (!vestido.has(mt.uuid)) { const c = mt.clone(); if (neve && !/luz|vidro|letras/.test(mt.name)) nevar(c); if (/luz/.test(mt.name)) { c.emissive.set(0xffb860); c.emissiveMap = null; c.emissiveIntensity = noite ? 2.4 : .07; } vestido.set(mt.uuid, c); } return vestido.get(mt.uuid); };
   const entra = () => Promise.all([...pedidos].map(async ([k, l]) => { const [arquivo, grupo] = k.split("/"), s = await abrir(arquivo), no = grupo ? s.getObjectByName(grupo) : s; if (!no) throw new Error("sem " + k); s.updateMatrixWorld(true); const M = new THREE.Matrix4(); // a posição do nó faz parte da compactação do arquivo
     no.traverse(o => { if (!o.isMesh) return; const f = o.matrixWorld, i = new THREE.InstancedMesh(o.geometry, arruma(o.material), l.length); l.forEach((g, j) => i.setMatrixAt(j, M.multiplyMatrices(g, f))); i.castShadow = !/luz|vidro/.test(o.material.name); i.receiveShadow = true; i.userData.glb = true; i.computeBoundingSphere(); cena.add(i); }); }));
-  return { entra, por, lanternaVermelha: lanternaDe("lanterna-vermelha"), lanternaLaranja: lanternaDe("lanterna"), toro: (x, z, g = 0) => { por("adro", "toro", x, chao(x, z) - .04, z, g); solido(x, z, 0, .6, .6); }, caes };
+  return { entra, por, lanternaVermelha: lanternaDe("lanterna-vermelha", 2.3), lanternaLaranja: lanternaDe("lanterna", 2.1), toro: (x, z, g = 0) => { por("adro", "toro", x, chao(x, z) - .04, z, g); solido(x, z, 0, .6, .6); }, caes, lampadas };
 }

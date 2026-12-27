@@ -28,6 +28,8 @@ const GESTOS = {
   foto: () => [1.2, 1.2, .55, .7, 0, 1, -.22, -.05],
   aceno: (t) => [.2, 0, .3, 0, 0, 3, 2.35 + .22 * Math.sin(t * 9), 0],
   paz: () => [.75, 0, 1.95, 0, 0, 2, .35, 0],
+  ofegante: (t) => { const s = Math.sin(t * 3.4) * Math.max(.45, 1 - t * .03); return [.42 + .02 * s, .42 + .02 * s, .3, .3, .78 + .045 * s, 0, -.06, .12 + .05 * s]; }, // mãos nos joelhos, o corpo sobe e desce com a respiração
+  bebe: (t) => { const k = Math.min(1, t / .8); return [1.05 * k, 0, 2.15 * k, 0, -.06 * k, 0, -.2 * k, -.28 * k]; },
   tapa: () => [1.75, 0, 1.15, 0, .1, 0, -.35, .3],
   reverencia: (t) => [0, 0, .1, .1, .5 * Math.sin(Math.min(1, t / 1.3) * PI), 0, 0, .25],
   fala: (t) => [.35 + .12 * Math.sin(t * 2.1), .3, 1.1 + .3 * Math.sin(t * 2.9), .9 + .25 * Math.sin(t * 2.3 + 1), .02, 0, .1, .04 * Math.sin(t * 3.3)],
