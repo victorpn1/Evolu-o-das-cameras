@@ -14,10 +14,10 @@ h1{font-size:34px;line-height:1.08;margin:0 0 10px;text-wrap:balance}p{margin:0 
 #abre button{background:var(--rubro);color:#fff;font-weight:700;padding:10px 22px}#abre button:disabled{background:#8d857a}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px}dt{font-weight:700}dd{margin:0}
 small{display:block;font-size:13px;margin-top:14px;color:#5b544b}a{color:inherit}
-#barra{position:fixed;inset:0 0 auto 0;display:flex;gap:6px;padding:10px;overflow-x:auto;pointer-events:none}#barra>*{pointer-events:auto;flex:none}
+#barra{position:fixed;inset:0 0 auto 0;display:flex;flex-wrap:wrap;gap:6px;padding:10px;pointer-events:none}#barra>*{pointer-events:auto;flex:none}
 #onde{position:fixed;left:12px;bottom:12px;background:var(--papel);padding:6px 12px;border-radius:4px;font-size:14px;font-variant-numeric:tabular-nums}
 #anda{position:fixed;right:16px;bottom:20px;width:92px;height:92px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
-[hidden]{display:none!important}@media(hover:hover) and (pointer:fine){#anda{display:none}}
+[hidden]{display:none!important}#barra button{font-size:14px;padding:6px 10px}@media(max-width:700px){#barra{flex-wrap:nowrap;overflow-x:auto}}@media(hover:hover) and (pointer:fine){#anda{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./jogo/vendor/three.module.min.js"}}</script></head><body>
 <canvas id="tela" tabindex="0" aria-label="Ambiente 3D do Chureito. W, A, S e D andam; o mouse olha em volta."></canvas>
@@ -25,7 +25,7 @@ small{display:block;font-size:13px;margin-top:14px;color:#5b544b}a{color:inherit
 <div id="onde" hidden></div><button id="anda" hidden>Andar</button>
 <section id="abre"><h1>Suba o Chureito em tamanho real</h1>
 <p>Você começa na rua ao pé do morro, passa sob o viaduto e segue a pé até o mirante. As formas ainda são simples: o que vale aqui é o lugar, o tamanho e o percurso.</p>
-<dl><dt>W A S D</dt><dd>andar (as setas também servem)</dd><dt>Mouse</dt><dd>olhar em volta</dd><dt>Shift</dt><dd>correr</dd><dt>1 a 8</dt><dd>ir direto para um ponto</dd><dt>Esc</dt><dd>soltar o mouse</dd></dl>
+<dl><dt>W A S D</dt><dd>andar (as setas também servem)</dd><dt>Mouse</dt><dd>olhar em volta</dd><dt>Shift</dt><dd>correr</dd><dt>1 a 9, 0</dt><dd>ir direto para um ponto</dd><dt>Esc</dt><dd>soltar o mouse</dd></dl>
 <button id="entrar" disabled>Montando o lugar…</button>
 <small>Terreno, casas e árvores: <a href="https://www.geospatial.jp/ckan/dataset/yamanashi-pointcloud-2024">nuvem de pontos da província de Yamanashi, 2024</a>, CC BY 4.0, adaptada.</small></section>
 <script type="module">
@@ -37,7 +37,7 @@ import { TEMPO } from "./jogo/passeios/base.js";
 
 const $ = (i) => document.getElementById(i), tela = $("tela"), entrar = $("entrar");
 // nome, x, z, para onde olha (graus), arfagem
-const PONTOS = [["Chegada", 48.1, 173, 42, 2], ["Rua do bairro", -29.8, 78, -8, 4], ["Grande portão", -20.6, 23, 2, 6], ["Pátio e food truck", -17, -15, 52, 0], ["Pé da escadaria", -.6, -7.4, 0, 12], ["Meio da escadaria", 0, -114, 0, 8], ["Pagode", -1.6, -196, 34, 10], ["Mirante", -5.5, -232.8, 190, -4]];
+const PONTOS = [["Chegada", 48.1, 173, 42, 2], ["Rua do bairro", -29.8, 78, -8, 4], ["Grande portão", -20.6, 23, 2, 6], ["Estacionamento", -19, -10, 48, 0], ["Santuário", -45.5, -52, 40, 5], ["Pé da escadaria", -.6, -7.4, 0, 12], ["Cruzamento com a rua", 0, -30.5, 22, 0], ["Pagode", -1.6, -196, 34, 10], ["Mirante", -5.5, -232.8, 190, -4], ["Banheiros e trilha", 13, -224.2, -98, -4]];
 let hora = "manha", R, cena, cam, L, piso, T = 20, quadro = 0, antes = 0, olho = 1.6, dentro = false, fps = 60, px = 0, pz = 0, guinada = 0, arfa = 0;
 const teclas = {}, v = new THREE.Vector3();
 try { const s = JSON.parse(sessionStorage.chureito || "null"); if (s) { hora = s.hora; PONTOS.volta = s; } } catch {}
@@ -62,7 +62,7 @@ async function comecar() {
   R = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: "high-performance" }); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
   cena = new THREE.Scene(); cam = new THREE.PerspectiveCamera(66, 1, .06, 2500); piso = criarPiso(); L = montar({ cena, renderer: R, sit: situacao(8, "santuario", hora) }); await L.pronto; R.toneMappingExposure = 1; tamanho(); addEventListener("resize", tamanho);
   const s = PONTOS.volta; s ? ir(s.x, s.z, s.g, s.a) : ir(...PONTOS[0].slice(1)); requestAnimationFrame(laco);
-  PONTOS.forEach(([n, ...p], i) => { const b = document.createElement("button"); b.textContent = `${i + 1} ${n}`; b.onclick = () => { ir(...p); tela.focus(); }; $("barra").append(b); });
+  PONTOS.forEach(([n, ...p], i) => { const b = document.createElement("button"); b.textContent = `${(i + 1) % 10} ${n}`; b.onclick = () => { ir(...p); tela.focus(); }; $("barra").append(b); });
   for (const [h, n] of [["manha", "Manhã"], ["tarde", "Fim de tarde"]]) { const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", h === hora); b.onclick = () => { if (h === hora) return; hora = h; guardar(); location.reload(); }; $("barra").append(b); }
   entrar.disabled = false; entrar.textContent = "Começar a andar"; if (s) abrir();
 }
@@ -74,7 +74,7 @@ const olhar = (x, y, k) => { guinada -= x * k; arfa = Math.max(-1.45, Math.min(1
 tela.addEventListener("pointerdown", (e) => { if (!dentro) return; tela.focus(); if (e.pointerType === "mouse") prender(); tela.setPointerCapture?.(e.pointerId); tela.arrasta = [e.clientX, e.clientY]; });
 tela.addEventListener("pointermove", (e) => { if (document.pointerLockElement === tela) { olhar(e.movementX, e.movementY, .0021); return; } if (!tela.arrasta) return; olhar(tela.arrasta[0] - e.clientX, tela.arrasta[1] - e.clientY, .004); tela.arrasta = [e.clientX, e.clientY]; });
 for (const t of ["pointerup", "pointercancel"]) tela.addEventListener(t, () => tela.arrasta = null);
-addEventListener("keydown", (e) => { if (!dentro || e.ctrlKey || e.metaKey) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); teclas[e.code] = true; const n = /^(Digit|Numpad)([1-8])$/.exec(e.code); if (n) ir(...PONTOS[n[2] - 1].slice(1)); });
+addEventListener("keydown", (e) => { if (!dentro || e.ctrlKey || e.metaKey) return; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); teclas[e.code] = true; const n = /^(Digit|Numpad)([0-9])$/.exec(e.code); if (n) ir(...PONTOS[(+n[2] + 9) % 10].slice(1)); });
 addEventListener("keyup", (e) => { teclas[e.code] = false; }); addEventListener("blur", () => { for (const k in teclas) teclas[k] = false; });
 $("anda").addEventListener("pointerdown", (e) => { e.preventDefault(); teclas.toque = true; }); for (const t of ["pointerup", "pointercancel", "pointerleave"]) $("anda").addEventListener(t, () => teclas.toque = false);
 self.previa = { get L() { return L; }, ir, passo, ponto: () => [px, pz], teclas, PONTOS }; // para os testes

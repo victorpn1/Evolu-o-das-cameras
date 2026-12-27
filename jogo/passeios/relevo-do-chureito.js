@@ -19,8 +19,12 @@ const abrirGrade = ({ x0, z0, r, w, h, cm, d }) => {
 const [PERTO, BAIRRO, LONGE] = GRADES.map(abrirGrade), S = THREE.MathUtils.smoothstep, entre = THREE.MathUtils.lerp;
 export const LIMITE = { perto: PERTO, bairro: BAIRRO, longe: LONGE };
 const beira = (g, x, z) => Math.min(x - g.x0, g.x1 - x, z - g.z0, g.z1 - z);
+// O laser não vê o chão debaixo de um telhado nem os patamares da escadaria: ali o plano vem das fotos e das plantas dos telhados.
+// Cada plano é um retângulo girado [x, z, giro, meia largura, meia profundidade, altura, beira]; na beira ele encontra o terreno medido.
+const PLANOS = [], foraDoPlano = ([a, b, g, w, d], x, z) => { const c = Math.cos(g), s = Math.sin(g); return Math.hypot(Math.max(0, Math.abs((x - a) * c - (z - b) * s) - w), Math.max(0, Math.abs((x - a) * s + (z - b) * c) - d)); };
+export function medido(x, z) { let y = bruto(x, z); for (const p of PLANOS) { const d = foraDoPlano(p, x, z); if (d < p[6]) y = entre(p[5], y, S(d, 0, p[6])); } return y; }
 // a altura medida, com as três malhas emendadas sem degrau
-export function medido(x, z) {
+function bruto(x, z) {
   const p = beira(PERTO, x, z), b = beira(BAIRRO, x, z);
   const pe = Math.hypot(x, z + 8); if (pe < 4.5) return entre(.5, PERTO.em(x, z), S(pe, 2.6, 4.5)); // o piso ao pé da grande escadaria
   if (p >= 6) return PERTO.em(x, z);
@@ -34,20 +38,31 @@ export function perto(l, x, z) { let d = 1e9, s = 0; for (let i = 1; i < l.pts.l
 export function em(l, s) { let i = 1; while (i < l.pts.length - 1 && l.a[i] < s) i++; const k = Math.max(0, Math.min(1, (s - l.a[i - 1]) / (l.a[i] - l.a[i - 1]))), [a, b] = l.pts[i - 1], [c, e] = l.pts[i], q = l.a[i] - l.a[i - 1]; return [entre(a, c, k), entre(b, e, k), Math.atan2(c - a, e - b), (c - a) / q, (e - b) / q]; }
 
 // ---------- escadas: os degraus são distribuídos pelo perfil medido, então os patamares caem onde são de verdade ----------
-function escada(nome, pts, meia, n, y0, y1) {
-  const l = linha(pts), P = .25, m = Math.ceil(l.total / P), bruto = Array.from({ length: m + 1 }, (_, i) => { const [x, z] = em(l, i * P); return medido(x, z); });
-  const y = bruto.map((_, i) => { let s = 0, q = 0; for (let k = -4; k <= 4; k++) if (i + k >= 0 && i + k <= m) { s += bruto[i + k]; q++; } return s / q; }); for (let i = 1; i <= m; i++) y[i] = Math.max(y[i], y[i - 1]);
-  const e = (y1 - y0) / n, onde = []; let i = 0; for (let k = 0; k < n; k++) { const alvo = y0 + e * (k + .5); while (i < m && y[i] < alvo) i++; const s = i ? (i - 1 + (alvo - y[i - 1]) / Math.max(1e-6, y[i] - y[i - 1])) * P : 0; onde.push(Math.min(Math.max(s, k ? onde[k - 1] + .24 : .1), l.total - (n - k) * .24)); }
-  // onde o perfil é íngreme demais para um pé, o excesso é devolvido para baixo
-  for (let k = n - 2; k >= 0; k--) onde[k] = Math.min(onde[k], onde[k + 1] - .24);
+// patamares: [começo, fim, degraus até ali]; entre um e outro os degraus seguem o perfil do trecho
+function escada(nome, pts, meia, n, y0, y1, patamares = []) {
+  const l = linha(pts), P = .25, m = Math.ceil(l.total / P), cru = Array.from({ length: m + 1 }, (_, i) => { const [x, z] = em(l, i * P); return medido(x, z); });
+  const y = cru.map((_, i) => { let s = 0, q = 0; for (let k = -4; k <= 4; k++) if (i + k >= 0 && i + k <= m) { s += cru[i + k]; q++; } return s / q; }); for (let i = 1; i <= m; i++) y[i] = Math.max(y[i], y[i - 1]);
+  const e = (y1 - y0) / n, onde = [], V = .24, cortes = [...patamares, [l.total, l.total, n]]; let de = 0, feitos = 0;
+  for (const [ate, volta, total] of cortes) {
+    const N = total - feitos, i0 = Math.ceil(de / P), i1 = Math.min(m, Math.floor(ate / P)), livre = cortes.length < 2, a = livre ? y0 : y[i0], b = livre ? y1 : y[i1], t = []; let i = i0;
+    for (let k = 0; k < N; k++) { const alvo = a + (b - a) * (k + .5) / N; while (i < i1 && y[i] < alvo) i++; const s = i > i0 ? (i - 1 + (alvo - y[i - 1]) / Math.max(1e-6, y[i] - y[i - 1])) * P : de; t.push(Math.min(Math.max(s, k ? t[k - 1] + V : de + .1), ate - (N - k) * V)); }
+    for (let k = N - 2; k >= 0; k--) t[k] = Math.min(t[k], t[k + 1] - V); // onde o perfil é íngreme demais para um pé, o excesso é devolvido para baixo
+    onde.push(...t); de = volta; feitos = total;
+  }
   const quantos = (s) => { let a = 0, b = n; while (a < b) { const c = (a + b) >> 1; if (onde[c] <= s) a = c + 1; else b = c; } return a; };
-  return { nome, l, meia, n, y0, y1, e, onde, fim: onde[n - 1] + .3, altura: (s) => y0 + e * quantos(s) };
+  return { nome, l, meia, n, y0, y1, e, onde, patamares, fim: onde[n - 1] + .3, altura: (s) => y0 + e * quantos(s), plano: (s) => patamares.some(([a, b]) => s > a - .1 && s < b + .1) };
 }
 export const PRIMEIRA = escada("primeira", [[-15, 51.8], [-20.9, 23.6], [-21.3, 21.4]], 1.7, 54, -13.2, -5.2);
 export const DO_PORTAO = escada("do portão", [[-23.6, 9.8], [-25.3, 2.3], [-21.4, -4.4], [-19.2, -8.2]], 1.5, 36, -5, 0);
-export const GRANDE = escada("grande", [[0, -9], [0, -178]], 1.75, 398, .5, 61.9);
+export const GRANDE = escada("grande", [[0, -9], [0, -178]], 1.75, 398, .5, 61.9, [[22.5, 29, 56], [59.5, 67, 137], [104.5, 109, 228]]);
 export const DO_MIRANTE = escada("do mirante", [[3.4, -219.2], [3.4, -232.4]], 1.4, 48, 66.5, 74.4);
-export const ESCADAS = [PRIMEIRA, DO_PORTAO, GRANDE, DO_MIRANTE];
+// a que desce ao lado da fonte até as casas
+export const DA_FONTE = escada("da fonte", [[-50, -42.8], [-65.6, -37.2]].reverse(), 1.1, 56, -8.7, .6);
+export const ESCADAS = [PRIMEIRA, DO_PORTAO, GRANDE, DO_MIRANTE, DA_FONTE];
+// Eixos do santuário, tirados da inclinação dos telhados no laser: a cresce para o morro, b para quem chega pelo pátio.
+export const GIRO = .73, sant = (a, b) => [a * Math.cos(GIRO) + b * Math.sin(GIRO), b * Math.cos(GIRO) - a * Math.sin(GIRO)];
+export const CRUZA = GRANDE.patamares.map(([a, b, n], i) => [-1.3 + [0, 1.2, .5][i], -9 - (a + b) / 2, 0, 3.2 + [0, 1.2, .5][i], (b - a) / 2, GRANDE.y0 + GRANDE.e * n - .03, 2.4]);
+PLANOS.push(...CRUZA, [...sant(2.1, -97.2), GIRO, 7.4, 10.2, 1.9, 1.6], [...sant(9.9, -82.4), GIRO, 4.6, 6, 1.75, 1.6], [...sant(-8.2, -86), GIRO, 2.7, 4.6, 1.75, 1.6], [26, -217.4, .72, 5.2, 3.5, 63.3, 3]);
 
 // ---------- ruas e trilhas, lidas no relevo e na foto aérea ----------
 export const CHEGADA = linha([[49.2, 174.2], [24.4, 146.6], [.5, 118.5], [-12.1, 104.1], [-23.6, 89.2], [-29.8, 78], [-30.5, 72.4], [-25.4, 60.6], [-19.8, 52.4], [-15, 51.8]]);
@@ -55,15 +70,22 @@ const cheg = Array.from({ length: Math.ceil(CHEGADA.total) + 1 }, (_, i) => { co
 // sobre o córrego a rua é uma ponte: a altura vai de uma margem à outra
 const PONTE = [75, 89]; { const [a, b] = PONTE, ya = liso[a - 5], yb = liso[b + 5]; for (let i = a - 5; i <= b + 5; i++) liso[i] = entre(ya, yb, (i - a + 5) / (b - a + 10)); }
 const naChegada = (s) => { const i = Math.min(liso.length - 2, Math.max(0, s | 0)); return entre(liso[i], liso[i + 1], Math.min(1, s - i)); };
-export const VIA = linha([[-1.8, -35.5], [-9, -40.5], [-18, -57], [-27, -77], [-30, -82.5], [-26.5, -85.5], [-20, -81.5], [-12.5, -71], [-4, -71.5], [-5.5, -78], [-14, -88.5], [-24, -101], [-37, -113.5], [-47, -120.8], [-38, -122.3], [-25, -118], [-12, -113.5], [-3.4, -114.8], [-7, -120.5], [-20, -126.8], [-36, -133], [-46.5, -142], [-54, -154], [-57.5, -172], [-58, -200], [-57.5, -225], [-55.5, -238], [-51.5, -239.5], [-48, -228], [-42.5, -205], [-36.5, -183], [-31, -174], [-20, -169.6], [-8, -170.6], [-3, -176]]);
-export const TRILHAS = [[[1.5, -122], [5, -127.5], [14, -146], [24, -161.5], [34, -172], [45, -177.5], [57, -183], [62, -198], [72, -213]], [[14, -146], [15.6, -160.5], [26, -178.5]], [[1.8, -161.5], [11, -167], [19, -176.5], [31, -190]], [[45, -177.5], [47, -194], [57, -213]]].map(linha);
+export const VIA = linha([[-46.5, -44.5], [-42, -46.6], [-37, -49.3], [-30, -48.8], [-22, -44.5], [-14, -39], [-7.5, -35.2], [-3, -34.2], [-3.4, -36.2], [-9, -40.5], [-18, -57], [-27, -77], [-30, -82.5], [-26.5, -85.5], [-20, -81.5], [-12.5, -71], [-3, -71.6], [-5.5, -78], [-14, -88.5], [-24, -101], [-37, -113.5], [-47, -120.8], [-38, -122.3], [-25, -118], [-12, -113.5], [-3, -115.4], [-7, -120.5], [-20, -126.8], [-36, -133], [-46.5, -142], [-54, -154], [-57.5, -172], [-58, -200], [-57.5, -225], [-55.5, -238], [-51.5, -239.5], [-48, -228], [-42.5, -205], [-36.5, -183], [-31, -174], [-20, -169.6], [-8, -170.6], [-3, -176]]);
+export const TRILHAS = [
+  [[1.6, -117], [4.5, -121], [8, -128.5], [12, -135.5], [15, -141.5], [20, -148.5], [25, -156], [29, -163.5], [34, -169.5], [40, -175.5], [43, -186], [47, -194], [49.5, -202.5], [54, -210], [60, -219], [66, -228], [75, -236], [90, -245]], // a principal
+  [[14.5, -141], [15, -152], [17, -162], [21, -171], [27, -180], [34, -187], [42, -195], [49, -202]], [[40, -175.5], [47, -177.5], [54, -180], [59, -184], [62, -191], [65, -198.5], [71, -206], [79, -212.5], [90, -220]],
+  [[7, -220], [14, -224.5], [22, -225.8], [27, -227.6], [33, -232.5], [38, -238.5], [43, -245]], [[20, -225.6], [20.4, -221.6], [22.6, -219.8]], // do largo do pagode aos banheiros e à encosta das cerejeiras
+  [[33, -211], [41, -219.5], [48, -227], [57, -237], [66, -246]], [[37, -232], [39, -226], [41, -219.5]]].map(linha);
+// por onde os carros sobem da rua do bairro até o estacionamento
+export const RAMPA = linha([[-46.5, -44.5], [-44.5, -33], [-42, -18], [-40.5, -2], [-39, 10], [-36, 22], [-32, 31], [-28, 37.5], [-23.5, 45], [-19.5, 52]]);
 export const RUAS = [[linha([[-12, 105], [-40, 109], [-62, 114.5], [-84, 122.5], [-104, 139]]), 5.4], [linha([[-1, 116.5], [12, 110], [30, 98.5], [41, 86], [60, 76], [84, 62]]), 4.6], [linha([[40.5, 84], [47, 66], [56, 46]]), 3.2]];
-const PATIO = [[-4, -9.5], [-9, -15], [-18, -22], [-28, -35], [-39, -48], [-48, -61], [-54, -70], [-61, -69], [-64, -60], [-54, -47], [-42.6, -42], [-36.6, -28], [-33, -14], [-26, -7], [-20, 1], [-10, 1.5], [-3, -3], [1.6, -7.4], [1.6, -9.6], [-1.6, -9.8]];
+const CANTEIRO = [[-4.6, -9], [-10.6, -13.2], [-20.6, -25.2], [-29.6, -36.7], [-37.6, -45.6]]; // a mureta entre o estacionamento e o morro
+const PATIO = [...CANTEIRO, [-41.5, -53], sant(7, -76), sant(7, -89), sant(-3.5, -90), sant(-5.6, -88), sant(-5.6, -80), sant(-7, -72), sant(-4, -62), [-42, -40], [-38.5, -28], [-37.5, -22], [-33.5, -12], [-27, -6], [-20, 1], [-10, 1.5], [-3, -3], [1.6, -7.4], [1.6, -9.6], [-1.6, -9.8]];
 const TERRACO = [[-19.4, 22], [-18.6, 15], [-20, 9.2], [-26, 9.2], [-26.6, 16], [-24, 22]];
 const PRACA = [[1, -177], [3, -186], [3.6, -196], [7, -206], [7.6, -222.4], [-21, -223], [-27.4, -221], [-26, -205], [-21, -193], [-21, -183], [-14, -178.4], [-6, -180], [-2.4, -177]];
-export const MIRANTE = { x0: -19.5, x1: 13, z0: -238, z1: -231.6, y: 74.5 }, PAGODE = { x: -10, z: -215.5, lado: 6.6 }, SALAO = { x: -65.4, z: -75.6, giro: .98 };
+export const MIRANTE = { x0: -19.5, x1: 13, z0: -238, z1: -231.6, y: 74.5 }, PAGODE = { x: -10, z: -215.5, lado: 6.6 }, SALAO = { x: sant(2.4, -97)[0], z: sant(2.4, -97)[1], giro: GIRO };
 const dentro = (p, x, z) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; return d; };
-export const POLIGONOS = { patio: PATIO, terraco: TERRACO, praca: PRACA };
+export const POLIGONOS = { patio: PATIO, canteiro: CANTEIRO, terraco: TERRACO, praca: PRACA };
 
 const naEscada = (x, z, folga = .12) => { for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (d <= e.meia + folga && s > .02 && s < e.l.total - .02) return e.altura(s); } return null; };
 export function chao(x, z) {
@@ -74,9 +96,11 @@ export function chao(x, z) {
 }
 // o terreno desenhado passa por baixo das escadas e da ponte
 const solo = (x, z) => {
-  let y = medido(x, z); for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (d < e.meia + 1.3 && s > .3 && s < e.fim) y = Math.min(y, e.altura(s) - .3 + Math.max(0, d - e.meia - .25) * 1.2); }
+  let y = medido(x, z); for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (e.plano(s)) { if (d < e.meia) y = Math.min(y, e.altura(s) - .05); } else if (d < e.meia + 1.3 && s > .3 && s < e.fim) y = Math.min(y, e.altura(s) - .3 + Math.max(0, d - e.meia - .25) * 1.2); }
   const [d, s] = perto(CHEGADA, x, z); if (d < 5.4) y = s > PONTE[0] && s < PONTE[1] ? Math.min(y, naChegada(s) - .55) : entre(naChegada(s) - .03, y, S(d, 3.4, 5.4));
-  if (x > MIRANTE.x0 && x < MIRANTE.x1 && z > MIRANTE.z0 && z < MIRANTE.z1 - .1) y = Math.min(y, MIRANTE.y - .12); return y;
+  if (x > MIRANTE.x0 && x < MIRANTE.x1 && z > MIRANTE.z0 && z < MIRANTE.z1 - .1) y = Math.min(y, MIRANTE.y - .12);
+  return dentro(PATIO, x, z) || perto(VIA, x, z)[0] < 2.2 || perto(RAMPA, x, z)[0] < 1.6 ? y - .12 : y; // sob a brita e o asfalto
+
 };
 export const ponte = { l: CHEGADA, de: PONTE[0], ate: PONTE[1], altura: naChegada };
 
@@ -86,7 +110,8 @@ export function livre(x, z, r = .25) { for (const e of ESCADAS) if (perto(e.l, x
 export function temCorrimao(e, s, lado) { if (s < 0 || s > e.fim) return false; const [x, z, , dx, dz] = em(e.l, s); return ![.5, 1].some(o => foraDasEscadas(x - dz * lado * (e.meia + o), z + dx * lado * (e.meia + o), .1)); }
 function foraDasEscadas(x, z, r) {
   const [dc, sc] = perto(CHEGADA, x, z); if (dc < 2.4 - r && sc > .6) return true;
-  const [dv, sv] = perto(VIA, x, z); if (dv < 1.7 - r) { const [vx, vz] = em(VIA, sv); if (Math.abs(medido(x, z) - medido(vx, vz)) < .45) return true; }
+  for (const v of [VIA, RAMPA]) { const [dv, sv] = perto(v, x, z); if (dv < 1.7 - r) { const [vx, vz] = em(v, sv); if (Math.abs(medido(x, z) - medido(vx, vz)) < .45) return true; } }
+  for (const p of CRUZA) if (foraDoPlano(p, x, z) <= 0) return true;
   for (const t of TRILHAS) if (perto(t, x, z)[0] < .95 - r) return true;
   if (dentro(PATIO, x, z) || dentro(TERRACO, x, z)) return true;
   if (dentro(PRACA, x, z)) return Math.max(Math.abs(x - PAGODE.x), Math.abs(z - PAGODE.z)) > PAGODE.lado + r;
@@ -95,7 +120,7 @@ function foraDasEscadas(x, z, r) {
 
 // ---------- a malha: fina perto do caminho, larga longe dele, em quadras que a câmera pode descartar ----------
 export function desenhar(cena, material, longe) {
-  const Q = 32, caminho = (x, z) => Math.min(perto(CHEGADA, x, z)[0], perto(VIA, x, z)[0], ...ESCADAS.map(e => perto(e.l, x, z)[0]), dentro(PATIO, x, z) || dentro(PRACA, x, z) ? 0 : 1e9);
+  const Q = 32, caminho = (x, z) => Math.min(perto(CHEGADA, x, z)[0], perto(VIA, x, z)[0], perto(RAMPA, x, z)[0], ...ESCADAS.map(e => perto(e.l, x, z)[0]), dentro(PATIO, x, z) || dentro(PRACA, x, z) ? 0 : 1e9);
   const quadra = (x0, z0, lado, p, m, saia) => {
     const n = Math.round(lado / p), pos = [], uv = [], ix = [], w = n + 3; // uma volta a mais, para baixo, esconde a emenda entre malhas
     for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) { const a = Math.min(n, Math.max(0, i)), b = Math.min(n, Math.max(0, j)), x = x0 + a * p, z = z0 + b * p, f = a !== i || b !== j; pos.push(x, solo(x, z) - (f ? saia : 0), z); uv.push((x - BAIRRO.x0) / 464, 1 - (z - BAIRRO.z0) / 544); }

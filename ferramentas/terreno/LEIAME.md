@@ -12,3 +12,7 @@ Precisa de rasterio, laspy, pyproj, mapbox-vector-tile, scipy, matplotlib.
 7. `exporta.py` grava `jogo/passeios/terreno-do-chureito.js` e `chao-do-chureito.webp`. Os scripts ficam em /tmp/ch/s e leem /tmp/ch.
 8. `jogo/passeios/relevo-do-chureito.js` dá a altura, as escadas, as ruas e por onde se anda; `santuario-layout.js` põe os volumes simples.
 9. `node ferramentas/terreno/fotografar.cjs /tmp/saida manha 1280x720 nome:x,z,giro,arfagem` fotografa e diz se cada ponto do percurso é alcançado.
+
+## Conferir uma construção escondida pelas árvores
+10. `pontos.py` separa os pontos de uma área; `copas.py` os mostra por altura; `telhados.py` ajusta planos e diz para que lado cada telhado desce (daí saem giro, beiral e cumeeira). `zoom.py x0 x1 z0 z1 nome` põe foto aérea e relevo lado a lado.
+11. O laser não mede o chão debaixo de telhado nem os patamares da escadaria: esses planos ficam em `PLANOS`, no relevo, decididos por fotos do lugar.
