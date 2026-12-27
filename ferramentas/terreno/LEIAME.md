@@ -10,7 +10,7 @@ Precisa de rasterio, laspy, pyproj, mapbox-vector-tile, scipy, matplotlib.
 ## Levar ao jogo
 6. `plano.py` desenha foto e curvas nos eixos do jogo. `coisas.py` tira do laser as casas (retângulo, altura, cor do telhado) e as árvores (posição, altura). Precisa dos LAS 8638, 8648, 8658 em las/x e 8637, 8647, 8657 em las/o, e de opencv.
 7. `exporta.py` grava `jogo/passeios/terreno-do-chureito.js` e `chao-do-chureito.webp`. Os scripts ficam em /tmp/ch/s e leem /tmp/ch.
-8. `jogo/passeios/relevo-do-chureito.js` dá a altura, as escadas, as ruas e por onde se anda; `santuario-layout.js` põe os volumes simples.
+8. `jogo/passeios/relevo-do-chureito.js` dá a altura, as escadas, as ruas e por onde se anda; `santuario.js` põe os volumes simples.
 9. `node ferramentas/terreno/fotografar.cjs /tmp/saida manha 1280x720 nome:x,z,giro,arfagem` fotografa e diz se cada ponto do percurso é alcançado.
 
 ## Conferir uma construção escondida pelas árvores

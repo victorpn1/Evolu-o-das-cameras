@@ -182,7 +182,7 @@ export function solSegue(cena, { sol, dir }, ate) {
 }
 
 // ---------- vento nas folhas e panos ----------
-function aoVento(m, forca) {
+export function aoVento(m, forca) {
   m.onBeforeCompile = (s) => {
     s.uniforms.tempo = TEMPO;
     s.vertexShader = "uniform float tempo;\n" + s.vertexShader.replace("#include <project_vertex>", `
@@ -200,7 +200,7 @@ function aoVento(m, forca) {
 }
 
 // ---------- árvores ----------
-const FOLHAS = {
+export const FOLHAS = {
   sakura: { cores: ["#fff4f7", "#ffe3ec", "#fbcfdd", "#f7bccf"], tinta: [0xffffff, 0xffeef3, 0xffe2ea] },
   momiji: { cores: ["#d8301c", "#e8502a", "#b81f18", "#f07a2c"], tinta: [0xffffff, 0xffd9b0, 0xffb9a0, 0xffe7a0] },
   verde: { cores: ["#5f8f3a", "#7aa648", "#466f2c", "#94b85c"], tinta: [0xffffff, 0xdfeccf, 0xcfe0c0] },
@@ -212,7 +212,7 @@ const FOLHAS = {
   azul: { cores: ["#6fb0ff", "#3d86ff", "#a9d0ff", "#2f6cf0"], tinta: [0xffffff] },
 };
 const cacheFolha = {};
-function texFolha(tipo) {
+export function texFolha(tipo) {
   if (cacheFolha[tipo]) return cacheFolha[tipo];
   const r = gerador(tipo.length * 991 + 5), rnd = (a, b) => a + r() * (b - a), { cores } = FOLHAS[tipo], N = 256;
   const c = tela(N, N, (g) => {
@@ -238,7 +238,7 @@ function texFolha(tipo) {
   return cacheFolha[tipo] = t;
 }
 // Uma árvore modelo: galhos que se dividem e tufos de folhas nas pontas. forma: sakura (larga), alta, bordo, pinho.
-function moldeDeArvore(forma, semente, densidade) {
+export function moldeDeArvore(forma, semente, densidade) {
   const r = gerador(semente), rnd = (a, b) => a + r() * (b - a), tubos = [], pontas = [];
   const Y = new THREE.Vector3(0, 1, 0);
   function galho(p, d, c, raio, nivel) {

@@ -115,7 +115,7 @@ const CANTEIRO = [[-4.6, -9], [-10.6, -13.2], [-20.6, -25.2], [-29.6, -36.7], [-
 const PATIO = [...CANTEIRO, [-41.5, -53], sant(7, -76), sant(7, -89), sant(-3.5, -90), sant(-5.6, -88), sant(-5.6, -80), sant(-7, -72), sant(-4, -62), [-42, -40], [-38.5, -28], [-37.5, -22], [-33.5, -12], [-27, -6], [-20, 1], [-10, 1.5], [-3, -3], [1.6, -7.4], [1.6, -9.6], [-1.6, -9.8]];
 const TERRACO = [[-19.4, 22], [-18.6, 15], [-20, 9.2], [-26, 9.2], [-26.6, 16], [-24, 22]];
 const PRACA = [[1, -177], [3, -186], [3.6, -196], [7, -206], [7.6, -222.4], [-21, -223], [-27.4, -221], [-26, -205], [-21, -193], [-21, -183], [-14, -178.4], [-6, -180], [-2.4, -177]];
-export const MIRANTE = { x0: -19.5, x1: 13, z0: -238, z1: -231.6, y: 74.5 }, PAGODE = { x: -10, z: -215.5, lado: 6.6 }, SALAO = { x: sant(2.4, -97)[0], z: sant(2.4, -97)[1], giro: GIRO };
+export const MIRANTE = { x0: -19.5, x1: 13, z0: -238, z1: -231.6, y: 74.5 }, PAGODE = { x: -10.27, z: -216.14, lado: 7.3 }, SALAO = { x: sant(2.4, -97)[0], z: sant(2.4, -97)[1], giro: GIRO };
 const dentro = (p, x, z) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; return d; };
 export const POLIGONOS = { patio: PATIO, canteiro: CANTEIRO, terraco: TERRACO, praca: PRACA };
 
