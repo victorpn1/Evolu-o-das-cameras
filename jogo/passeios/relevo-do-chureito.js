@@ -46,7 +46,7 @@ function escada(nome, pts, meia, n, y0, y1) {
 export const PRIMEIRA = escada("primeira", [[-15, 51.8], [-20.9, 23.6], [-21.3, 21.4]], 1.7, 54, -13.2, -5.2);
 export const DO_PORTAO = escada("do portão", [[-23.6, 9.8], [-25.3, 2.3], [-21.4, -4.4], [-19.2, -8.2]], 1.5, 36, -5, 0);
 export const GRANDE = escada("grande", [[0, -9], [0, -178]], 1.75, 398, .5, 61.9);
-export const DO_MIRANTE = escada("do mirante", [[3.4, -221.6], [3.4, -232.4]], 1.4, 48, 66.5, 74.4);
+export const DO_MIRANTE = escada("do mirante", [[3.4, -219.2], [3.4, -232.4]], 1.4, 48, 66.5, 74.4);
 export const ESCADAS = [PRIMEIRA, DO_PORTAO, GRANDE, DO_MIRANTE];
 
 // ---------- ruas e trilhas, lidas no relevo e na foto aérea ----------
@@ -81,8 +81,10 @@ const solo = (x, z) => {
 export const ponte = { l: CHEGADA, de: PONTE[0], ate: PONTE[1], altura: naChegada };
 
 // ---------- por onde se anda ----------
-export function livre(x, z, r = .25) {
-  for (const e of ESCADAS) { const [d, s] = perto(e.l, x, z); if (d < e.meia - r && s >= 0) return true; }
+export function livre(x, z, r = .25) { for (const e of ESCADAS) if (perto(e.l, x, z)[0] < e.meia - r) return true; return foraDasEscadas(x, z, r); }
+// o corrimão se abre onde uma rua, uma trilha ou um largo encosta na escada
+export function temCorrimao(e, s, lado) { if (s < 0 || s > e.fim) return false; const [x, z, , dx, dz] = em(e.l, s); return ![.5, 1].some(o => foraDasEscadas(x - dz * lado * (e.meia + o), z + dx * lado * (e.meia + o), .1)); }
+function foraDasEscadas(x, z, r) {
   const [dc, sc] = perto(CHEGADA, x, z); if (dc < 2.4 - r && sc > .6) return true;
   const [dv, sv] = perto(VIA, x, z); if (dv < 1.7 - r) { const [vx, vz] = em(VIA, sv); if (Math.abs(medido(x, z) - medido(vx, vz)) < .45) return true; }
   for (const t of TRILHAS) if (perto(t, x, z)[0] < .95 - r) return true;
