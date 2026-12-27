@@ -15,7 +15,7 @@ export function desgasteDe(estado, numero) {
 }
 
 const CABECA = /* glsl */`
-uniform sampler2D uMapa, uMarcas; uniform vec4 uGasto, uMais, uLente; uniform vec3 uSemente; uniform vec2 uVidro; varying vec3 vPeca, vPecaN; varying vec2 vMalha;
+uniform sampler2D uMapa, uMarcas; uniform vec4 uGasto, uMais, uLente; uniform vec3 uSemente; uniform vec2 uVidro; uniform float uUm; uniform vec4 uZonas[4]; varying vec3 vPeca, vPecaN; varying vec2 vMalha;
 float g_h(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float g_n(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(g_h(i), g_h(i + vec3(1,0,0)), f.x), mix(g_h(i + vec3(0,1,0)), g_h(i + vec3(1,1,0)), f.x), f.y), mix(mix(g_h(i + vec3(0,0,1)), g_h(i + vec3(1,0,1)), f.x), mix(g_h(i + vec3(0,1,1)), g_h(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float g_f(vec3 p) { return g_n(p) * .5 + g_n(p * 2.03) * .27 + g_n(p * 4.1) * .15 + g_n(p * 8.3) * .08; }
@@ -25,6 +25,8 @@ const CORPO = /* glsl */`
 {
   vec3 P = vPeca, N = normalize(vPecaN), S = uSemente; vec3 uso = texture2D(uMapa, vMalha).rgb; float quina = sqrt(uso.r), fundo = uso.g, vidro = step(.5, uso.b);
   float claro = dot(diffuseColor.rgb, vec3(.3, .6, .1)), metal = smoothstep(.35, .7, metalnessFactor), tinta = metal * (1. - smoothstep(.07, .16, claro)) * (1. - vidro), cromo = metal * smoothstep(.16, .4, claro) * (1. - vidro), couro = (1. - metal) * (1. - smoothstep(.1, .3, claro)) * (1. - vidro);
+  // modelo de um material só (Meshy): a tinta preta vem como plástico. Tudo o que é escuro vira tinta, menos as zonas de couro e a tampa
+  if (uUm > .5) { float fora = 1.; for (int i = 0; i < 3; i++) { vec4 z = uZonas[i]; vec2 d = max(z.xy - vec2(P.x, P.y), vec2(P.x, P.y) - z.zw); if (z.z > z.x && max(d.x, d.y) < 0. && (i < 2 || P.z < 0.)) fora = 0.; } vec4 t = uZonas[3]; if (t.z > 0. && length(P.xy - t.xy) < t.z && P.z > t.w) fora = 0.; tinta = fora * (1. - metal) * (1. - smoothstep(.07, .16, claro)); couro = (1. - fora) * (1. - metal) * (1. - smoothstep(.1, .3, claro)); metalnessFactor = mix(metalnessFactor, .35, tinta); }
   float grosso = g_f(P * 5. + S), medio = g_f(P * 17. + S.zxy), fino = g_f(P * 70. + S.yzx);
   // onde a mão, a alça e a mesa pegam: pontas do corpo, base e o alto do visor
   float pega = smoothstep(.27, .5, abs(P.x)) * .55 + smoothstep(.12, .27, -P.y) * .4 + smoothstep(.17, .3, P.y) * .45;
@@ -63,10 +65,11 @@ const CORPO = /* glsl */`
 }
 `;
 // peca: a câmera já no tamanho e giro certos; mapas: { nome do material: textura }; vidro: { x, y, r } do vidro da frente, com a largura da câmera = 1
-export function gastar(peca, mapas, marcas, vidro, d) {
+// zonas: só para modelo de um material: duas caixas de couro [x0, y0, x1, y1], uma terceira só das costas e, na quarta, a tampa [x, y, raio, z de onde começa]
+export function gastar(peca, mapas, marcas, vidro, d, zonas = null) {
   peca.updateWorldMatrix(true, true); const caixa = new THREE.Box3().setFromObject(peca), centro = caixa.getCenter(new THREE.Vector3()), larg = caixa.getSize(new THREE.Vector3()).x, para1 = new THREE.Matrix4().makeScale(1 / larg, 1 / larg, 1 / larg).multiply(new THREE.Matrix4().makeTranslation(-centro.x, -centro.y, -centro.z));
-  peca.traverse(o => { if (!o.isMesh) return; const m = o.material = o.material.clone(), nome = m.name.split(".")[0];
-    const u = { uMapa: { value: mapas[nome] }, uMarcas: { value: marcas }, uGasto: { value: new THREE.Vector4(d.latao, d.risco, d.sujo, d.po) }, uMais: { value: new THREE.Vector4(d.mao, d.mancha, d.nevoa, 0) }, uLente: { value: new THREE.Vector4(d.couro, d.fungo, vidro.r, larg) }, uSemente: { value: new THREE.Vector3(...d.semente) }, uVidro: { value: new THREE.Vector2(vidro.x, vidro.y) }, uPeca: { value: para1.clone().multiply(o.matrixWorld) } };
+  peca.traverse(o => { if (!o.isMesh) return; const m = o.material = o.material.clone(), nome = zonas ? "tudo" : m.name.split(".")[0];
+    const u = { uMapa: { value: mapas[nome] }, uMarcas: { value: marcas }, uGasto: { value: new THREE.Vector4(d.latao, d.risco, d.sujo, d.po) }, uMais: { value: new THREE.Vector4(d.mao, d.mancha, d.nevoa, 0) }, uLente: { value: new THREE.Vector4(d.couro, d.fungo, vidro.r, larg) }, uSemente: { value: new THREE.Vector3(...d.semente) }, uVidro: { value: new THREE.Vector2(vidro.x, vidro.y) }, uUm: { value: zonas ? 1 : 0 }, uZonas: { value: [0, 1, 2, 3].map(i => new THREE.Vector4(...(zonas?.[i] || [0, 0, 0, 0]))) }, uPeca: { value: para1.clone().multiply(o.matrixWorld) } };
     m.userData.gasto = u; m.customProgramCacheKey = () => "gasto";
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uPeca; varying vec3 vPeca, vPecaN; varying vec2 vMalha;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPeca = (uPeca * vec4(position, 1.)).xyz; vPecaN = mat3(uPeca) * normal; vMalha = MALHA;".replace("MALHA", "vMapUv"));
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + CABECA).replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + CORPO); }; });

@@ -8,7 +8,9 @@ PASTA, SAIDA, NOME, MV, DISCO = sys.argv[1:6]; du, dv, dr = map(float, DISCO.spl
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f"{PASTA}/a.gltf")
 c = bpy.context.scene; c.render.engine = "CYCLES"; c.cycles.device = "CPU"; c.cycles.samples = 24; c.render.bake.margin = 8
 o = next(x for x in bpy.data.objects if x.type == "MESH"); bpy.context.view_layer.objects.active = o; o.select_set(True)
-larg = max(o.dimensions); alvos = {}
+larg = max(o.dimensions)
+for i, m in enumerate(o.data.materials): m.name = m.name if len(o.data.materials) > 1 else 'tudo'   # o Meshy entrega um material só, sem nome
+alvos = {}
 for m in o.data.materials:
     ns, ls = m.node_tree.nodes, m.node_tree.links; ns.clear(); n = ns.new
     g = n("ShaderNodeNewGeometry"); b = n("ShaderNodeBevel"); b.samples = 16; b.inputs["Radius"].default_value = larg * .011
