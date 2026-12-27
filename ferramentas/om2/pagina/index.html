@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Olympus OM-2 modelada por código</title>
+<meta name="claude:search" content="Olympus OM-2 de 1975 com a lente Zuiko 50 mm f/1.8 em 3D, modelada por regras no Blender a partir de medidas tiradas de fotos. Dá para girar, aproximar, trocar entre a prateada e a preta, encaixar a sapata de flash e ver a malha. Comparador de câmeras usadas e jogo Kamera Mori.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130d);--ink:light-dark(#1d1810,#f5efe2);--linha:light-dark(#ddd3bf,#40372a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Yu Gothic",sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px 20px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:900;margin:0}h2{font-size:26px;line-height:1.15;font-weight:900;margin:24px 0 8px}
+#palco{position:relative;height:min(74vh,820px);min-height:480px;background:#a1967f;touch-action:none;cursor:grab}#palco:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#espera{position:absolute;inset:auto 0 14px;text-align:center;font-weight:700;margin:0;color:#1d1810;pointer-events:none}
+#botoes{background:#e8b21c;color:#1d1810}#botoes>div{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 28px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}legend{float:left;font-size:14px;font-weight:700;margin-right:8px}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#fff;color:#1d1810;cursor:pointer}
+button[aria-pressed=true]{background:#1d1810;color:#fff}button:focus-visible{outline:3px solid #1767c4;outline-offset:2px}
+p,li{max-width:70ch}p{margin:8px 0}ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
+@media(max-width:700px){#palco{height:auto;aspect-ratio:1/1;max-height:80vh;min-height:0}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><h1>Olympus OM-2, 1975</h1></header>
+<div id="palco"><canvas id="tela" aria-label="Olympus OM-2 em 3D; arraste para girar, role para aproximar"></canvas><p id="espera" role="status">Carregando a câmera…</p></div>
+<div id="botoes"><div>
+<fieldset id="vistas"><legend>Olhar</legend></fieldset>
+<fieldset id="cores"><legend>Versão</legend></fieldset>
+<fieldset><legend>Mostrar</legend><button id="sapata" aria-pressed="false">Sapata de flash</button><button id="malha" aria-pressed="false">Malha</button></fieldset>
+</div></div>
+<main>
+<p>Arraste para girar e role para chegar perto. Tudo aqui saiu de regras escritas em código: nenhuma peça foi baixada, escaneada ou gerada por IA de imagem.</p>
+<h2>Como foi feita</h2>
+<ul>
+<li><b>Medidas:</b> calculadas a partir de fotos de uma OM-2 real em quatro ângulos, com o tamanho oficial como régua.</li>
+<li><b>Gravações:</b> letras e números são geometria, então continuam nítidos de perto.</li>
+<li><b>Borracha:</b> os losangos do anel de foco são relevo de verdade.</li>
+<li><b>Couro:</b> o grão é um desenho calculado, sem foto.</li>
+</ul>
+<h2>Peso</h2>
+<p id="peso"></p>
+</main>
+<script type="module" src="./pagina.js"></script>
+</body></html>
