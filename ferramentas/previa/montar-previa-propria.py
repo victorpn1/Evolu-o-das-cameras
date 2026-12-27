@@ -2,7 +2,7 @@
 Os .glb e os sons vão em pacotes .bin; pacotes.js, que carrega antes do jogo, intercepta fetch e entrega cada arquivo.
 Uso, na raiz do repositório: python3 montar-previa-propria.py /home/user/p [extra.py]   (extra.py recebe a pasta em FORA e muda o que for só da prévia)
 No fim, escreve <pasta>.json: as levas de até 60 MB e 250 arquivos para publish_files (as chaves "as" e "path")."""
-import json, pathlib, re, shutil, sys
+import gzip, json, pathlib, re, shutil, sys
 R, F = pathlib.Path("."), pathlib.Path(sys.argv[1]); assert not F.exists(), "a pasta já existe"
 shutil.copytree(R / "jogo", F, ignore=shutil.ignore_patterns("*.md", "*.glb"))
 shutil.copytree(R / "dados/lentes", F / "dados/lentes", ignore=lambda d, l: [x for x in l if x.startswith("_")])
@@ -18,10 +18,10 @@ for n in ("casa", "rua"): pacote(f"{n}.bin", J.glob(f"modelos/{n}/*.glb"), J)
 pacote("sons.bin", J.glob("sons/*.mp3"), J); pacote("ambiente.bin", J.glob("sons/ambiente/*.mp3"), J)
 for a in [x for x in F.rglob("*.mp3") if "sons" in x.parts]: a.unlink()
 for p in ("", "perto/"):   # estes são grandes e entram um a um, só quando a câmera chega perto ou vai para a mão
-    for a in J.glob(f"modelos/{p}*.glb"): n = f"{'p' if p else 'c'}-{a.stem}.bin"; shutil.copy(a, F / n); indice[f"modelos/{p}{a.name}"] = [n, 0, a.stat().st_size]
+    for a in J.glob(f"modelos/{p}*.glb"): n = f"{'p' if p else 'c'}-{a.stem}.bin"; b = a.read_bytes(); g = gzip.compress(b, 6, mtime=0) if len(b) > 1.4e6 else b; (F / n).write_bytes(g); indice[f"modelos/{p}{a.name}"] = [n, 0, len(b)] + ([1] if g is not b else [])   # um artifact aceita 256 MiB: os maiores vão compactados, sem perda
 (F / "pacotes.js").write_text("""// Só da prévia: entrega os .glb e os sons que estão dentro dos pacotes .bin
 { const INDICE = %s, RAIZ = new URL("./", document.currentScript.src).href, real = window.fetch.bind(window), abertos = new Map();
-  const abrir = (n) => { if (!abertos.has(n)) { const p = real(RAIZ + n).then(r => { if (!r.ok) throw new Error(n + ": " + r.status); return r.blob(); }); p.catch(() => abertos.delete(n)); abertos.set(n, p); if (n[1] === "-") p.finally(() => setTimeout(() => abertos.delete(n), 1000)).catch(() => {}); } return abertos.get(n); };
+  const abrir = (n) => { if (!abertos.has(n)) { const p = real(RAIZ + n).then(r => { if (!r.ok) throw new Error(n + ": " + r.status); return Object.values(INDICE).some(i => i[0] === n && i[3]) ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).blob() : r.blob(); }); p.catch(() => abertos.delete(n)); abertos.set(n, p); if (n[1] === "-") p.finally(() => setTimeout(() => abertos.delete(n), 1000)).catch(() => {}); } return abertos.get(n); };
   window.fetch = (q, o) => { const u = new URL(q.url || q, document.baseURI).href.split("?")[0], i = u.startsWith(RAIZ) && INDICE[u.slice(RAIZ.length)]; return i ? abrir(i[0]).then(b => new Response(b.slice(i[1], i[1] + i[2]), { status: 200 })) : real(q, o); }; }
 """ % json.dumps(indice, separators=(",", ":")))
 h = (F / "index.html").read_text(); fim = '<script type="module" src="./jogo.js"></script>'; assert fim in h

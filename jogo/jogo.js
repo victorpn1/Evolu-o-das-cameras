@@ -964,6 +964,7 @@ function normalizar(obj, tamanho) {
 function acabamento(obj, est) {
   obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
   if (est?.camera && vestir(obj, est.camera.id, est.estado, est.n, testesFeitos(SAVE, est).includes("luz") ? 1 : 0)) { if (!texturaSimples) obj.traverse(o => { if (o.userData.materiais) o.material = o.userData.materiais.orig; }); return; } // marcas próprias (desgaste.js)
+  if (est?.camera && COM_MODELO.get(est.camera.id)?.fiel) return;
   try { prepararMateriais(obj); } catch (e) { console.warn("textura simplificada falhou", e); }
   const nota = est?.estado?.nota;
   if (nota === "J" || nota === "C") obj.traverse(o => { const s = o.userData.materiais?.simples; if (s) s.color.lerp(PO, nota === "J" ? .35 : .15); });

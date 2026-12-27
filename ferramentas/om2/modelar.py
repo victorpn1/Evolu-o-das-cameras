@@ -156,8 +156,20 @@ P = lambda x, y, z: [(X - x, y, z), (X + x, y, z)]
 def chapa(pts, r=.9):
     o = casco(pts, "corpo"); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=4, profile=.5, affect="EDGES", clamp_overlap=True); bm.normal_update(); bm.to_mesh(o.data); bm.free(); return o
 prisma = chapa(P(21.6, 61.2, 38) + P(17.2, 69.8, 37.6) + P(2.9, 82.8, 23.8) + P(4.6, 68.5, -.2) + P(18.6, 60, 30) + P(13, 60, 6) + P(11.4, 60, -.2) + P(21.6, 61.2, 30) + P(18.6, 60, 27))
-aba = chapa(P(4.4, 72, 6.2) + P(11.4, 67.6, -.4) + P(11.4, 58, -.4) + P(13.4, 58, 9) + P(13.2, 64.4, 9), .7)
-saias = [casco([(X + s * (x + f), H + h, z) for s in (-1, 1) for x, z in ((18.2, 26.2), (12.6, 6), (11.2, .7)) for f, h in ((e, -.3), (e, a), (-(b - a) * .8, b))], "corpo") for e, a, b in ((2.6, 0, 1.1), (1.5, .35, 2.2), (.7, 1, 3.6))]
+aba = chapa(P(4.4, 72, 6.2) + P(11.4, 67.6, -.4) + P(11.4, 58, -.4) + P(13, 58, 9) + P(13, 60.2, 9) + P(10.2, 64.4, 10) + P(7.8, 67.6, 11), .7)
+def saia(lado, n=26, k=9):
+    """curva suave entre a tampa e a parede do prisma: um perfil côncavo que corre pelo pé e some nas duas pontas"""
+    suave = lambda t: max(0, min(1, t)) ** 2 * (3 - 2 * max(0, min(1, t))); bm = bmesh.new(); aneis = []
+    for i in range(n):
+        z = .9 + 26.4 * i / (n - 1); v = (z - 6) / 1.6; dobra = 1.6 * (math.log1p(math.exp(-abs(v))) + max(v, 0))      # a quina do pé em z = 6, arredondada
+        x = 12.95 - .258 * (6 - z) + (.267 - .258) * dobra; R = .25 + 3.1 * suave((z - .9) / 6.5) * suave((27.3 - z) / 5)
+        perfil = [((1 - t) ** 2 * R - .75 * R * t * t, .95 * R * t * t - .02) for t in [q / (k - 1) for q in range(k)]] + [(-.75 * R - 1.2, .95 * R - .3), (-.75 * R - 1.2, -.5), (R, -.5)]
+        aneis.append([bm.verts.new((X + lado * (x + f), H + h, z)) for f, h in perfil])
+    m = len(aneis[0]); bm.faces.new(aneis[0]); bm.faces.new(aneis[-1])
+    for a, b in zip(aneis, aneis[1:]):
+        for q in range(m): bm.faces.new([a[q], a[(q + 1) % m], b[(q + 1) % m], b[q]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update(); return objeto(bm, "corpo")
+saias = [saia(-1), saia(1)]
 juntar(deck, prisma, aba, *saias)
 bm = bmesh.new(); bm.from_mesh(deck.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.02); bmesh.ops.dissolve_limit(bm, angle_limit=.01, verts=bm.verts, edges=bm.edges); bm.normal_update(); bm.to_mesh(deck.data); bm.free(); alisar(deck, 38); modificar(deck, "WEIGHTED_NORMAL", keep_sharp=True)
 
