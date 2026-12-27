@@ -34,7 +34,7 @@ export function viver({ cena, L, m, duro, prontos, obras, sit, ceu, chao, no, cl
   const povo = B.gente(cena, [
     { pts: [[-1, -8], ...linha(G, .4, G.total, 12), [.2, -190], [.8, -200], [-4, -203.6]], n: 0, visita: true },
     { pts: linha(R.CHEGADA, 5, R.CHEGADA.total - 1), n: n(3), larg: 1, vel: .95 },
-    { pts: [...linha(R.PRIMEIRA.l, .3, R.PRIMEIRA.l.total, 6), [-22.4, 14.6], ...linha(R.DO_PORTAO.l, .2, R.DO_PORTAO.l.total, 4), [-9.6, -7.2], [-1, -7.4]], n: n(5), larg: .6, vel: .7 },
+    { pts: [...linha(R.PRIMEIRA.l, .3, R.PRIMEIRA.l.total, 6), [-20.5, 18.4], [-20.3, 14.4], [-22.2, 11.6], ...linha(R.DO_PORTAO.l, .2, R.DO_PORTAO.l.total, 4), [-9.6, -7.2], [-1, -7.4]], n: n(5), larg: .6, vel: .7 },
     { pts: [[0, -7.4], ...linha(G, .4, G.total, 12), [.2, -190], [.8, -200], [-4, -203.6]], n: n(9), larg: .95, vel: .55 },
     { pts: [[-17, -10], [-27.5, -20], [-33.5, -32], [-38.6, -44], R.sant(2.6, -66), R.sant(2.6, -84.6)], n: n(6), larg: .8, vel: .75 },
     { pts: [[-14, -202.6], [1.4, -205.5], [5.4, -211.4], [12.4, -222], [18.4, -230.4], [20.4, -231.6], [16.5, -234.8], [12.2, -235.6], [6, -235.4]], n: n(4), larg: .45, vel: .65 },
@@ -46,7 +46,7 @@ export function viver({ cena, L, m, duro, prontos, obras, sit, ceu, chao, no, cl
     for (const p of quietos) { if (para(p)) { if (!p.conversa) povo.gesto(p, p.gesto === "reverencia" && t - p.tg < 1.4 ? "reverencia" : "paz", t); continue; } let q = (t + p.i * 13) % soma; const g = p.aliviado ? q < 5 ? "bebe" : "nada" : RITMO.find(r => (q -= r[1]) < 0)[0]; povo.gesto(p, g, t); } });
   B.pessoa(cena, ...truck.dentro, truck.n.g + PI / 2, { camisa: 0x41665a, calca: 0x2a2a2e, cabelo: 0x17130f, faixa: 0xf2ecdc }, { veste: "camisa", penteado: "coque", fala: false });
   noMirante.forEach(([a, b, g], i) => { B.pessoa(cena, a, chao(a, b), b, g, B.roupa(i * 3 + 1), { braco: "foto" }); duro.por(a, b, 0, .4, .4); });
-  if (!noite) { const [a, b] = R.sant(-6.9, -86.4); B.pessoa(cena, a, chao(a, b) + .1, b, R.GIRO + PI / 2, { camisa: 0xf6f3ea, calca: 0xc23a24, cabelo: 0x120f0d, faixa: 0xc23a24 }, { quimono: true }); }
+  if (!noite) { const [a, b] = R.sant(-7.5, -86.4); B.pessoa(cena, a, chao(a, b) + .1, b, R.GIRO + PI / 2, { camisa: 0xf6f3ea, calca: 0xc23a24, cabelo: 0x120f0d, faixa: 0xc23a24 }, { quimono: true }); }
 
   // ---------- luz da noite: só as oito lâmpadas mais perto acendem de verdade; as outras são a mancha no chão ----------
   const lampadas = [], luz = (a, y, b, cor, f, d) => lampadas.push({ p: new THREE.Vector3(a, y, b), cor: new THREE.Color(cor), f, d }); let acender = () => {};

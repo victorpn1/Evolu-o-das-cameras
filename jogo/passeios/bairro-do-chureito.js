@@ -28,6 +28,12 @@ export function bairro({ cena, L, duro, neve, noite, rnd, prontos }) {
   const caixa = new THREE.BoxGeometry(1, 1, 1), aguas = new THREE.BufferGeometry(); aguas.setAttribute("position", new THREE.Float32BufferAttribute([-.5, 0, -.5, .5, 0, -.5, .5, 0, .5, -.5, 0, .5, -.5, 1, 0, .5, 1, 0], 3)); aguas.setIndex([3, 2, 5, 3, 5, 4, 1, 0, 4, 1, 4, 5, 0, 3, 4, 2, 1, 5]); const duas = aguas.toNonIndexed(); duas.computeVertexNormals(); const cor = new THREE.Color(), grupos = new Map();
   longe.forEach((k, i) => { const q = `${Math.floor(k.x / 90)},${Math.floor(k.z / 90)}`; if (!grupos.has(q)) grupos.set(q, []); grupos.get(q).push([k, i]); });
   const mt = B.mat(0xffffff, .7), CORES = [0xe9e2d3, 0xd9d6cd, 0xd8c6a9, 0xe9e7e0, 0xc3c8c8, 0xb9a68c, 0xdcd9cf];
+  // telhas: fiadas que seguem a água do telhado, com a sombra de uma sobre a outra; somem com a distância
+  mt.onBeforeCompile = (s) => { s.vertexShader = "varying vec3 vT; varying float vQ;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      vT = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vQ = distance((instanceMatrix * vec4(position, 1.)).xyz, cameraPosition);`);
+    s.fragmentShader = "varying vec3 vT; varying float vQ;\n" + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      { float f = 1. - smoothstep(25., 75., vQ), fiada = fract(abs(vT.z) / .27), coluna = fract(vT.x / .3 + floor(abs(vT.z) / .27) * .5), n = fract(sin(dot(vec2(floor(vT.x / .3 + floor(abs(vT.z) / .27) * .5), floor(abs(vT.z) / .27)), vec2(12.9, 78.2))) * 43758.5);
+        diffuseColor.rgb *= mix(1., (.62 + .38 * smoothstep(0., .22, fiada)) * (.8 + .2 * smoothstep(0., .1, min(coluna, 1. - coluna))) * (.9 + .2 * n), f${neve ? " * .25" : ""}); }`); };
   for (const l of grupos.values()) { const a = new THREE.InstancedMesh(caixa, mp, l.length), b = new THREE.InstancedMesh(duas, mt, l.length); l.forEach(([{ x, y, z, w, d, a: g, h, c }, i], j) => { const t = h > 12 ? .3 : Math.min(1.9, d * .24), H = h - t + 1.6; a.setMatrixAt(j, B.matriz(x, y - 1.6 + H / 2, z, 0, g, 0, w, H, d)); a.setColorAt(j, cor.set(CORES[i * 5 % 7])); b.setMatrixAt(j, B.matriz(x, y + h - t - .06, z, 0, g, 0, w + .9, t, d + .9)); b.setColorAt(j, neve ? cor.set(0xf1f5f9) : cor.set("#" + c).lerp(new THREE.Color(0x4a5056), .45)); }); for (const o of [a, b]) { o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); cena.add(o); } }
   return { detalhe: detalhe.length, longe: longe.length };
 }

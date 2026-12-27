@@ -147,6 +147,6 @@ export function montar({ cena, renderer, sit }) {
   }
 
   const [ix, iz] = R.em(R.CHEGADA, 1.6);
-  return { pronto: Promise.all([pronto, obras.entra(), prontos.pronto(), prontas()]), ceu, ev: ceu.ev, inicio: { x: ix, z: iz, giro: .73 }, saida: [ix, chao(ix, iz), iz], mirantes: { Pagode: [2, -233] }, espelhos: [], chao, livre: (x, z, r) => R.livre(x, z, r) && !duro.em(x, z), passa, ...vida, nArv,
+  return { pronto: Promise.all([pronto, obras.entra(), prontos.pronto(), prontas()]), ceu, ev: ceu.ev, inicio: { x: ix, z: iz, giro: .73 }, saida: [ix, chao(ix, iz), iz], mirantes: { Pagode: [2, -233] }, espelhos: [], chao, livre: (x, z, r) => R.livre(x, z, r) && !duro.em(x, z), passa, ...vida, nArv, solido: duro.em,
     alcancar: [["Passagem sob o viaduto", 24.4, 146.6], ["Ponte", -4, 113.5], ["Pé da primeira escadaria", -16, 51.8], ["Grande portão", -21, 13], ["Food truck", -26, -25], ["Estacionamento", -28, -18], ["Rua em S, junto ao santuário", -30, -48.8], ["Fonte", ...R.sant(-3, -69)], ["Salão", ...R.sant(2.4, -84)], ["Pé da grande escadaria", 0, -9.6], ["Rua em zigue-zague", -47, -120.8], ["Praça do pagode", -10, -200], ["Mirante", -10, -234], ["Banheiros", 21, -213.8], ["Estátua", 8, -247.2], ["Trilha das cerejeiras", 65, -198.5]] };
 }
