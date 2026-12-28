@@ -49,6 +49,8 @@ AJUSTES = {
     "ft": 2, "p": 2, "canonvt": 2, "rb67": 2, "rb67p": 2, "gw690": 2, "sq": 2, "om4": 2,
     # Câmeras incluídas com os modelos 3D prontos (23/12/2026)
     "4000d": 1, "ql19": 2, "x300": 1, "ph2": 2, "spotf": 2, "mamc330": 3, "yt4": 3, "kiev60": 3, "holga120": 1,
+    # Mitsuca: poucos anúncios por modelo, quase só no Brasil
+    **dict.fromkeys(("mtergo", "mtninja", "mtbigboy", "mtmega1", "mtmd90", "mtbf800", "mtm25", "mtds5028"), 2),
     # Pioneiras digitais que quase ninguém guardou
     "dscf1": 2, "fs1pro": 2,
 }
@@ -89,14 +91,16 @@ def nivel_lente(l):
 
 def main():
     cams = json.loads((R / "dados/cameras.json").read_text(encoding="utf-8"))["cameras"]
-    ordem = sorted(cams, key=lambda c: -nota_camera(c))
+    # as que ficam só no site (so_site, nível à mão) não entram nas fatias, para não mudar o nível das outras no jogo
+    ordem = sorted((c for c in cams if not c.get("so_site")), key=lambda c: -nota_camera(c))
     fatias = [.04, .14, .32, .60]
     nivel = {}
     for i, c in enumerate(ordem):
         q = i / len(ordem)
         n = 5 if q < fatias[0] else 4 if q < fatias[1] else 3 if q < fatias[2] else 2 if q < fatias[3] else 1
         nivel[c["id"]] = teto_recente(c, n)
-    nivel.update({k: v for k, v in AJUSTES.items() if k in nivel})
+    todos = {c["id"] for c in cams}
+    nivel.update({k: v for k, v in AJUSTES.items() if k in todos})
     lentes = {}
     for arq in sorted((R / "dados/lentes").glob("*.json")):
         if arq.name.startswith("_"): continue
