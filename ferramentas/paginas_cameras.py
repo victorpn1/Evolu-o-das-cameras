@@ -217,7 +217,7 @@ class Paginas:
         pre = "../" * pasta.count("/"); url = self.SITE + pasta; t = titulo + " · Minha Câmera"
         pwa = re.sub(r'(href=")(?!https?:)', r"\g<1>" + pre, self.pwa)
         nav = "".join(f'<a href="{pre}{u}"{" aria-current=page" if u == pasta else ""}>{n}</a>' for u, n in
-                      [("", "Mapa"), ("cameras/", "Câmeras"), ("lista/", "Lista"), ("lentes/", "Lentes"), ("busca/", "Busca ideal"), ("colecao/", "Minha coleção"), ("desejos/", "Desejos"), ("kamera-mori/", "Jogo")])
+                      [("", "Mapa"), ("cameras/", "Câmeras"), ("lista/", "Lista"), ("lentes/", "Lentes"), ("busca/", "Busca ideal"), ("colecao/", "Minha coleção"), ("desejos/", "Desejos"), ("kamera-mori/", "Jogo"), ("sugerir/", "Sugerir")])
         m = (self.R / (SRC + "pagina.html")).read_text(encoding="utf-8")
         for k, v in {"PRE": pre, "TITULO": esc(t), "DESC": esc(desc), "URL": url, "SITE": self.SITE, "NAV": nav, "CSS": assets["camera.css"], "JS": assets["camera.js"],
                      "PWA": pwa, "EXTRA": extra, "CORPO": corpo}.items():   # CORPO por último: o texto das câmeras não passa pelas trocas
@@ -243,7 +243,7 @@ class Paginas:
 <div><p class="eb">{esc(marca)} · {c["y"]}</p><h1>{esc(c["nome"])}</h1><p class="tags">{"".join(f"<span>{esc(t)}</span>" for t in tags)}</p><p class="res">{esc(c["d"])}</p>{rar}
 <p class="ac"><button class="btn p" type="button" data-de="{esc(c["id"])}" aria-pressed="false" hidden>Quero comprar</button><button class="btn" type="button" data-mi="{esc(c["id"])}" aria-pressed="false" hidden>Tenho esta câmera</button><a class="btn" href="../../#s={c["id"]}">Ver no mapa</a><button class="btn" type="button" data-sh hidden>Compartilhar</button></p></div></div>
 <section><h2>Quanto custa usada</h2><div class="pxs">{self.precos(c)}</div><p class="sub">Só o corpo ou o conjunto básico, para saber se um anúncio está caro ou barato. “Visto” vem de anúncio ou loja; “estimado” é calculado a partir do preço de referência nos EUA e do câmbio. {esc(self.cambio["data"])}.</p><details><summary>Procurar anúncios agora</summary>{self.anuncios(c)}</details></section>
-<section><h2>Ficha técnica</h2><dl class="fi">{self.linhas(c)}</dl><p class="sub">{self.fonte_ficha(c)}</p></section>
+<section><h2>Ficha técnica</h2><dl class="fi">{self.linhas(c)}</dl><p class="sub">{self.fonte_ficha(c)}</p><p><a class="btn" href="../../sugerir/#corrigir={c["id"]}">Sugerir correção</a></p></section>
 {self.comparacao(c)}{self.familia(c)}{self.lentes(c)}{self.vizinhas(c)}</article>'''
         cam = json.dumps({"id": c["id"], "n": c["n"], "b": c["b"]}, ensure_ascii=False).replace("</", "<\\/")
         return pasta, self.moldura(pasta, f'{c["nome"]} ({c["y"]}): preço de usada e ficha', desc, corpo, assets, ld + f"<script>window.CAM={cam}</script>")
@@ -252,7 +252,7 @@ class Paginas:
         tri, ld = self.trilha([("Início", "../", self.SITE), ("Câmeras", "", self.SITE + "cameras/")]); M = {}
         for c in self.C: M.setdefault(c["b"], []).append(c)
         ms = sorted(M, key=lambda b: (-len(M[b]), b)); rot = lambda b: "Soviéticas" if b == "URSS" else b
-        corpo = (f'{tri}<h1>Todas as câmeras</h1><p class="res">{len(self.C)} câmeras de {len(M)} marcas, cada uma com a sua página: preço de usada, ficha, concorrentes e lentes.</p>'
+        corpo = (f'{tri}<h1>Todas as câmeras</h1><p class="res">{len(self.C)} câmeras de {len(M)} marcas, cada uma com a sua página: preço de usada, ficha, concorrentes e lentes. Falta alguma? <a href="../sugerir/#incluir">Sugira a inclusão</a>.</p>'
                  f'<p class="bus" hidden><label for="fq">Achar uma câmera</label><input id="fq" type="search" autocomplete="off" placeholder="Ex.: AE-1, D700, X100"><span class="sub" id="fn" role="status"></span></p>'
                  f'<p class="tags ir">{"".join(f"""<a href="#{slug(b)}">{esc(rot(b))} <small>{len(M[b])}</small></a>""" for b in ms)}</p>'
                  + "".join(f'<section class="mk" id="{slug(b)}"><h2>{esc(rot(b))}</h2><ul class="ix">' + "".join(
