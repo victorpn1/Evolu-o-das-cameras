@@ -153,6 +153,9 @@ if not UNICO:
     _sp = importlib.util.spec_from_file_location("paginas_extras", R / "ferramentas/paginas_extras.py")   # kamera-mori/ e creditos/
     _px = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_px)
     _P = _pc.Paginas(R, dados, dados["enderecos"], SITE, pwa)
+    _js_sug = _px.js_sugerir(_P)   # formulário da página sugerir/; destino das sugestões em dados/sugestoes.json
+    (R / "assets/sugerir.js").write_text(_js_sug, encoding="utf-8")
+    assets["sugerir.js"] = "sugerir.js?v=" + hashlib.sha256(_js_sug.encode("utf-8")).hexdigest()[:10]
     for pasta, html in _px.todas(_P, assets) + _P.todas(assets):
         (R / pasta).mkdir(parents=True, exist_ok=True)
         (R / pasta / "index.html").write_text(html, encoding="utf-8")

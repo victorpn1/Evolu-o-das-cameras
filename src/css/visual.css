@@ -200,3 +200,5 @@ button .ic,button .zl,button .pip,button .ti,button .sx,button .tx{pointer-event
  #info .lk,#info .pr a,#info .srd a,#info .pxm .lk{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
  #info dd .lk{margin-right:2px}
 }
+/* 12 itens no menu: aperta um pouco nas telas médias para o último (Sugerir) não ficar cortado */
+@media(min-width:1101px) and (max-width:1400px){#app header .tabs .tab{padding-left:9px;padding-right:9px}}
