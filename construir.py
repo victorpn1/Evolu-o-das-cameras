@@ -104,7 +104,8 @@ def montar(aba, pasta, titulo, desc, assets):
     if not UNICO:  # tira os <script> vazios que guardavam o código e põe os arquivos de assets/
         html = re.sub(r"<script>\s*</script>", "", html)
         a = lambda k: pre + "assets/" + assets[k]
-        html = html.replace("</body>", f'<script>window.RAIZ="{pre}";window.FOTOGRAFAR_SRC=new URL("{a("fotografar.js")}",location.href).href</script>'
+        # O site troca de pasta sem recarregar (pushState): fixa já aqui a raiz e os links relativos (Jogo, Créditos, Todas as câmeras), senão eles quebram ao mudar de aba
+        html = html.replace("</body>", f'<script>window.RAIZ=new URL("{pre}"||"./",location.href).href;document.querySelectorAll(\'a[href]:not([href^="#"])\').forEach(a=>{{a.href=a.href}});window.FOTOGRAFAR_SRC=new URL("{a("fotografar.js")}",location.href).href</script>'
                             f'<script src="{a("dados.js")}"></script><script src="{a("base.js")}"></script><script src="{a("site.js")}"></script></body>', 1)
         html = html.replace("</head>", f'<link rel="stylesheet" href="{a("site.css")}"></head>', 1)
     t = titulo if aba == "tree" else titulo + " · Minha Câmera"
