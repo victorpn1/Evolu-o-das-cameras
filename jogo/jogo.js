@@ -68,9 +68,10 @@ const rnd = (a = 1, b) => b === undefined ? acaso() * a : a + acaso() * (b - a);
 const sorteia = (lista) => lista[acaso() * lista.length | 0];
 
 // ---------- estoque: as câmeras do site, sorteadas a cada visita (veja estoque.js) ----------
+// "so_site" em cameras.json = câmera que fica só no site, fora do jogo (as Mitsuca, vendidas no Brasil e sem modelo 3D)
 const FICHAS = {}; let CATALOGO = [];
 for (const url of ["../dados/cameras.json", "dados/cameras.json"]) {
-  try { const r = await fetch(url); if (!r.ok) continue; CATALOGO = (await r.json()).cameras || []; break; } catch { }
+  try { const r = await fetch(url); if (!r.ok) continue; CATALOGO = ((await r.json()).cameras || []).filter(c => !c.so_site); break; } catch { }
 }
 for (const c of CATALOGO) FICHAS[c.id] = c;
 // lentes do site: um arquivo por grupo em dados/lentes/ (os que começam com "_" são exemplos)

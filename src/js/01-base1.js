@@ -1,7 +1,7 @@
 const L=DADOS.familias,D=DADOS.cameras.map(c=>[c.id,c.n,c.y,c.fam,c.p,c.t,c.m,c.s,c.f,c.o,c.d,c.usd,c.b,c.tr,c.vs]);
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),$=s=>document.querySelector(s);
 const CAT=[["Clássicas (caixa, fole, TLR)","#a16207"],["Telemétricas","#f59e0b"],["Compactas de filme","#14b8a6"],["SLR de filme","#8b5cf6"],["DSLR","#ec4899"],["Mirrorless","#3b82f6"],["Compactas digitais","#22c55e"],["Instantâneas","#f97316"]];
-const BR={Canon:"#e11d48",Nikon:"#ca8a04",Hasselblad:"#0ea5e9",Mamiya:"#a855f7",Pentax:"#84cc16",Fujifilm:"#0d9488",Bronica:"#78716c",Rollei:"#0891b2",Contax:"#be185d",Sony:"#6366f1",Leica:"#f97316",Olympus:"#2563eb",Minolta:"#16a34a",Panasonic:"#06b6d4",Kodak:"#eab308",Polaroid:"#fb7185",Konica:"#65a30d",Yashica:"#9ca3af",Ricoh:"#be123c",Sigma:"#475569","Zeiss Ikon":"#64748b",Ihagee:"#92400e",Argus:"#a8a29e","URSS":"#b91c1c",Holga:"#64748b"};
+const BR={Canon:"#e11d48",Nikon:"#ca8a04",Hasselblad:"#0ea5e9",Mamiya:"#a855f7",Pentax:"#84cc16",Fujifilm:"#0d9488",Bronica:"#78716c",Rollei:"#0891b2",Contax:"#be185d",Sony:"#6366f1",Leica:"#f97316",Olympus:"#2563eb",Minolta:"#16a34a",Panasonic:"#06b6d4",Kodak:"#eab308",Polaroid:"#fb7185",Konica:"#65a30d",Yashica:"#9ca3af",Ricoh:"#be123c",Sigma:"#475569","Zeiss Ikon":"#64748b",Ihagee:"#92400e",Argus:"#a8a29e","URSS":"#b91c1c",Holga:"#64748b",Mitsuca:"#7e22ce"};
 const FM=["Médio formato","35mm","Full frame","APS-H","APS-C","Micro 4/3","1,5″","1″","2/3″","1/1,7″","1/1,8″","1/2,3″","≤1/2,7″","Instantâneo","Outros filmes"];
 const fmt=s=>/nstant/.test(s)?"Instantâneo":/Filme (110|126|127|APS|disco|620)/.test(s)?"Outros filmes":/Micro 4\/3|Four Thirds/.test(s)?"Micro 4/3":/m[eé]dio formato/.test(s)?FM[0]:/35mm/.test(s)?"35mm":/full frame/.test(s)?"Full frame":/APS-H/.test(s)?"APS-H":/APS-C/.test(s)?"APS-C":/1,5/.test(s)?"1,5″":/CMOS 1″/.test(s)?"1″":/2\/3″/.test(s)?"2/3″":/1\/2[.,]7|1\/3″/.test(s)?"≤1/2,7″":/1\/1[.,]7/.test(s)?"1/1,7″":/1\/2[.,]3/.test(s)?"1/2,3″":"1/1,8″";
 const cat=t=>/^Instant/.test(t)?7:/TLR|^Caixa|^Fole|^Clássica/.test(t)?0:/^Telem/.test(t)?1:/^Compacta (telem|AF|de filme)/.test(t)?2:/DSLR/.test(t)?4:/SLR/.test(t)?3:/Mirror/.test(t)?5:6;
@@ -40,6 +40,7 @@ const CO=[
 [1949,"Yashica","Yashima Seiki","Fundada em dezembro de 1949, em Nagano (Japão). Passou a se chamar Yashica em 1957.","Wikipédia (Yashica)"],
 [1956,"Bronica","Zenza Bronica","Fundada por Zenzaburo Yoshino, no Japão. Fez SLRs de médio formato modulares (ETR, SQ, GS-1).",""],
 [1982,"Holga","Holga","Câmera de plástico criada em Hong Kong por Lee Ting-mo, para filme 120 barato.",""],
+[1997,"Mitsuca","Mitsuca","Marca de câmeras baratas vendida no Brasil desde 1997, primeiro de filme e depois digitais.","Museu da Coopermiti"],
 [1961,"Sigma","Sigma Corporation","Fundada por Michihiro Yamaki, no Japão. Famosa pelas objetivas, faz câmeras com sensor Foveon (DP, fp).",""]];
 CO.sort((a,b)=>a[0]-b[0]);CO.forEach((a,i)=>CO[i]={y:a[0],b:a[1],n:a[2],d:a[3],v:a[4]});
 const FW=120,FH=24;let FB=[0,0];

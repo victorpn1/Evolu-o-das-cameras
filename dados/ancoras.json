@@ -30,5 +30,12 @@
 {"id":"af35m","m":"br","min":750,"max":750,"fonte":"OLX","url":"https://www.olx.com.br/cameras-e-filmadoras/estado-sp/sao-paulo-e-regiao/pinheiros","data":"2026","obs":"um anúncio"},
 {"id":"z60","m":"br","min":140,"max":140,"fonte":"OLX","url":"https://www.olx.com.br/cameras-e-filmadoras/estado-sp/sao-paulo-e-regiao/pinheiros","data":"2026","obs":"um anúncio, vendida como Prima Zoom 60 e sem teste"},
 {"id":"nf3","m":"br","min":2400,"max":2400,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-filme-35mm","data":"2026","obs":"um anúncio, F3 HP"},
-{"id":"nf100","m":"br","min":1300,"max":1500,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-filme-35mm","data":"2026","obs":"um anúncio com preço reduzido"}
+{"id":"nf100","m":"br","min":1300,"max":1500,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-filme-35mm","data":"2026","obs":"um anúncio com preço reduzido"},
+{"id":"mtninja","m":"br","min":85,"max":85,"fonte":"Loja do Som (lista de anúncios)","url":"https://www.lojadosom.com.br/especiais/camera-analogica-mitsuca/","data":"consulta de 28/12/2026","obs":"um anúncio, Ninja 1 e 2","calibra":false},
+{"id":"mtbigboy","m":"br","min":100,"max":100,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-mitsuca","data":"consulta de 28/12/2026","obs":"um anúncio, funcionando","calibra":false},
+{"id":"mtmega1","m":"br","min":100,"max":100,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-mitsuca","data":"consulta de 28/12/2026","obs":"um anúncio, com capa","calibra":false},
+{"id":"mtmd90","m":"br","min":60,"max":150,"fonte":"Loja do Som, OLX e Paulo Flash","url":"https://www.olx.com.br/anuncios/camera-mitsuca","data":"consulta de 28/12/2026","obs":"quatro anúncios; o mais caro é revisado","calibra":false},
+{"id":"mtbf800","m":"br","min":60,"max":85,"fonte":"Loja do Som (lista de anúncios)","url":"https://www.lojadosom.com.br/especiais/camera-analogica-mitsuca/","data":"consulta de 28/12/2026","obs":"anúncios de usadas","calibra":false},
+{"id":"mtm25","m":"br","min":200,"max":300,"fonte":"Loja do Som (lista de anúncios)","url":"https://www.lojadosom.com.br/especiais/camera-analogica-mitsuca/","data":"consulta de 28/12/2026","obs":"três anúncios","calibra":false},
+{"id":"mtds5028","m":"br","min":199,"max":199,"fonte":"OLX","url":"https://www.olx.com.br/anuncios/camera-mitsuca","data":"consulta de 28/12/2026","obs":"um anúncio, funcionando","calibra":false}
 ]
