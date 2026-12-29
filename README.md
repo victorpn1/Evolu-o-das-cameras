@@ -34,7 +34,7 @@ Site no ar: https://victorpn1.github.io/Evolu-o-das-cameras/
 
 O site tem duas montagens no mesmo endereço, com os mesmos dados. Até 600 px de largura vale a de celular: lista em linhas, ficha e filtros em folhas que sobem de baixo, busca na tela inicial e barra de atalhos também nas páginas das câmeras. O botão "voltar" do aparelho fecha a folha aberta.
 
-Código em `src/js/21-celular.js` e `src/css/zz-celular.css` (carregado por último); nas páginas das câmeras, fim de `src/camera/camera.css` e `barra()` em `ferramentas/paginas_cameras.py`. Ao criar uma tela nova, confira em 375 px e em 1280 px.
+Código em `src/js/21-celular.js` e `src/css/zz-celular.css` (carregado por último); nas páginas das câmeras, fim de `src/camera/camera.css` e `barra()` em `ferramentas/paginas_cameras.py`. Em aparelhos de toque, os links do jogo abrem antes o aviso de `src/js/22-aviso-jogo.js`. Ao criar uma tela nova, confira em 375 px e em 1280 px.
 
 ## Quem atualiza o quê
 

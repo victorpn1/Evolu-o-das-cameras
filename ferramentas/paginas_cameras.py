@@ -285,4 +285,4 @@ def js_da_pagina(R):
         assert len(l) == 1, "linha não encontrada no JS: " + ini
         return l[0]
     return "\n".join(["(function(){"] + [linha(b1, "const norm=")] + [linha(v2, i) for i in ("const esc=", "const qn=", "const PH=", "const SW=", "const toks=", "function samePage(")]
-                     + ["const B=window.CAM?{[CAM.id]:CAM}:{};let sel=window.CAM?CAM.id:null;", ler("src/js/09-fotos.js"), ler(SRC + "camera.js"), "})();"]) + "\n"
+                     + ["const B=window.CAM?{[CAM.id]:CAM}:{};let sel=window.CAM?CAM.id:null;", ler("src/js/09-fotos.js"), ler(SRC + "camera.js"), "})();"]) + "\n" + ler("src/js/22-aviso-jogo.js")
