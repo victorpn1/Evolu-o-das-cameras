@@ -102,8 +102,8 @@ const t=e.target.closest("[data-tg]");if(t&&!$("#modal").hidden)$("#modal").hidd
 
 /* ===== Fundação das marcas ===== */
 function coModal(i){const o=CO[i],cs=C.filter(c=>c.b===o.b).sort((a,b)=>a.y-b.y).slice(0,4);$("#mc").innerHTML=`<div class="mh"><b>Fundação da marca</b><button class="btn" data-x>Fechar</button></div><div class="mo2"><h3 style="color:${BR[o.b]}">${esc(o.b)} · ${o.y}</h3><p><b>${esc(o.n)}</b></p><p>${esc(o.d)}</p><p class="sub">${o.v?"Data conferida em fonte: "+esc(o.v)+".":"Data de referência, a conferir."}</p><p class="sub">Primeiras câmeras no mapa:</p><div class="tch">${cs.map(c=>`<button class="cc" data-tg="${c.id}" style="--b:${BR[c.b]}">${esc(c.n)}<small>${c.y}</small></button>`).join("")}</div><button class="btn" data-tlj="${o.y}|${esc(o.b)}">Ver na linha do tempo</button></div>`;$("#modal").hidden=false}
-document.addEventListener("click",e=>{const f=e.target.closest(".fo");if(f){coModal(+f.dataset.co);return}const j=e.target.closest("[data-tlj]");if(j){const[y,b]=j.dataset.tlj.split("|");$("#modal").hidden=true;tab("tl");TB="";tlr();requestAnimationFrame(()=>{const el=[...document.querySelectorAll("#tl .te")].find(x=>x.querySelector(".ty").textContent==y&&x.querySelector(".tbn").textContent==b);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})})}});
-document.addEventListener("keydown",e=>{const f=e.target.closest&&e.target.closest(".fo");if(f&&(e.key=="Enter"||e.key==" ")){e.preventDefault();coModal(+f.dataset.co)}});
+document.addEventListener("click",e=>{const f=e.target.closest(".fo[data-co]");if(f){coModal(+f.dataset.co);return}const j=e.target.closest("[data-tlj]");if(j){const[y,b]=j.dataset.tlj.split("|");$("#modal").hidden=true;tab("tl");TB="";tlr();requestAnimationFrame(()=>{const el=[...document.querySelectorAll("#tl .te")].find(x=>x.querySelector(".ty").textContent==y&&x.querySelector(".tbn").textContent==b);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})})}});
+document.addEventListener("keydown",e=>{const f=e.target.closest&&e.target.closest(".fo[data-co]");if(f&&(e.key=="Enter"||e.key==" ")){e.preventDefault();coModal(+f.dataset.co)}});
 /* ===== Parte 4: exportação para Excel (.xlsx escrito à mão, sem bibliotecas) ===== */
 const U8=new TextEncoder();
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -303,7 +303,7 @@ rove();
  const q=new URLSearchParams(location.hash.slice(1)),t=window.tAtual?tAtual():(q.has("w")?"wsh":q.get("t"));   /* #w=… é uma lista de desejos compartilhada (10-desejos.js) */
  const deep=(t&&TABS[t]&&t!="tree")||q.get("s");
  if(deep){$("#hero").classList.add("gone");Promise.resolve().then(()=>{$("#open").click();if(t&&TABS[t]&&t!="tree")window.tab(t,true);try{history.replaceState(null,"","#"+enc())}catch(e){}})}   /* depois que todos os módulos carregaram (preços, lista, fotos) */
- else setTimeout(()=>{try{$("#open").focus({preventScroll:true})}catch(e){}},900);
+ else if(innerWidth>600)setTimeout(()=>{try{$("#open").focus({preventScroll:true})}catch(e){}},900);
 })();
 })();
 /* ===== Preços por mercado: Brasil, Japão e EUA ===== */
@@ -1901,4 +1901,148 @@ window.info=function(){const r=_i.apply(this,arguments),u=sel&&pagCamera(sel),b=
  if(u&&b&&!document.querySelector("#info .pgc")){const a=document.createElement("a");a.className="btn pgc";a.href=u;a.textContent="Abrir página";a.title="Página própria desta câmera, boa para compartilhar";b.after(" ",a);
   const s=document.createElement("a");s.className="btn pgc";s.href=base+"sugerir/"+fim+"#corrigir="+encodeURIComponent(sel);s.textContent="Sugerir correção";a.after(" ",s)}
  return r};
+})();
+/* ===== Versão de celular (telas de até 600 px) =====
+   O endereço, os dados e os módulos são os mesmos do computador; aqui o celular ganha outra montagem:
+   lista em linhas compactas, ficha e filtros em folhas que sobem de baixo, busca na tela inicial e "Mais" em blocos.
+   No computador nada disto age: tudo confere MOB.matches. Estilos: src/css/zz-celular.css. */
+(function(){
+"use strict";
+const MOB=matchMedia("(max-width:600px)"),mob=()=>MOB.matches;
+const qa=(s,r)=>[...(r||document).querySelectorAll(s)],ic=(k,c)=>window.__icon(k,c);
+const app=$("#app"),aside=$("#app aside"),info0=$("#info"),wrap=$("#app .wrap"),md=$("#modal"),fg=$("#fg");
+
+/* ---------- botão "voltar" do aparelho fecha a folha de cima em vez de sair da página ---------- */
+const pilha=[];let voltando=0;
+function camada(nome,fecha){if(!mob()||pilha.some(c=>c.nome===nome))return;try{history.pushState(null,"","#"+enc())}catch(e){return}   /* sem histórico (prévia fechada): nada a desfazer depois */
+ pilha.push({nome,fecha})}
+function saiu(nome){const i=pilha.findIndex(c=>c.nome===nome);if(i<0)return;const topo=i===pilha.length-1;pilha.splice(i,1);if(topo){voltando++;history.back()}}
+addEventListener("popstate",e=>{
+ if(voltando){voltando--;saveUrl();e.stopImmediatePropagation();return}
+ const c=pilha.pop();if(c){c.fecha();saveUrl();e.stopImmediatePropagation()}},true);
+
+/* ---------- fundo escuro atrás das folhas ---------- */
+const veu=document.createElement("div");veu.id="veu";veu.hidden=true;app.append(veu);
+const lentesAbertas=()=>{const c=$("#ln-cat");return !!c&&c.classList.contains("fo")};
+const fechaFg=()=>{if(!fg.classList.contains("hide"))$("#ft").click()};
+const fechaLt=()=>{if(LT.open)$("#lt-fb").click()};
+const fechaLn=()=>{if(lentesAbertas()){const b=$("[data-ln-fclose]");if(b)b.click()}};
+const fechaFicha=()=>{if(sel)desel()};
+veu.addEventListener("click",()=>{fechaFg();fechaLt();fechaLn();if(window.__ct!=="tree")fechaFicha()});
+function sinc(){
+ if(!mob()){veu.hidden=true;return}
+ const f={fg:!fg.classList.contains("hide")&&window.__ct==="tree",lt:LT.open&&window.__ct==="lst",ln:lentesAbertas()&&window.__ct==="lens",ficha:!!info0.querySelector(".fade")};
+ [["fg",fechaFg],["lt",fechaLt],["ln",fechaLn],["ficha",fechaFicha]].forEach(([n,fn])=>f[n]?camada(n,fn):saiu(n));
+ veu.hidden=!(f.fg||f.lt||f.ln||(f.ficha&&window.__ct!=="tree"))}
+document.addEventListener("click",()=>setTimeout(sinc,0));
+document.addEventListener("keydown",()=>setTimeout(sinc,0));
+
+/* ---------- ficha da câmera: folha que abre por cima da aba em que a pessoa está ---------- */
+const alca=document.createElement("button");alca.type="button";alca.className="alca";alca.setAttribute("aria-label","Aumentar ou diminuir a ficha");
+aside.prepend(alca);
+let y0=null,dy=0;
+const cheia=v=>{aside.classList.toggle("cheia",v)};
+alca.addEventListener("pointerdown",e=>{y0=e.clientY;dy=0;alca.setPointerCapture(e.pointerId);aside.classList.add("puxa")});
+alca.addEventListener("pointermove",e=>{if(y0==null)return;dy=e.clientY-y0;aside.style.setProperty("--dy",Math.max(0,dy)+"px")});
+const solta=()=>{if(y0==null)return;y0=null;aside.classList.remove("puxa");aside.style.removeProperty("--dy");
+ if(dy<-30)cheia(true);else if(dy>50){if(aside.classList.contains("cheia")&&window.__ct==="tree")cheia(false);else fechaFicha()}};
+alca.addEventListener("pointerup",solta);alca.addEventListener("pointercancel",()=>{dy=0;solta()});
+alca.addEventListener("click",()=>{if(Math.abs(dy)<6&&window.__ct==="tree")cheia(!aside.classList.contains("cheia"));dy=0});
+let ultima=null;
+new MutationObserver(()=>{const f=info0.querySelector(".fade");if(!f)ultima=null;
+ else if(sel!==ultima){ultima=sel;if(mob()){aside.scrollTop=0;if(window.__ct==="tree")cheia(false)}}
+ if(f&&mob()&&window.__ct!=="tree"&&!f.querySelector("[data-vm]")){const b=document.createElement("button");b.type="button";b.className="btn vm";b.dataset.vm=sel;b.textContent="Ver no mapa";const r=f.querySelector("[data-my]");r?r.after(" ",b):f.append(b)}
+ sinc()}).observe(info0,{childList:true});
+const _go=window.goCam;
+window.goCam=function(id){if(!mob()||window.__ct==="tree"||!B[id])return _go(id);sel=id;upd();info()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vm]");if(b)_go(b.dataset.vm)});
+/* no mapa, a câmera escolhida fica no espaço livre acima da folha */
+const _ce=window.center;
+window.center=function(id,f){const c=B[id],t=$("#tree");if(!mob()||!sel||!c||c.cy==null)return _ce(id,f);
+ const livre=Math.max(120,aside.getBoundingClientRect().height?innerHeight*.5-t.getBoundingClientRect().top:t.clientHeight);
+ t.scrollTo({left:(c.x+NW/2)*Z-t.clientWidth/2,top:26+(c.cy+NH/2)*Z-livre/2,behavior:"smooth"})};
+/* lentes: "Preços de" mora dentro da folha de filtros no celular e na barra no computador */
+function precoLn(){const m=$("#ln-mk"),l=m&&m.closest("label");if(!l)return;mob()?$("#ln-fp").prepend(l):$("#ln-ftog").before(l)}
+/* trocar de aba fecha o que estiver aberto, sem mexer no histórico que a própria aba escreve */
+const _tab=window.tab;let abrindo=true;setTimeout(()=>{abrindo=false},400);   /* link direto com ficha (#s=…) mantém a ficha aberta */
+window.tab=function(k){
+ if(mob()&&k!==window.__ct){pilha.length=0;fg.classList.add("hide");LT.open=false;const c=$("#ln-cat");if(c)c.classList.remove("fo");if(sel&&!abrindo)ds()}
+ const r=_tab.apply(this,arguments);if(k==="lens")precoLn();sinc();return r};
+/* a comparação também fecha com o "voltar" */
+new MutationObserver(()=>{if(!md.hidden&&md.querySelector(".cmpt"))camada("cmp",()=>{md.hidden=true});else if(md.hidden)saiu("cmp")}).observe(md,{attributes:true,attributeFilter:["hidden"]});
+
+/* ---------- filtros em folha: título em cima, "Ver N câmeras" embaixo ---------- */
+function folha(el,limpar,fechar){if(el.querySelector(".fo-t"))return;
+ const t=document.createElement("div");t.className="fo-t";t.innerHTML='<b>Filtros</b><button type="button" class="x" aria-label="Fechar filtros">'+ic("x")+'</button>';
+ const r=document.createElement("div");r.className="fo-r";r.innerHTML='<button type="button" class="btn">Limpar</button><button type="button" class="btn p"></button>';
+ t.lastChild.onclick=fechar;r.firstChild.onclick=limpar;r.lastChild.onclick=fechar;el.prepend(t);el.append(r)}
+const ver=(el,n)=>{const b=el&&el.querySelector(".fo-r .p");if(b)b.textContent=n?"Ver "+n+(n===1?" câmera":" câmeras"):"Nenhuma câmera"};
+folha(fg,()=>$("#clr").click(),fechaFg);
+const _upd=window.upd;window.upd=function(){const r=_upd.apply(this,arguments);ver(fg,C.filter(ok).length);return r};
+
+/* ---------- lista: uma linha por câmera; o toque abre a ficha ali mesmo ---------- */
+const CATC=CAT.map(c=>c[0].replace(/ \(.*\)/,""));
+const _lrow=window.lrow;
+window.lrow=function(c){if(!mob())return _lrow(c);
+ const r=pm(c,LT.mk),on=cmp.includes(c.id);
+ return '<tr class="cr" style="--b:'+BR[c.b]+'"><th scope="row"><button class="lk nm" data-tg="'+c.id+'" aria-haspopup="dialog"><b>'+esc(c.n)+'</b><span class="cr-s">'+esc(c.b)+' · '+c.y+' · '+esc(CATC[c.l])+'</span><span class="cr-p">'+(r?prange(c,LT.mk)+(r.conf==="v"?" <i>visto</i>":""):"Sem preço")+' <span class="rr-tx" style="--c:'+RRC[c.rr]+'">'+esc(RRN[c.rr])+'</span></span></button></th><td class="ac2"><button class="ib'+(on?" on":"")+'" data-lc="'+c.id+'" aria-pressed="'+on+'" aria-label="'+(on?"Remover ":"Adicionar ")+esc(c.n)+(on?" da":" à")+' comparação">⇄</button>'+wishBtn(c.id,"ib")+'</td></tr>'};
+const _ltR=window.ltR;window.ltR=function(){const r=_ltR.apply(this,arguments);if(mob())ver($("#lt-fp"),lrows().length);return r};
+const _ltCtl=window.ltCtl;
+window.ltCtl=function(){const r=_ltCtl.apply(this,arguments);if(!mob())return r;
+ const fp=$("#lt-fp"),op=document.createElement("div");op.className="fo-op";
+ op.append($("#lt-g").closest("label"),$("#lt-m").closest("label"));fp.prepend(op);
+ const x=$("#lt-xl");if(x)fp.append(x);
+ const lx=fp.querySelector(":scope>div>[data-ltclr]");if(lx)lx.parentNode.remove();
+ folha(fp,()=>ltClear(),fechaLt);
+ const lg=$("#lst .lgd");if(lg){const d=document.createElement("details");d.className="lgx";d.innerHTML="<summary>O que quer dizer “visto”</summary><p class=\"sub\">Preço visto em anúncio ou loja. Os demais são calculados a partir do preço de referência.</p>";lg.replaceWith(d)}
+ ver(fp,lrows().length);return r};
+
+/* ---------- tela inicial: busca direto no alto ---------- */
+{const f=document.createElement("form");f.className="hr-bus hr-in";f.setAttribute("role","search");f.style.setProperty("--i",5);
+ f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar câmera" placeholder="Ex.: AE-1, Nikon FM"><button type="submit">Buscar</button>';
+ $("#hero .hr-lead").after(f);
+ const cp=$("#hero .hr-cap");if(cp&&mob())cp.textContent="Uma câmera de cada geração. Toque para ver no mapa.";
+ f.onsubmit=e=>{e.preventDefault();const i=f.querySelector("input");LT.q=i.value.trim();i.blur();$("#open").click();window.tab("lst")}}
+
+/* ---------- "Mais": blocos com ícone, com Início, Todas as câmeras e Créditos ---------- */
+{const m=$("#more"),casa='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
+ $("#home").insertAdjacentHTML("beforeend",casa.replace('"ic"','"ic casa"'));
+ new MutationObserver(()=>{if(!mob()||m.hidden||m.querySelector("[data-ini]"))return;
+  const b=document.createElement("button");b.type="button";b.dataset.ini="";b.innerHTML=casa+"<span>Início</span>";b.onclick=()=>{$("#more-b").click();$("#home").click()};m.prepend(b);
+  const cr=$('#hero a[href$="creditos/"]');if(cr){const a=document.createElement("a");a.href=cr.href;a.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+cr.querySelector("svg").innerHTML+"</svg><span>Créditos</span>";m.append(a)}
+ }).observe(m,{childList:true,attributes:true,attributeFilter:["hidden"]})}
+
+/* as páginas das câmeras mandam para o mapa com #mapa, sem passar pela tela inicial */
+if(location.hash==="#mapa"){$("#hero").classList.add("gone");Promise.resolve().then(()=>$("#open").click())}
+
+/* ---------- girar o aparelho ou mudar a janela troca de versão na hora ---------- */
+function troca(){pilha.length=0;mob()?app.append(aside):wrap.append(aside);
+ if(LT.open)LT.open=false;if($("#lst .lw"))window.ltCtl();precoLn();sinc()}
+if(mob())app.append(aside);
+MOB.addEventListener("change",troca);
+upd&&ver(fg,C.length);
+})();
+/* ===== Aviso do jogo em aparelhos de toque =====
+   O Kamera Mori pede teclado e mouse. Em celular e tablet, tocar num link do jogo abre este aviso, com a opção de seguir mesmo assim.
+   Quem segue não vê o aviso de novo na mesma visita. Vale também nas páginas fora das abas: paginas_cameras.py junta este arquivo ao camera.js. */
+(function(){
+"use strict";
+const TOQUE=matchMedia("(hover:none) and (pointer:coarse)"),CH="evcam_jogo_ok";
+let ja=false;try{ja=sessionStorage.getItem(CH)==="1"}catch(e){}
+let d=null;
+function monta(){
+ const st=document.createElement("style");
+ st.textContent='#avj{width:min(400px,calc(100vw - 32px));margin:auto;padding:24px 20px 20px;border:1px solid var(--bd);border-radius:20px;background:var(--cd);color:var(--fg);font:400 16px/1.5 var(--fb);box-shadow:0 18px 60px rgba(10,8,6,.4)}#avj::backdrop{background:rgba(10,8,6,.6)}#avj h2{margin:0 0 8px;font:600 23px/1.2 var(--fd);color:var(--fg)}#avj p{margin:0 0 20px;color:var(--fg)}#avj div{display:grid;gap:10px}#avj :is(button,a){display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:600 16px/1.2 var(--fb);text-decoration:none;cursor:pointer}#avj button{background:var(--acb);border-color:var(--acb);color:#fff}';
+ document.head.append(st);
+ d=document.createElement("dialog");d.id="avj";d.setAttribute("aria-labelledby","avj-t");d.setAttribute("aria-describedby","avj-p");
+ d.innerHTML='<h2 id="avj-t">O jogo é para computador</h2><p id="avj-p">O Kamera Mori precisa de teclado e mouse e não funciona no celular. Você pode seguir e ver a página mesmo assim.</p><div><button type="button">Ficar no site</button><a>Seguir mesmo assim</a></div>';
+ d.querySelector("button").onclick=()=>d.close();
+ d.querySelector("a").addEventListener("click",()=>{ja=true;try{sessionStorage.setItem(CH,"1")}catch(e){}d.close()});
+ d.addEventListener("click",e=>{if(e.target===d)d.close()});
+ document.body.append(d)}
+document.addEventListener("click",e=>{
+ if(ja||!TOQUE.matches||e.defaultPrevented)return;
+ const a=e.target.closest&&e.target.closest("a[href]");
+ if(!a||a.closest("#avj")||!/\/(kamera-mori|jogo)\/(index\.html)?$/.test(a.pathname)||!window.HTMLDialogElement)return;
+ e.preventDefault();e.stopPropagation();if(!d)monta();d.querySelector("a").href=a.href;d.showModal()},true);
 })();

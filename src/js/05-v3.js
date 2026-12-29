@@ -152,6 +152,6 @@ rove();
  const q=new URLSearchParams(location.hash.slice(1)),t=window.tAtual?tAtual():(q.has("w")?"wsh":q.get("t"));   /* #w=… é uma lista de desejos compartilhada (10-desejos.js) */
  const deep=(t&&TABS[t]&&t!="tree")||q.get("s");
  if(deep){$("#hero").classList.add("gone");Promise.resolve().then(()=>{$("#open").click();if(t&&TABS[t]&&t!="tree")window.tab(t,true);try{history.replaceState(null,"","#"+enc())}catch(e){}})}   /* depois que todos os módulos carregaram (preços, lista, fotos) */
- else setTimeout(()=>{try{$("#open").focus({preventScroll:true})}catch(e){}},900);
+ else if(innerWidth>600)setTimeout(()=>{try{$("#open").focus({preventScroll:true})}catch(e){}},900);
 })();
 })();

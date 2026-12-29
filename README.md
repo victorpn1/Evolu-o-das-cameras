@@ -30,6 +30,12 @@ Site no ar: https://victorpn1.github.io/Evolu-o-das-cameras/
 | `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA). O `sw.js` é **gerado** pelo `construir.py`. Veja `docs/PWA.md`. |
 | `preview.jpg` | Imagem que aparece quando alguém compartilha o link no WhatsApp ou no Instagram. |
 
+## Versão de celular
+
+O site tem duas montagens no mesmo endereço, com os mesmos dados. Até 600 px de largura vale a de celular: lista em linhas, ficha e filtros em folhas que sobem de baixo, busca na tela inicial e barra de atalhos também nas páginas das câmeras. O botão "voltar" do aparelho fecha a folha aberta.
+
+Código em `src/js/21-celular.js` e `src/css/zz-celular.css` (carregado por último); nas páginas das câmeras, fim de `src/camera/camera.css` e `barra()` em `ferramentas/paginas_cameras.py`. Em aparelhos de toque, os links do jogo abrem antes o aviso de `src/js/22-aviso-jogo.js`. Ao criar uma tela nova, confira em 375 px e em 1280 px.
+
 ## Quem atualiza o quê
 
 Quem tem pouca experiência com programação **não precisa mexer em nada disso**. Peça a atualização ao Claude, que edita os arquivos de `dados/`, gera o `index.html` e publica. Se quiser conferir sozinho, os arquivos de `dados/` são texto simples e dá para abrir no navegador do GitHub.
