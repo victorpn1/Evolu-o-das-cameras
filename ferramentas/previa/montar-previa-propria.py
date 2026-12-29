@@ -8,17 +8,20 @@ shutil.copytree(R / "jogo", F, ignore=shutil.ignore_patterns("*.md", "*.glb"))
 shutil.copytree(R / "dados/lentes", F / "dados/lentes", ignore=lambda d, l: [x for x in l if x.startswith("_")])
 for a in ("cameras.json", "raridade.json"): shutil.copy(R / "dados" / a, F / "dados" / a)
 indice = {}
-def pacote(nome, arquivos, base):
+def pacote(nome, arquivos, base, zip=False):
     pos, saida = 0, bytearray()
     for a in sorted(arquivos): b = a.read_bytes(); indice[str(a.relative_to(base))] = [nome, pos, len(b)]; saida += b; pos += len(b)
-    assert pos < 31e6, nome; (F / nome).write_bytes(saida)
+    if zip:
+        saida = gzip.compress(bytes(saida), 6, mtime=0)
+        for i in indice.values(): i += [1] if i[0] == nome else []
+    assert len(saida) < 31e6, nome; (F / nome).write_bytes(saida)
 J = R / "jogo"
-pacote("longe.bin", [*J.glob("modelos/longe/*.glb"), *J.glob("modelos/distante/*.glb")], J)
-for n in ("casa", "rua"): pacote(f"{n}.bin", J.glob(f"modelos/{n}/*.glb"), J)
+pacote("longe.bin", [*J.glob("modelos/longe/*.glb"), *J.glob("modelos/distante/*.glb")], J, True)
+for n in ("casa", "rua", "lugares"): pacote(f"{n}.bin", J.glob(f"modelos/{n}/*.glb"), J, n == "rua")
 pacote("sons.bin", J.glob("sons/*.mp3"), J); pacote("ambiente.bin", J.glob("sons/ambiente/*.mp3"), J)
 for a in [x for x in F.rglob("*.mp3") if "sons" in x.parts]: a.unlink()
 for p in ("", "perto/"):   # estes são grandes e entram um a um, só quando a câmera chega perto ou vai para a mão
-    for a in J.glob(f"modelos/{p}*.glb"): n = f"{'p' if p else 'c'}-{a.stem}.bin"; b = a.read_bytes(); g = gzip.compress(b, 6, mtime=0) if len(b) > 1.4e6 else b; (F / n).write_bytes(g); indice[f"modelos/{p}{a.name}"] = [n, 0, len(b)] + ([1] if g is not b else [])   # um artifact aceita 256 MiB: os maiores vão compactados, sem perda
+    for a in J.glob(f"modelos/{p}*.glb"): n = f"{'p' if p else 'c'}-{a.stem}.bin"; b = a.read_bytes(); g = gzip.compress(b, 6, mtime=0) if len(b) > 3e5 else b; (F / n).write_bytes(g); indice[f"modelos/{p}{a.name}"] = [n, 0, len(b)] + ([1] if g is not b else [])   # um artifact aceita 256 MiB: os maiores vão compactados, sem perda
 (F / "pacotes.js").write_text("""// Só da prévia: entrega os .glb e os sons que estão dentro dos pacotes .bin
 { const INDICE = %s, RAIZ = new URL("./", document.currentScript.src).href, real = window.fetch.bind(window), abertos = new Map();
   const abrir = (n) => { if (!abertos.has(n)) { const p = real(RAIZ + n).then(r => { if (!r.ok) throw new Error(n + ": " + r.status); return Object.values(INDICE).some(i => i[0] === n && i[3]) ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).blob() : r.blob(); }); p.catch(() => abertos.delete(n)); abertos.set(n, p); if (n[1] === "-") p.finally(() => setTimeout(() => abertos.delete(n), 1000)).catch(() => {}); } return abertos.get(n); };

@@ -8,7 +8,7 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "./vendor/addons/environments/RoomEnvironment.js";
 import { MODELOS } from "./modelos.js";
-import { vestir, mostrarVidro } from "./desgaste.js";
+import { vestir, mostrarVidro, usaSimples } from "./desgaste.js";
 import { criarEstoque, gerador, faixaIene, MUSEU, marcaDe, forma as formaDe } from "./estoque.js";
 import { criarSinais } from "./marcas.js";
 import { PECAS_VISUAIS, criarLotes, malhaSolta, montarCamera, lenteVisual } from "./provisorias.js";
@@ -934,7 +934,7 @@ function colocarModelo(obj, { lugar = "balcao", vaga: vagaDada = null, tamanho =
   if (!v) return;
   v.livre = false;
   if (v.ids.length) { esconderItens(v.ids); for (const id of v.ids) delete ITENS[id]; }
-  const alt = normalizar(obj, tamanho); acabamento(obj, est);
+  const alt = normalizar(obj, tamanho); acabamento(obj, est, !!perto);
   // LOD: a mais de 2,2 m, a distante; mais perto, a mínima; chegando perto, a comprimida (veja trazerPerto).
   // A completa (milhões de triângulos) só entra quando a câmera está na sua mão (veja pegar).
   const lod = new THREE.LOD(); lod.addLevel(obj, 0);
@@ -950,7 +950,7 @@ function colocarModelo(obj, { lugar = "balcao", vaga: vagaDada = null, tamanho =
   pivo.userData = { nome, preco, ficha, junk, est, tamanho, alt, miolo, lod, caixa: caixaMira, perto: perto || null, completo: completo || null, giroBase: miolo.quaternion.clone() };
   cena.add(pivo); pegaveis.push(pivo);
   const noCaixote = PECA_DO_ITEM.get(v.ids[0]); if (noCaixote) fisica.ligar(noCaixote, pivo);
-  if (distante) abrirGlb({ arquivo: distante }).then(leve => { if (!leve) return; normalizar(leve, tamanho); acabamento(leve, est); lod.addLevel(leve, 2.2); });
+  if (distante) abrirGlb({ arquivo: distante }).then(leve => { if (!leve) return; normalizar(leve, tamanho); acabamento(leve, est, true); lod.addLevel(leve, 2.2); });
   atualizarSombras();
   return pivo;
 }
@@ -963,10 +963,13 @@ function normalizar(obj, tamanho) {
   return caixaB.max.y - caixaB.min.y;
 }
 // sombras, textura simplificada e poeira da peça gasta (só na textura simplificada, que é de cada cópia)
-function acabamento(obj, est) {
+// longe: versão vista de longe, que usa o mapa de uso pequeno
+function acabamento(obj, est, longe = false) {
   obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
-  if (est?.camera && vestir(obj, est.camera.id, est.estado, est.n, testesFeitos(SAVE, est).includes("luz") ? 1 : 0)) { if (!texturaSimples) obj.traverse(o => { if (o.userData.materiais) o.material = o.userData.materiais.orig; }); return; } // marcas próprias (desgaste.js)
-  if (est?.camera && COM_MODELO.get(est.camera.id)?.fiel) return;
+  const id = est?.camera?.id, fiel = id && COM_MODELO.get(id)?.fiel;
+  if (id && !fiel && usaSimples(id)) prepararMateriais(obj);
+  if (id && vestir(obj, id, est.estado, est.n, testesFeitos(SAVE, est).includes("luz") ? 1 : 0, longe)) { if (!texturaSimples) obj.traverse(o => { if (o.userData.materiais) o.material = o.userData.materiais.orig; }); return; } // marcas próprias (desgaste.js)
+  if (fiel) return;
   try { prepararMateriais(obj); } catch (e) { console.warn("textura simplificada falhou", e); }
   const nota = est?.estado?.nota;
   if (nota === "J" || nota === "C") obj.traverse(o => { const s = o.userData.materiais?.simples; if (s) s.color.lerp(PO, nota === "J" ? .35 : .15); });
