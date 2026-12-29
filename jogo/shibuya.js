@@ -10,7 +10,8 @@ import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { novoCarro } from "./carros3d.js";
 import { gente as multidao } from "./gente.js";
 import { Q as qualidade } from "./qualidade.js";
-import { ESTACAO, chaoDaEstacao } from "./escada.js";
+import { ESTACAO, degrausDaEstacao } from "./escada.js";
+import { lerDegraus, NA_ESCADA } from "./degraus.js";
 
 export const PRACA = 21.3;          // a partir deste x a rua se abre no cruzamento
 export const VIADUTO = [-31, -26.4];       // x do viaduto
@@ -184,6 +185,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
     if (p.esq) { const s = acaso() < .75 ? -1 : 1, z = deCa(s); p.rota = [[p.x + s * .8, z], [s < 0 ? FIM : 20.8, z]]; } else p.rota = [[p.x + .5, 6.3], ...metro(-1)];
   }
   gente.forEach(p => { Object.assign(p, { v: rnd(.95, 1.5), fase: rnd(0, 6), y: H, esc: 1, anda: 1, giro: 0 }); if (p.eixo === "viagem") { chegar(p, true); p.atraso = rnd(.2, 2.4); } });
+  const chaoDaGente = (x, z) => z < ZF && x < PRACA ? degrausDaEstacao(z) : H; // a escada do metrô, em degraus (degraus.js)
   function andarGente(dt) {
     gente.forEach((p) => {
       let y = H, e = 1, anda = 1;
@@ -200,13 +202,13 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
           else if (t > p.atraso && t < 3.2) atravessar(p);
         }
         if (p.rota.length) {
-          const [x, z] = p.rota[0], dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), passo = (p.modo === "atravessa" ? p.pressa : p.v) * dt; if (l > .01) alvo = Math.atan2(dx, dz);
+          const [x, z] = p.rota[0], dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), naEscada = p.z < ZF && lerDegraus(chaoDaGente, p.x, p.z, Math.sin(p.giro), Math.cos(p.giro))?.w || 0, ritmo = p.modo === "atravessa" ? p.pressa : p.v, passo = (ritmo + (Math.min(ritmo, NA_ESCADA) - ritmo) * naEscada) * dt; if (l > .01) alvo = Math.atan2(dx, dz);
           if (l <= passo) { p.x = x; p.z = z; p.rota.shift(); } else { p.x += dx / l * passo; p.z += dz / l * passo; } p.fase += Math.min(l, passo); anda = 1;
           if (p.modo === "vai" && p.rota.length === 1) e = Math.max(.001, Math.min(1, (l - passo) / .5)); // some no fim do caminho
           else if (p.modo === "vem" && p.rota.length > 1) { p.surge = Math.min(1, (p.nova ? 0 : p.surge) + passo * 2); e = Math.max(.001, p.surge); }
         }
         const g = alvo - p.giro; p.giro += Math.atan2(Math.sin(g), Math.cos(g)) * (1 - Math.exp(-dt * 6));
-        y = p.z < ZF && p.x < PRACA ? chaoDaEstacao(p.z) : p.x < PRACA && (p.z < ZMEIO || p.z > ZLA - .15) ? H : RUA;
+        y = p.z < ZF && p.x < PRACA ? undefined : p.x < PRACA && (p.z < ZMEIO || p.z > ZLA - .15) ? H : RUA;
       }
       if (p.nova && povo) { p.nova = false; povo.trocar(p.quem); } // outra pessoa, outra roupa
       p.y = y; p.esc = e; p.anda = anda;
@@ -216,7 +218,7 @@ export function montarShibuya({ fora, chuva = false, f, Q, H, ZF, ZMEIO, ZLA, ZP
   let povo = null; povo = multidao(daFaixa, [{ n: gente.length, pose: (t, i) => {
     const p = gente[i], q = { x: p.x, z: p.z, y: p.y, esc: p.esc, giro: p.giro, d: p.fase, anda: p.anda }; if (!p.naFaixa || !p.anda || p.z < ZF) return q;
     const dz = p.z - jogador.z, dx = p.x - jogador.x, folga = Math.sqrt(Math.max(0, .42 - dz * dz)); if (Math.abs(dx) < folga) q.x = jogador.x + (dx < 0 ? -folga : folga); return q; // quem encontra você no caminho dá a volta
-  } }], { semente: 4, sombra: false, chuva }); povo.todos.forEach(q => { gente[q.i].quem = q; });
+  } }], { chao: chaoDaGente, semente: 4, sombra: false, chuva }); povo.todos.forEach(q => { gente[q.i].quem = q; });
 
   // ---------- carros ----------
   // Lataria, luzes e sorteio dos modelos em carros3d.js; aqui fica só o caminho.

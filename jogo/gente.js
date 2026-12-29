@@ -5,8 +5,9 @@
 // jeito:   reagir(), uma vez por quadro, muda só o que é da pessoa: o ritmo do relógio dela, o desvio para o lado, o olhar e o gesto.
 import * as THREE from "three";
 import { gerador } from "./estoque.js";
-import { TIPOS, QUIMONOS, PASSADA, matriz, vestir, corpoDe, lote, mudou, colorir } from "./corpos.js";
+import { TIPOS, QUIMONOS, PASSADA, PERNA_RETA, matriz, vestir, corpoDe, lote, mudou, colorir } from "./corpos.js";
 import { Q } from "./qualidade.js";
+import { lerDegraus, pisar, dobrar, compasso } from "./degraus.js";
 export { TIPOS, QUIMONOS, corpoDe };
 
 const _um = new THREE.Vector3(), PI = Math.PI, { clamp, smoothstep } = THREE.MathUtils;
@@ -43,7 +44,7 @@ let _mancha = null; function mancha() {
 const DURA = { reverencia: 1.4, aceno: 2.6 };
 
 // ---------- a multidão ----------
-// caminhos: [{ pts: [[x, z], ...], n, vel?, larg? }]: vai e volta pela linha, pela esquerda. chao(x, z) dá a altura.
+// caminhos: [{ pts: [[x, z], ...], n, vel?, larg? }]: vai e volta pela linha, pela esquerda. chao(x, z) dá a altura, em degraus onde há escada: é dele que sai o passo de quem sobe e desce (degraus.js).
 // { pts, n: 0, visita: true }: por onde anda quem vem de visita (convidar); tem de ser um lugar aonde quem joga chega.
 // ou { n, pose(t, i), parado?, tipo?: (i) => nome }: quem tem roteiro próprio; pose devolve { x, z, giro, d: metros andados, anda: 0 a 1, y?, esc? }.
 // Com parado, a pessoa não vai a lugar nenhum e aceita conversa. Com atende, ela está trabalhando e não pega o celular.
@@ -58,12 +59,15 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   let rota = null; for (const c of caminhos) {
     if (c.pose) { for (let i = 0; i < c.n; i++) novo({ pose: c.pose, i, parado: !!c.parado, atende: !!c.atende }, c.tipo?.(i)); continue; }
     const pts = c.pts.map(([x, z]) => new THREE.Vector2(x, z)), segs = []; let total = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); segs.push([total, d, pts[i - 1], pts[i]]); total += d; }
-    const larg = c.larg ?? .8; let lider = null; if (c.visita) rota = { segs, total };
+    // na escada anda-se mais devagar: T é o comprimento da linha em metros do ritmo normal, e em(t) o ponto de verdade
+    const noMeio = (s) => { const [a, b, p, q] = segs.find(([a, b]) => s <= a + b) || segs[segs.length - 1], u = (s - a) / b; return [p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, (q.x - p.x) / b, (q.y - p.y) / b]; };
+    const passos = compasso(chao, noMeio, total, c.vel || 1.15), comp = total; if (passos) total = passos.total;
+    const larg = c.larg ?? .8; let lider = null; if (c.visita) rota = { segs, total, comp, passos };
     for (let i = 0; i < c.n; i++) {
       if (lider && r() < .4) { // anda junto com o anterior: casal, amigos, avó e neto
-        const p = novo({ segs, total, fase: lider.fase + rnd(-.06, .06), vel: lider.vel, lado: lider.lado > larg * .5 ? lider.lado - .52 : lider.lado + .52, lider }, r() < .25 ? r() < .5 ? "crianca" : "menina" : undefined); if (TIPOS[p.tipo].alt) p.timido = false; lider.par = p; lider = null; continue;
+        const p = novo({ segs, total, comp, passos, fase: lider.fase + rnd(-.06, .06), vel: lider.vel, lado: lider.lado > larg * .5 ? lider.lado - .52 : lider.lado + .52, lider }, r() < .25 ? r() < .5 ? "crianca" : "menina" : undefined); if (TIPOS[p.tipo].alt) p.timido = false; lider.par = p; lider = null; continue;
       }
-      const p = novo({ segs, total, fase: r() * total * 2, vel: (c.vel || 1.15) * rnd(.82, 1.2), lado: rnd(.2, 1) * larg }); p.vel *= TIPOS[p.tipo].passo || 1; lider = larg >= .7 ? p : null;
+      const p = novo({ segs, total, comp, passos, fase: r() * total * 2, vel: (c.vel || 1.15) * rnd(.82, 1.2), lado: rnd(.2, 1) * larg }); p.vel *= TIPOS[p.tipo].passo || 1; lider = larg >= .7 ? p : null;
     }
   }
   if (visita && rota) { // quem vem junto (com, em corpos.js) anda ao lado; de vez em quando os dois param e ele tira uma foto dela
@@ -80,10 +84,10 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
   const hora = (p, t) => p.t0 === null ? t : p.tp + (t - p.t0) * p.ritmo;
   function base(p, t) {
     if (p.pose) return p.pose(t, p.i);
-    const T = p.total, d = Math.max(0, hora(p, t) * p.vel + p.fase), volta = d % (T * 2), indo = volta < T, s = indo ? volta : T * 2 - volta;
+    const T = p.total, d = Math.max(0, hora(p, t) * p.vel + p.fase), volta = d % (T * 2), indo = volta < T, u0 = indo ? volta : T * 2 - volta, s = p.passos ? p.passos.em(u0) : u0;
     const seg = p.segs.find(([a, b]) => s <= a + b) || p.segs[p.segs.length - 1], u = (s - seg[0]) / seg[1], dx = seg[3].x - seg[2].x, dz = seg[3].y - seg[2].y, c = Math.hypot(dx, dz);
     // pela esquerda; nas pontas, dá a meia-volta passando para o outro lado
-    const ponta = Math.min(s, T - s), lado = p.lado * (indo ? -1 : 1) * smoothstep(ponta, 0, Math.min(1.2, T / 3)), dt = Math.min(.5, T / 4);
+    const ponta = Math.min(s, p.comp - s), lado = p.lado * (indo ? -1 : 1) * smoothstep(ponta, 0, Math.min(1.2, T / 3)), dt = Math.min(.5, T / 4);
     const vira = volta < dt ? smoothstep(volta, -dt, dt) - 1 : volta > T * 2 - dt ? smoothstep(volta - T * 2, -dt, dt) + 1 : smoothstep(volta - T, -dt, dt);
     return { x: seg[2].x + dx * u - dz / c * lado, z: seg[2].y + dz * u + dx / c * lado, giro: Math.atan2(dx, dz) + vira * PI, d, anda: p.t0 === null ? 1 : Math.min(1, p.ritmo * 1.2) };
   }
@@ -100,12 +104,19 @@ export function gente(cena, caminhos, { chao = () => 0, semente = 1, chuva = fal
       for (const o of os) o.count = 0;
       g.forEach((p) => {
         const q = base(p, t), f = q.d * passada / p.alt, nx = Math.cos(q.giro), nz = -Math.sin(q.giro), x = q.x + nx * p.off, z = q.z + nz * p.off, giro = q.giro + p.vira, G = p.g;
-        p.bx = q.x; p.bz = q.z; p.x = x; p.z = z; p.giro = q.giro; p.anda = q.anda; p.y = q.y ?? chao(x, z);
-        p.some = some(p); if (p.some || !naVista(x, z)) return;
+        // de longe, só o corpo, sem salto; de perto, o passo na escada
+        const aVista = naVista(x, z), sx = Math.sin(q.giro), cz = Math.cos(q.giro), pisa = aVista && q.y === undefined && !(p.d > 34 * zoom), degraus = pisa ? lerDegraus(chao, x, z, sx, cz) : null, g = degraus?.w > 0 ? degraus : null, w = g?.w || 0, passo = w && pisar(g, q.anda);
+        p.bx = q.x; p.bz = q.z; p.x = x; p.z = z; p.giro = q.giro; p.anda = q.anda; p.y = degraus ? w ? degraus.y + (passo.y - degraus.y) * w : degraus.y : q.y ?? (aVista && !pisa ? (chao(x - sx * .2, z - cz * .2) + chao(x, z) + chao(x + sx * .2, z + cz * .2)) / 3 : chao(x, z));
+        p.some = some(p); if (p.some || !aVista) return;
         const o = os[p.d > perto ? 2 : p.d > colado ? 1 : 0], a = o.geometry.attributes, i = o.count++;
-        const vivo = Math.sin(t * 1.5 + p.sorte * 40), e = p.alt * (q.esc ?? 1); if (pes) pes.setMatrixAt(nPes++, matriz(x, p.y + .015, z, 0, giro, 0, e, 1, e));
-        o.setMatrixAt(i, M.copy(matriz(x, p.y + (mole > .5 ? Math.abs(Math.cos(f)) * .008 : Math.abs(Math.sin(f)) * .02) * q.anda, z, 0, giro, (1 - q.anda) * vivo * .008, e * p.largo, e, e * p.largo))); colorir(a, i, p);
-        a.ia.setXYZW(i, Math.sin(f) * q.anda, Math.cos(f) * q.anda, p.yaw, p.pitch + G[7] + .06 * idoso); a.ib.setXYZW(i, G[0], G[1], cotovelo(G[2], mole * (1 - clamp(G[6], 0, 1))), cotovelo(G[3], mole)); a.ic.setXYZ(i, G[4] + .14 * idoso + vivo * .006, G[5], G[6]);
+        const vivo = Math.sin(t * 1.5 + p.sorte * 40), e = p.alt * (q.esc ?? 1); if (pes) pes.setMatrixAt(nPes++, matriz(x, (w ? g.h0 : p.y) + .015, z, 0, giro, 0, e, 1, e * (1 - .55 * w)));
+        o.setMatrixAt(i, M.copy(matriz(x, p.y + (mole > .5 ? Math.abs(Math.cos(f)) * .008 : Math.abs(Math.sin(f)) * .02) * q.anda * (1 - w), z, 0, giro, (1 - q.anda) * vivo * .008, e * p.largo, e, e * p.largo))); colorir(a, i, p);
+        let balanco = Math.sin(f) * q.anda, curva = G[4] + .14 * idoso + vivo * .006;
+        if (w) { // cada pé no seu degrau; os braços acompanham e o corpo se inclina um pouco para subir
+          const k = p.alt * PERNA_RETA.escala, [d, l] = [passo.d, passo.e].map(([s, h]) => [s * Math.cos(p.vira) / k, h / k]), pe = (v) => mole > .5 ? [v[0] * .75 * k / p.alt, v[1] * k / p.alt] : dobrar(v, PERNA_RETA.quad, PERNA_RETA.joelho, PERNA_RETA.tornozelo);
+          a.ie.setXYZW(i, ...pe(d), ...pe(l)); balanco += ((l[0] - d[0]) * k / g.T * .45 - balanco) * w; curva += (g.sobe > 0 ? .1 : .02) * w * q.anda;
+        }
+        a.ia.setXYZW(i, balanco, Math.cos(f) * q.anda, p.yaw, p.pitch + G[7] + .06 * idoso + (w && g.sobe < 0 ? .14 : 0) * w); a.ib.setXYZW(i, G[0], G[1], cotovelo(G[2], mole * (1 - clamp(G[6], 0, 1))), cotovelo(G[3], mole)); a.ic.setXYZW(i, curva, G[5], G[6], w);
       });
       for (const o of os) { o.castShadow = sombraViva; o.visible = o.count > 0; if (o.visible) mudou(o); }
     }

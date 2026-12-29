@@ -21,7 +21,8 @@ import { montarCasa, CABEM } from "./casa.js";
 import { montarGuia } from "./guia.js";
 import { montarAjustes, sensibilidade } from "./ajustes.js";
 import * as qualidade from "./qualidade.js";
-import { montarEscada, naPortaDaOficina, SAIDA_DA_OFICINA, ESTACAO, naPortaDaEstacao, chaoDaEstacao } from "./escada.js";
+import { montarEscada, naPortaDaOficina, SAIDA_DA_OFICINA, ESTACAO, naPortaDaEstacao, degrausDaEstacao } from "./escada.js";
+import { criarPiso } from "./degraus.js";
 import { montarEstacao } from "./estacao3d.js";
 import { CORES_CAIXINHA, PORTA_FUNDOS, texVinil, texFundoArmario, texSaida, texCartoes, texTampo, texMural, foto, caixoteVazado, cestoFurado, caixaDePapelao, caixinha, plasticoAmassado, pano, sombrear, montarFundos } from "./ambientacao.js";
 import { montarConveniencia } from "./conveniencia.js";
@@ -1543,7 +1544,7 @@ function andarVendedor(dt) {
 const catalogoOnline = () => [...CATALOGO.filter(c => !MUSEU.has(c.id)).map(c => ({ id: c.id, nome: !c.b || c.b === "URSS" || c.n.includes(c.b) ? c.n : `${c.b} ${c.n}` })), ...Object.values(LENTES)]; // tudo o que se vende na internet
 // ---------- os outros fregueses (fregueses.js) ----------
 const fregueses = criarFregueses({
-  cena, fora: escada.cena, chao: (z, x) => x > ESTACAO.x0 && z < ESTACAO.z ? chaoDaEstacao(z) : escada.chao(z), embora: [[.5, ESTACAO.z + .75], [2.4, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z - 1.1], [ESTACAO.x0 + .7, .3]], vendedor, pecas: () => pecasAVenda(), porta: { x: (escada.vao.x0 + escada.vao.x1) / 2, fora: 5.2 }, caixa: { x: 1.35, z: -4.75 }, canto: { x: 1.42, z: -.72 },
+  cena, fora: escada.cena, chao: (z, x) => x > ESTACAO.x0 && z < ESTACAO.z ? degrausDaEstacao(z) : escada.degraus(z), embora: [[.5, ESTACAO.z + .75], [2.4, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z - 1.1], [ESTACAO.x0 + .7, .3]], vendedor, pecas: () => pecasAVenda(), porta: { x: (escada.vao.x0 + escada.vao.x1) / 2, fora: 5.2 }, caixa: { x: 1.35, z: -4.75 }, canto: { x: 1.42, z: -.72 },
   piso: { x0: XE, x1: XD, z0: -FUNDO, z1: -.3, livre: (x, z, f) => x > XE + f && x < XD - f && z > -FUNDO + f && z < -.1 && !solidos.some(([a, b, c, d]) => x > a - f && x < b + f && z > c - f && z < d + f) },
   podeVir: () => !tutorial.ativo() && !fechou(SAVE) && camera.position.z < 0 && (controles.isLocked || arrasto),
   aceita: (tipo) => !!visitaDe(SAVE.dia, "loja") && tipo === "victor",
@@ -1965,6 +1966,7 @@ function livre(x, z) {
   return true;
 }
 const frente = new THREE.Vector3(), lado = new THREE.Vector3();
+const piso = criarPiso(), chaoDeFora = (x, z) => escada.chao(z);
 let passo = 0, agachado = false, altura = OLHO, antes = performance.now();
 // Um passo a pé, na loja ou em casa. livreEm(x, z) diz onde dá para pisar.
 function caminhar(cam, livreEm, dt, podeAndar = true) {
@@ -1990,12 +1992,12 @@ function frame() {
   ambiente.andar({ casa, camera, escada, chuva: CHOVE }); // a música e os sons do lugar
   if (carga.cobre()) { qMedidos = 0; inicioMedida = agora; return; } // atrás da tela de carregamento
   if (casa) {
-    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += casa.chao(casa.camera.position.x, casa.camera.position.z); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); if (casa.templo) { alvoCasa = casa.mirar(); mira.classList.toggle("alvo", !!alvoCasa); } } else mirarNaCasa(); }
+    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += piso(casa, casa.chao, casa.camera.position.x, casa.camera.position.z, dt); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); if (casa.templo) { alvoCasa = casa.mirar(); mira.classList.toggle("alvo", !!alvoCasa); } } else mirarNaCasa(); }
     if (conversa.aberta()) { conversa.andar(dt); virarParaQuemFala(casa.camera, dt); }
     casa.andar(dt); tutorial.andar(casa.camera);
     casa.desenhar ? casa.desenhar(renderer) : renderer.render(casa.cena, casa.camera); ajustarResolucao(agora); return;
   }
-  if (controles.isLocked || arrasto) { caminhar(camera, livre, dt, !segurando && !conversa.aberta()); camera.position.y += escada.chao(camera.position.z); } // lá fora, o chão sobe com a escada
+  if (controles.isLocked || arrasto) { caminhar(camera, livre, dt, !segurando && !conversa.aberta()); camera.position.y += piso(camera, chaoDeFora, camera.position.x, camera.position.z, dt); } // lá fora, o chão sobe com a escada
   const j = quemJoga(); escada.andar(dt, camera.position, _olhando, fregueses.naPorta()); fregueses.andar(dt, j);
   andarInspecao(agora); andarFisica(dt, agora);
   conferirPerto();
