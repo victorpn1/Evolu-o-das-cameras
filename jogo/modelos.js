@@ -16,6 +16,8 @@
 //   perto:   versão comprimida que entra quando você chega a menos de ~1 m (modelos/perto/, ~100–300 mil)
 //            a completa (arquivo) só carrega quando a câmera está na sua mão
 //
+//   fiel:    os materiais do arquivo já são os certos: não passa pela textura simplificada (modelo feito por código, ferramentas/om2/)
+//
 // Nome e preço vêm do sorteio do estoque (estoque.js), não daqui.
 
 export const MODELOS = [
@@ -30,6 +32,7 @@ export const MODELOS = [
   { arquivo: "modelos/m645.glb", distante: "modelos/distante/m645.glb", longe: "modelos/longe/m645.glb", perto: "modelos/perto/m645.glb", tamanho: 0.14, medidas: [0.14, 0.136, 0.134], ficha: "m645" },
   { arquivo: "modelos/nz6.glb", distante: "modelos/distante/nz6.glb", longe: "modelos/longe/nz6.glb", perto: "modelos/perto/nz6.glb", tamanho: 0.165, medidas: [0.133, 0.093, 0.165], ficha: "nz6" },
   // prontas do Sketchfab (CC BY 4.0), preparadas por ferramentas/cameras-prontas.mjs; autores em modelos/CATALOGO.md
+  { arquivo: "modelos/om2.glb", distante: "modelos/distante/om2.glb", longe: "modelos/longe/om2.glb", perto: "modelos/om2.glb", tamanho: 0.141, medidas: [0.141, 0.083, 0.084], ficha: "om2", fiel: true },
   { arquivo: "modelos/k1000.glb", distante: "modelos/distante/k1000.glb", longe: "modelos/longe/k1000.glb", perto: "modelos/perto/k1000.glb", tamanho: 0.145, medidas: [0.145, 0.096, 0.086], ficha: "k1000" },
   { arquivo: "modelos/leicam2.glb", distante: "modelos/distante/leicam2.glb", longe: "modelos/longe/leicam2.glb", perto: "modelos/perto/leicam2.glb", tamanho: 0.138, medidas: [0.138, 0.068, 0.078], ficha: "leicam2" },
   { arquivo: "modelos/f1.glb", distante: "modelos/distante/f1.glb", longe: "modelos/longe/f1.glb", perto: "modelos/perto/f1.glb", tamanho: 0.15, medidas: [0.15, 0.102, 0.104], ficha: "f1" },
