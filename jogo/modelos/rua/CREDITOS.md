@@ -87,6 +87,8 @@ Por ser derivado dela, este arquivo, e só ele, também é CC BY-SA 4.0 (https:/
 ## Feitos para o jogo
 `bodisatva-prece.glb`, `bodisatva-lotus.glb`, `trono-de-lotus.glb`, `jizo-da-paz.glb`, `jizo-pequeno.glb`, `raijin.glb`, `fujin.glb` (Kaminarimon), `tenryu.glb`, `kinryu.glb` (os dragões do verso) e `senhora-de-bronze.glb`: esculpidos em código por `ferramentas/templo/esculpir.mjs`, a partir de fotos dos originais, que servem só de referência.
 
+`tsubame.glb` e `arashi.glb`: cupês com nome e emblema inventados, no espírito dos esportivos japoneses dos anos 90. A forma inteira é código (Python no Blender); a versão da rua é a do modelo detalhado, com o detalhe gravado nas texturas e as rodas já no formato de `jogo/rodas.js` (não passam por `rodas-dos-carros.mjs`). Fotos dos carros reais serviram só de referência.
+
 ## Texturas do Sensō-ji (Poly Haven, CC0 1.0, domínio público)
 
 Em `jogo/texturas/templo`, preparadas por `ferramentas/templo/texturas.py`: fine_grained_wood, clay_plaster, granular_concrete,
