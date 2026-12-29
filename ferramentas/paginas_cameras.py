@@ -219,10 +219,23 @@ class Paginas:
         nav = "".join(f'<a href="{pre}{u}"{" aria-current=page" if u == pasta else ""}>{n}</a>' for u, n in
                       [("", "Mapa"), ("cameras/", "Câmeras"), ("lista/", "Lista"), ("lentes/", "Lentes"), ("busca/", "Busca ideal"), ("colecao/", "Minha coleção"), ("desejos/", "Desejos"), ("kamera-mori/", "Jogo"), ("sugerir/", "Sugerir")])
         m = (self.R / (SRC + "pagina.html")).read_text(encoding="utf-8")
-        for k, v in {"PRE": pre, "TITULO": esc(t), "DESC": esc(desc), "URL": url, "SITE": self.SITE, "NAV": nav, "CSS": assets["camera.css"], "JS": assets["camera.js"],
+        for k, v in {"PRE": pre, "TITULO": esc(t), "DESC": esc(desc), "URL": url, "SITE": self.SITE, "NAV": nav, "BARRA": self.barra(pre, pasta), "CSS": assets["camera.css"], "JS": assets["camera.js"],
                      "PWA": pwa, "EXTRA": extra, "CORPO": corpo}.items():   # CORPO por último: o texto das câmeras não passa pelas trocas
             m = m.replace("@@" + k + "@@", v)
         return m
+
+    def barra(self, pre, pasta):
+        """Barra de baixo no celular, igual à das abas do site: os ícones vêm de src/base.html, para não haver dois desenhos."""
+        base = (self.R / "src/base.html").read_text(encoding="utf-8"); nav = base[base.index('<nav class="tabs"'):]; nav = nav[:nav.index("</nav>")]
+        ico = dict(re.findall(r'data-tab="(\w+)"[^>]*>(<svg.*?</svg>)', nav)); ico.update(re.findall(r'<a class="tab sec" href="@@RAIZ@@([\w-]+)/">(<svg.*?</svg>)', nav))
+        ico["cameras"] = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="13" r="4"/><path d="M8 6.5l1.4-2.5h5.2L16 6.5"/></svg>'
+        ico["inicio"] = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>'
+        ico["creditos"] = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></svg>'
+        a = lambda u, k, n: f'<a href="{pre}{u}"{" aria-current=page" if u == pasta else ""}>{ico[k]}<span>{n}</span></a>'
+        mais = [("", "inicio", "Início"), ("cameras/", "cameras", "Todas as câmeras"), ("linha-do-tempo/", "tl", "Linha do tempo"), ("lentes/", "lens", "Lentes"), ("desejos/", "wsh", "Desejos"), ("fotografar/", "jogo", "Fotografar"),
+                ("guia/", "guide", "Guia"), ("kamera-mori/", "kamera-mori", "Jogo"), ("sugerir/", "sugerir", "Sugerir"), ("creditos/", "creditos", "Créditos")]
+        return ('<nav class="barra" aria-label="Atalhos">' + a("#mapa", "tree", "Mapa") + a("lista/", "lst", "Lista") + a("busca/", "buy", "Busca") + a("colecao/", "col", "Coleção")
+                + '<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span>Mais</span></summary><div>' + "".join(a(*m) for m in mais) + "</div></details></nav>")
 
     def trilha(self, itens):   # caminho "Início › Câmeras › Canon", com a versão que o Google lê
         vis = " › ".join(f'<a href="{h}">{esc(n)}</a>' for n, h, _ in itens[:-1]) + f' › <span aria-current="page">{esc(itens[-1][0])}</span>'
