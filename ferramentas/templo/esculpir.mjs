@@ -1,6 +1,6 @@
 // Esculpe as estátuas da volta do Sensō-ji (jogo/passeios/volta-do-sensoji.js) por somas de formas arredondadas, como argila:
 // os dois bodisatvas de bronze (Seishi, de mãos juntas, e Kannon, com a palma erguida e o botão de lótus), o trono de lótus,
-// Danjūrō IX em "Shibaraku", o Jizō da paz, o Jizō pequeno, a senhora da entrada oeste e as quatro figuras do Kaminarimon. Feitas por nós, olhando fotos do lugar; nenhuma foto entra no jogo.
+// o Jizō da paz, o Jizō pequeno, a senhora da entrada oeste e as quatro figuras do Kaminarimon. Feitas por nós, olhando fotos do lugar; nenhuma foto entra no jogo.
 // A pátina (verde onde a chuva escorre, escuro nas dobras) vai pintada em cada vértice.
 // Uso, de uma pasta com os pacotes de nio.mjs instalados: node esculpir.mjs <pasta de saída> [nome ...] [--obj]
 import { createRequire } from "module"; import { pathToFileURL } from "url"; import path from "path"; import fs from "fs";
@@ -58,35 +58,6 @@ function lotus() {
   return { L: [cil(.0, .06, 1.33), cil(.05, .4, 1.05), cil(.4, .5, 1.0, .02), cil(.5, 1.0, 1.02), ...[[baixo2, .012], [baixo, .012], [bico, .02], [cima2, .012], [cima, .012], [veia, .015]].map(([f, k]) => ({ c: [0, 0, 0], r: 9, k, t: 0, f })), tira(cil(1.0, 1.4, 1.6, .01))], dobra: (x, y, z) => y > .55 && y < 1 ? .003 * sin(atan2(x, z) * 160) : 0, caixa: [[-1.5, -.02, -1.5], [1.5, 1.06, 1.5]], passo: .021, tri: 11000, tinta: bronze(1.1, .8) };
 }
 
-// ---------- Danjūrō IX em "Shibaraku": agachado no mie, leque no alto, a espada enorme na cinta e as mangas jogadas para trás ----------
-function danjuro() {
-  const r = 1.95, p = (x, y, z) => [x, y, z], cab = (l) => l.map(o => o), L = [
-    // a calça larga (nagabakama) espalhada: perna direita (x-) dobrada à frente, a esquerda estendida para o lado
-    O([-.42, .34, .16], [.44, .4, .42], .14), C([-.5, .62, .28], [-.16, .74, -.05], .25, .3, .14), O([-.62, .1, .3], [.46, .13, .42], .12), C([.1, .68, -.05], [.78, .3, .14], .33, .27, .16), C([.7, .28, .14], [1.42, .1, .2], .27, .1, .14), O([.75, .1, .2], [.78, .13, .46], .14), O([.05, .3, .0], [.62, .36, .4], .16), O([1.0, .16, -.05], [.62, .17, .36], .12),
-    // tronco inclinado, faixa e nó
-    C([-.08, .74, -.02], [-.2, 1.34, .02], .3, .3, .1), O([-.2, 1.36, .02], [.4, .27, .25], .1), ...arco(10, t => { const a = -1.5 + t * 3; return [-.1 + sin(a) * .34, .86 - .05 * cos(a), .02 + cos(a) * .3]; }, .055, .02), O([-.1, .8, .33], [.1, .09, .08], .03), C([-.16, .76, .35], [-.24, .52, .42], .05, .035, .02), C([-.04, .76, .35], [.02, .5, .42], .05, .035, .02),
-    // as mangas quadradas do suō, amarradas para trás como duas asas, e o manto que infla nas costas
-    O([.5, 1.12, -.18], [.5, .32, .34], .12, [0, 0, -24]), O([.82, .96, -.2], [.42, .26, .3], .1, [0, 0, -34]), X([1.0, .8, -.16], [.3, .22, .24], .08, .1, [0, 0, -30]), tira(O([1.32, .66, -.12], [.18, .17, .17], .05, [0, 0, -30])), O([-.1, 1.1, -.26], [.5, .4, .26], .14), O([-.5, 1.12, -.2], [.24, .3, .24], .1),
-    // ombros e gola
-    C([-.5, 1.5, .0], [.14, 1.5, .02], .17, .17, .1), ...arco(9, t => [-.36 + t * .16, 1.6 - t * .72, .1 + .2 * sin(t * PI * .8)], .045, .02), ...arco(9, t => [-.02 - t * .14, 1.6 - t * .72, .12 + .2 * sin(t * PI * .8)], .045, .02),
-    // braço direito (x-) erguido com o leque
-    C([-.52, 1.5, .02], [-.74, 1.42, .14], .165, .16, .06), O([-.68, 1.4, .1], [.2, .2, .17], .05), C([-.76, 1.46, .16], [-.98, 1.86, .24], .098, .066, .03), O([-1.0, 1.94, .26], [.068, .075, .062], .02), ...[0, 1, 2, 3].map(i => O([-1.045 + i * .004, 1.9 + i * .034, .3], [.034, .019, .03], .01)),
-    ...Array.from({ length: 9 }, (_, i) => { const a = (150 + i * 9) * graus; return C([-1.06, 1.93, .31], [-1.06 + cos(a) * .3, 1.93 + sin(a) * .3 - .07, .34 + (i % 2) * .012], .008, .014, .006); }), ...Array.from({ length: 8 }, (_, i) => { const a = (154 + i * 9) * graus; return O([-1.06 + cos(a) * .22, 1.93 + sin(a) * .22 - .05, .335], [.09, .024, .007], .008, [0, 0, a / graus]); }),
-    // braço esquerdo (x+) firme no punho da espada
-    C([.14, 1.48, .06], [.36, 1.12, .26], .165, .14, .06), O([.32, 1.18, .24], [.2, .19, .18], .05, [0, 0, 30]), C([.34, 1.1, .28], [.14, .72, .52], .094, .066, .03), O([.1, .66, .56], [.075, .068, .072], .02), ...[0, 1, 2, 3].map(i => O([.05 + i * .036, .65 - i * .008, .62], [.021, .04, .03], .01)),
-    // a espada: punho à frente, guarda quadrada, bainha que sobe atrás
-    ...arco(8, t => [-.12 - t * .74, .6 + .05 * sin(t * PI) - .02, .64 + t * .05], .036, .01), X([-.06, .62, .62], [.022, .13, .12], .01, .01, [0, 8, 0]), C([-.02, .63, .62], [.34, .72, .4], .036, .04, .01), ...arco(10, t => [.62 + t * .5, 1.12 + t * 1.02 + .1 * t * t, -.5 - .04 * t], .036, .01), C([-.06, .5, .64], [-.05, .3, .67], .012, .032, .01),
-    // a corda torcida atrás do ombro
-    ...Array.from({ length: 30 }, (_, i) => { const a = -1.1 + i / 29 * 4.6; return O([.3 + cos(a) * .22, 1.72 + sin(a) * .22, -.12], [.045, .034, .045], .012, [0, 0, a / graus + 40]); }), ...arco(10, t => [.12 - t * .3, 1.56 - t * .5, .2 + .1 * sin(t * PI)], .042, .012),
-    C([-.2, 1.52, .04], [-.23, 1.74, .08], .115, .105, .05)];
-  // a cabeça: carranca do mie, peruca de barras (kuruma-bin), papel branco (chikaragami) e o chapéu eboshi
-  const Y = 1.94, Z = .13, H = -.25, q = (x, y, z) => [H + x, Y + y, Z + z]; L.push(O(q(0, 0, 0), [.165, .205, .18], .04), O(q(0, -.11, .05), [.13, .1, .12], .05), O(q(0, -.19, .1), [.06, .04, .05], .03), C(q(0, .04, .175), q(0, -.045, .205), .019, .028, .02), ...lados(s => [O(q(s * .03, -.05, .185), [.02, .016, .02], .01), C(q(s * .022, .045, .185), q(s * .125, .125, .135), .02, .017, .012), tira(O(q(s * .068, .032, .186), [.046, .03, .026], .015)), O(q(s * .068, .03, .158), [.03, .027, .03], .006), C(q(s * .035, -.07, .175), q(s * .095, -.13, .13), .014, .012, .02), O(q(s * .1, -.05, .11), [.05, .05, .05], .04), O(q(s * .17, -.02, 0), [.02, .055, .035], .015)]),
-    ...arco(8, t => { const a = (t - .5) * 1.5; return q(sin(a) * .085, -.14 + .035 * cos(a * 2.1), .178 - .03 * abs(sin(a))); }, .013, .008), O(q(0, .13, -.03), [.185, .15, .185], .02), O(q(0, .2, .1), [.075, .055, .09], .02), O(q(0, .25, .02), [.05, .05, .14], .02),
-    ...lados(s => [...[0, 1, 2, 3, 4].flatMap(i => fio([q(s * .15, .13 - i * .052, .06 - i * .006), q(s * (.36 - abs(i - 1.5) * .012), .2 - i * .072, .07), q(s * (.4 - abs(i - 1.5) * .012), .165 - i * .075, .1)], [.028, .024, .018], .008)), X(q(s * .32, .17, -.06), [.22, .075, .012], .01, .01, [0, s * 8, s * 14]), ...arco(6, t => q(s * (.05 + .09 * sin(t * PI)), .3 - t * .2, .08 + .05 * t), .03, .012), C(q(s * .03, .3, .02), q(s * .06, .44, .0), .012, .008, .01)]), X(q(0, .31, .03), [.1, .05, .08], .02, .02, [-12, 45, 0]));
-  const liso = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const dobra = (x, y, z) => { if (z > .5 && x < .15 && y > .28 && y < .8) return 0; const saia = 1 - liso(.6, .82, y), asa = (1 - saia) * liso(.2, .42, x) * (1 - liso(1.3, 1.5, y)), peito = (1 - saia) * (1 - liso(.2, .42, x)) * (1 - liso(1.3, 1.55, y)), a = atan2(x - .1, z + .02); let d = saia * (.02 * sin(a * 15 + y * 5 + 2 * sin(y * 7 + x * 3)) + .008 * sin(a * 37 + y * 11)) + asa * .009 * sin((x * .55 + y * 1.1) * 26 + 2.4 * sin(x * 5 + z * 4)) + peito * .007 * sin(x * 40 + y * 9); if (y > 1.98 && z < .2 && abs(x - H) < .2) d += .004 * sin((x - H) * 170); return d; };
-  return { L, dobra, corta: (x, y, z) => -y, caixa: [[-1.45, -.02, -.8], [1.7, 2.5, .95]], passo: .0125, tri: 26000, tinta: bronze(2.4, 1, [.46, .54, .5]) };
-}
 // ---------- o Jizō da paz: sentado, uma perna caída, cajado e a auréola redonda; e o Jizō pequeno, de pé ----------
 const manto = (x, y, z) => x < -.2 && z > .24 || y > 1 || z < -.09 ? 0 : y < .55 ? .006 * sin((y * .8 + z * .7 + x * x) * 60) : .006 * sin((x * .8 + y * .5) * 44);
 function jizo() { const L = [O([0, .16, .02], [.5, .17, .36], .06), ...lados(s => [C([s * .16, .42, -.02], [s * .38, .36, .2], .16, .14, .07)]), C([-.36, .34, .22], [.1, .33, .32], .115, .09, .05), C([.36, .32, .2], [-.06, .24, .38], .115, .08, .05), C([0, .5, -.04], [0, .88, -.03], .22, .2, .08), C([-.2, .96, -.02], [.2, .96, -.02], .11, .11, .08), C([0, .98, 0], [0, 1.12, .02], .075, .07, .03), ...rosto(1.24, .03, .72), O([0, 1.29, .0], [.138, .15, .142], .02), ...lados(s => C([s * .25, .92, -.01], [s * .33, .64, .1], .09, .09, .05)), C([-.33, .64, .1], [-.24, .7, .3], .075, .042, .03), C([.33, .64, .1], [.1, .62, .3], .075, .042, .03), O([-.24, .72, .32], [.04, .045, .04], .015), O([.09, .63, .32], [.05, .03, .045], .015), O([.08, .69, .32], [.042, .05, .042], .01), C([-.24, .02, .34], [-.3, 1.42, .28], .015, .015, .008), ...arco(12, t => [-.305 + sin(t * 2 * PI) * .055, 1.48 - cos(t * 2 * PI) * .065, .278], .01, .006), ...arco(8, t => [.17 - t * .36, 1.0 - t * .42, .1 + .12 * sin(t * PI)], .026, .015),
@@ -154,7 +125,7 @@ function malha(E) { // redes de superfície: um ponto por cubo atravessado, no m
   return { f, pos: new Float32Array(pos), ix: new Uint32Array(ix) };
 }
 const normais = (f, pos, e) => { const N = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = hypot(a, b, c) || 1; N.set([a / l, b / l, c / l], i); } return N; }; // a redução respeita as dobras e o rosto
-const TODAS = { "bodisatva-prece": () => bodisatva("prece"), "bodisatva-lotus": () => bodisatva("palma"), "trono-de-lotus": lotus, danjuro, "jizo-da-paz": jizo, "jizo-pequeno": jizinho, "senhora-de-bronze": senhora, raijin: () => trovao("raijin"), fujin: () => trovao("fujin"), tenryu: () => dragao("tenryu"), kinryu: () => dragao("kinryu") };
+const TODAS = { "bodisatva-prece": () => bodisatva("prece"), "bodisatva-lotus": () => bodisatva("palma"), "trono-de-lotus": lotus, "jizo-da-paz": jizo, "jizo-pequeno": jizinho, "senhora-de-bronze": senhora, raijin: () => trovao("raijin"), fujin: () => trovao("fujin"), tenryu: () => dragao("tenryu"), kinryu: () => dragao("kinryu") };
 const [saida, ...resto] = process.argv.slice(2), quais = resto.filter(a => !a.startsWith("--"));
 for (const nome of quais.length ? quais : Object.keys(TODAS)) {
   const t0 = Date.now(), E = TODAS[nome](), { f, pos, ix } = malha(E), nor = normais(f, pos, E.passo * .7), [simples] = MeshoptSimplifier.simplifyWithAttributes(ix, pos, 3, nor, 3, [.35, .35, .35], null, E.tri * 3, .05, []), novo = new Map(), P = [], I = new Uint32Array(simples.length);

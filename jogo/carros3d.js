@@ -18,6 +18,8 @@ const COMUNS = {
   "viatura": { peso: 1, farol: [.65, .51], lanterna: [.71, .6], teto: "viatura" },
 };
 const JDM = {
+  "tsubame": { peso: 3, farol: [.61, .57], lanterna: [.8, .41] },
+  "arashi": { peso: 3, farol: [.64, .57], lanterna: [.77, .65] },
   "gt-asa": { peso: 3, farol: [.65, .46], lanterna: [.8, .51] },
   "gt-90": { peso: 3, farol: [.6, .54], lanterna: [.77, .52] },
   "farol-escamoteavel": { peso: 3, farol: [.72, .44], lanterna: [.74, .54] },

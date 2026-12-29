@@ -69,7 +69,8 @@ export function registro(est, visita, testes = []) {
     rr: (est.lente || est.camera)?.rr || 1,
     pago: est.precoNum, valor: Math.round(est.valor || 0),
     nota: e.nota, defeitos: (e.defeitos || []).map(d => d.id), inspecionado: false, testes,
-    junk: !!est.junk, visita, data: new Date().toISOString().slice(0, 10),
+    serie: est.n, junk: !!est.junk, visita, // serie: o número da peça, que repete as mesmas marcas em casa (desgaste.js)
+    data: new Date().toISOString().slice(0, 10),
   };
 }
 

@@ -28,6 +28,8 @@ export const SAIDA_DA_OFICINA = { x: (OF.porta[0] + OF.porta[1]) / 2, z: ZF + .7
 const PT = { x0: 1.38, x1: 2.72, alto: 2.42 };
 // Lugar da entrada da estação, no térreo do prédio vizinho: o vão, com a frente em z olhando para +z, e a fundura livre para dentro.
 export const ESTACAO = { x0: 6.4, x1: 9.6, z: ZF, y: H, alto: 2.9, fundo: 6.9, degraus: 20, espelho: .165, piso: .28 };
+// a mesma escada em degraus, para as pessoas pisarem (degraus.js)
+export const degrausDaEstacao = (z) => H - ESTACAO.espelho * Math.max(0, Math.min(ESTACAO.degraus, Math.ceil((ZF - 1.15 - z) / ESTACAO.piso)));
 export const chaoDaEstacao = (z) => Math.max(H - ESTACAO.degraus * ESTACAO.espelho, H - Math.max(0, ZF - 1.15 - z) / ESTACAO.piso * ESTACAO.espelho);
 // A loja de conveniência (conveniencia.js), no vão do prédio à esquerda da oficina
 export const CONVENIENCIA = { x0: -12.3, x1: -4.9, z: ZF, y: H, alto: 2.95, fundo: 6.9 };
@@ -38,6 +40,7 @@ const MINCHO = `"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;
 
 // altura do chão para quem anda: uma rampa pelas quinas dos degraus, para a vista não pular
 const chao = (z) => H * Math.max(0, Math.min(1, (z - (ZE - PISO)) / (ZT - ZE + PISO)));
+const degraus = (z) => ESPELHO * Math.max(0, Math.min(DEGRAUS, Math.floor((z - ZE) / PISO) + 1)); // o mesmo chão, em degraus, para as pessoas
 const teto = (z) => 2.5 + Math.max(0, z - .9) * (VERGA - 2.5) / (ZF - .9);
 
 const obstaculos = []; // na calçada: [xmin, xmax, zmin, zmax]
@@ -578,7 +581,7 @@ export function montarEscada({ cena, renderer, pmrem, M, vao, chuva = false }) {
   }
   return {
     refazerSombras() { sombrasProntas = false; },
-    cena: fora, fechoEstacao, chao, ALTURA: H, vao, obstaculos, sinal: shibuya.sinal,
+    cena: fora, fechoEstacao, chao, degraus, ALTURA: H, vao, obstaculos, sinal: shibuya.sinal,
     livre: (x, z) => (z > ZL + RAIO || abertura > .8) && livre(x, z, vao),
     // abre a porta para quem chega perto e faz a lâmpada velha falhar
     // olhar: para onde o jogador olha; outro: há mais alguém na porta

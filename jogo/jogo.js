@@ -8,6 +8,7 @@ import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "./vendor/addons/environments/RoomEnvironment.js";
 import { MODELOS } from "./modelos.js";
+import { vestir, mostrarVidro } from "./desgaste.js";
 import { criarEstoque, gerador, faixaIene, MUSEU, marcaDe, forma as formaDe } from "./estoque.js";
 import { criarSinais } from "./marcas.js";
 import { PECAS_VISUAIS, criarLotes, malhaSolta, montarCamera, lenteVisual } from "./provisorias.js";
@@ -20,7 +21,8 @@ import { montarCasa, CABEM } from "./casa.js";
 import { montarGuia } from "./guia.js";
 import { montarAjustes, sensibilidade } from "./ajustes.js";
 import * as qualidade from "./qualidade.js";
-import { montarEscada, naPortaDaOficina, SAIDA_DA_OFICINA, ESTACAO, naPortaDaEstacao, chaoDaEstacao } from "./escada.js";
+import { montarEscada, naPortaDaOficina, SAIDA_DA_OFICINA, ESTACAO, naPortaDaEstacao, degrausDaEstacao } from "./escada.js";
+import { criarPiso } from "./degraus.js";
 import { montarEstacao } from "./estacao3d.js";
 import { CORES_CAIXINHA, PORTA_FUNDOS, texVinil, texFundoArmario, texSaida, texCartoes, texTampo, texMural, foto, caixoteVazado, cestoFurado, caixaDePapelao, caixinha, plasticoAmassado, pano, sombrear, montarFundos } from "./ambientacao.js";
 import { montarConveniencia } from "./conveniencia.js";
@@ -932,7 +934,7 @@ function colocarModelo(obj, { lugar = "balcao", vaga: vagaDada = null, tamanho =
   if (!v) return;
   v.livre = false;
   if (v.ids.length) { esconderItens(v.ids); for (const id of v.ids) delete ITENS[id]; }
-  const alt = normalizar(obj, tamanho);
+  const alt = normalizar(obj, tamanho); acabamento(obj, est);
   // LOD: a mais de 2,2 m, a distante; mais perto, a mínima; chegando perto, a comprimida (veja trazerPerto).
   // A completa (milhões de triângulos) só entra quando a câmera está na sua mão (veja pegar).
   const lod = new THREE.LOD(); lod.addLevel(obj, 0);
@@ -944,7 +946,6 @@ function colocarModelo(obj, { lugar = "balcao", vaga: vagaDada = null, tamanho =
   const pivo = new THREE.Group(); pivo.add(miolo);
   pivo.position.set(v.x, v.y + .002, v.z);
   if (v.quat) pivo.quaternion.copy(v.quat); else pivo.rotation.y = v.giro; // quat: dentro do caixote inclinado
-  acabamento(obj, est);
   if (!semEtiqueta && (nome || preco)) { const e = etiqueta(nome, preco, est); e.position.set(0, .001, tamanho * .55).applyEuler(pivo.rotation).add(pivo.position); e.rotation.y = pivo.rotation.y; e.rotation.order = "YXZ"; cena.add(e); }
   pivo.userData = { nome, preco, ficha, junk, est, tamanho, alt, miolo, lod, caixa: caixaMira, perto: perto || null, completo: completo || null, giroBase: miolo.quaternion.clone() };
   cena.add(pivo); pegaveis.push(pivo);
@@ -964,6 +965,8 @@ function normalizar(obj, tamanho) {
 // sombras, textura simplificada e poeira da peça gasta (só na textura simplificada, que é de cada cópia)
 function acabamento(obj, est) {
   obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+  if (est?.camera && vestir(obj, est.camera.id, est.estado, est.n, testesFeitos(SAVE, est).includes("luz") ? 1 : 0)) { if (!texturaSimples) obj.traverse(o => { if (o.userData.materiais) o.material = o.userData.materiais.orig; }); return; } // marcas próprias (desgaste.js)
+  if (est?.camera && COM_MODELO.get(est.camera.id)?.fiel) return;
   try { prepararMateriais(obj); } catch (e) { console.warn("textura simplificada falhou", e); }
   const nota = est?.estado?.nota;
   if (nota === "J" || nota === "C") obj.traverse(o => { const s = o.userData.materiais?.simples; if (s) s.color.lerp(PO, nota === "J" ? .35 : .15); });
@@ -1182,6 +1185,7 @@ function marcaVidro(tipo) {
 // Fungo, névoa e risco ficam desenhados no vidro depois do teste contra a luz.
 function marcarVidro(p) {
   const vis = p.userData.est?.estado?.defeitos.find(d => d.vis);
+  mostrarVidro(p, 1);
   if (vis) p.traverse(o => { if (o.userData.vidro) { o.material = marcaVidro(vis.vis); o.visible = true; } });
 }
 let inspecao = null; // { t0, p, teste, q0 }: o teste em andamento
@@ -1203,6 +1207,7 @@ function andarInspecao(agora) {
   const { p, t0, teste, q0, dura } = inspecao, k = (agora - t0) / dura, miolo = p.userData.miolo;
   if (segurando?.p !== p) { inspecao = null; pararTeste(); return; }
   miolo.quaternion.copy(q0).premultiply(_qa.setFromAxisAngle(EIXO_Z, k < 1 ? Math.sin(k * 9) * (teste.id === "aneis" ? .5 : .05) : 0));
+  if (teste.id === "luz") mostrarVidro(p, Math.min(1, k)); // o fungo vai aparecendo contra a luz
   if (k < 1) return;
   inspecao = null; luzMao.intensity = 1.6;
   const u = p.userData;
@@ -1539,7 +1544,7 @@ function andarVendedor(dt) {
 const catalogoOnline = () => [...CATALOGO.filter(c => !MUSEU.has(c.id)).map(c => ({ id: c.id, nome: !c.b || c.b === "URSS" || c.n.includes(c.b) ? c.n : `${c.b} ${c.n}` })), ...Object.values(LENTES)]; // tudo o que se vende na internet
 // ---------- os outros fregueses (fregueses.js) ----------
 const fregueses = criarFregueses({
-  cena, fora: escada.cena, chao: (z, x) => x > ESTACAO.x0 && z < ESTACAO.z ? chaoDaEstacao(z) : escada.chao(z), embora: [[.5, ESTACAO.z + .75], [2.4, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z - 1.1], [ESTACAO.x0 + .7, .3]], vendedor, pecas: () => pecasAVenda(), porta: { x: (escada.vao.x0 + escada.vao.x1) / 2, fora: 5.2 }, caixa: { x: 1.35, z: -4.75 }, canto: { x: 1.42, z: -.72 },
+  cena, fora: escada.cena, chao: (z, x) => x > ESTACAO.x0 && z < ESTACAO.z ? degrausDaEstacao(z) : escada.degraus(z), embora: [[.5, ESTACAO.z + .75], [2.4, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z + 1.15], [ESTACAO.x0 + .7, ESTACAO.z - 1.1], [ESTACAO.x0 + .7, .3]], vendedor, pecas: () => pecasAVenda(), porta: { x: (escada.vao.x0 + escada.vao.x1) / 2, fora: 5.2 }, caixa: { x: 1.35, z: -4.75 }, canto: { x: 1.42, z: -.72 },
   piso: { x0: XE, x1: XD, z0: -FUNDO, z1: -.3, livre: (x, z, f) => x > XE + f && x < XD - f && z > -FUNDO + f && z < -.1 && !solidos.some(([a, b, c, d]) => x > a - f && x < b + f && z > c - f && z < d + f) },
   podeVir: () => !tutorial.ativo() && !fechou(SAVE) && camera.position.z < 0 && (controles.isLocked || arrasto),
   aceita: (tipo) => !!visitaDe(SAVE.dia, "loja") && tipo === "victor",
@@ -1724,7 +1729,7 @@ function irParaCasa({ pelaPorta = false, acordou = false } = {}) {
     return { ...c, linha2: `${"◆".repeat(c.rr)} ${NOTAS[c.nota]?.jp || ""}${c.n > 1 ? " ×" + c.n : ""}`, cor: nv?.cor || "#888",
       forma: f ? formaDe(f) : "lente", antiga: (f?.y || 2000) < 1988, modelo: f ? COM_MODELO.get(c.id) : null };
   });
-  casa = montarCasa({ pecas, env: REFLEXO, ferramentas: SAVE.ferramentas, fotos: noMural(SAVE), chuva: CHOVE, hora: CHOVE || fechou(SAVE) ? "noite" : "tarde", renderer, sombra: atualizarSombras, pelaPorta, acordou, abrirModelo: (m) => abrirGlb({ arquivo: m.perto || m.arquivo }).then(obj => { if (obj) normalizar(obj, m.tamanho); return obj; }) });
+  casa = montarCasa({ pecas, env: REFLEXO, ferramentas: SAVE.ferramentas, fotos: noMural(SAVE), chuva: CHOVE, hora: CHOVE || fechou(SAVE) ? "noite" : "tarde", renderer, sombra: atualizarSombras, pelaPorta, acordou, abrirModelo: (m, c) => abrirGlb({ arquivo: m.perto || m.arquivo }).then(obj => { if (obj) { normalizar(obj, m.tamanho); if (c?.serie != null) vestir(obj, c.id, { nota: c.nota, defeitos: c.defeitos.map(d => defeitoDe("camera", d)).filter(Boolean) }, c.serie, c.inspecionado || c.testes?.includes("luz") ? 1 : 0); } return obj; }) });
   // a pé, com os mesmos controles da loja: o mouse passa a girar a câmera da casa
   controles.object = casa.camera; agachado = false; altura = OLHO; alvoCasa = null;
   entrada.style.display = "none"; dica.classList.remove("ver"); retomarCasa(false);
@@ -1961,6 +1966,7 @@ function livre(x, z) {
   return true;
 }
 const frente = new THREE.Vector3(), lado = new THREE.Vector3();
+const piso = criarPiso(), chaoDeFora = (x, z) => escada.chao(z);
 let passo = 0, agachado = false, altura = OLHO, antes = performance.now();
 // Um passo a pé, na loja ou em casa. livreEm(x, z) diz onde dá para pisar.
 function caminhar(cam, livreEm, dt, podeAndar = true) {
@@ -1986,12 +1992,12 @@ function frame() {
   ambiente.andar({ casa, camera, escada, chuva: CHOVE }); // a música e os sons do lugar
   if (carga.cobre()) { qMedidos = 0; inicioMedida = agora; return; } // atrás da tela de carregamento
   if (casa) {
-    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += casa.chao(casa.camera.position.x, casa.camera.position.z); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); if (casa.templo) { alvoCasa = casa.mirar(); mira.classList.toggle("alvo", !!alvoCasa); } } else mirarNaCasa(); }
+    if ((controles.isLocked || arrasto) && !telaEmCasa() && !balcaoAberto() && !guia.aberto() && !ajustes.aberto()) { caminhar(casa.camera, casa.livre, dt, !casa.parado && !conversa.aberta()); casa.camera.position.y += piso(casa, casa.chao, casa.camera.position.x, casa.camera.position.z, dt); controles.pointerSpeed = sensibilidade(); if (casa.passeio) { controles.pointerSpeed *= casa.sensibilidade(); const d = casa.dica(); if (dica._h !== d) dica.innerHTML = dica._h = d; dica.classList.toggle("ver", !!d); if (casa.templo) { alvoCasa = casa.mirar(); mira.classList.toggle("alvo", !!alvoCasa); } } else mirarNaCasa(); }
     if (conversa.aberta()) { conversa.andar(dt); virarParaQuemFala(casa.camera, dt); }
     casa.andar(dt); tutorial.andar(casa.camera);
     casa.desenhar ? casa.desenhar(renderer) : renderer.render(casa.cena, casa.camera); ajustarResolucao(agora); return;
   }
-  if (controles.isLocked || arrasto) { caminhar(camera, livre, dt, !segurando && !conversa.aberta()); camera.position.y += escada.chao(camera.position.z); } // lá fora, o chão sobe com a escada
+  if (controles.isLocked || arrasto) { caminhar(camera, livre, dt, !segurando && !conversa.aberta()); camera.position.y += piso(camera, chaoDeFora, camera.position.x, camera.position.z, dt); } // lá fora, o chão sobe com a escada
   const j = quemJoga(); escada.andar(dt, camera.position, _olhando, fregueses.naPorta()); fregueses.andar(dt, j);
   andarInspecao(agora); andarFisica(dt, agora);
   conferirPerto();

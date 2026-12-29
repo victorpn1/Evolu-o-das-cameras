@@ -33,6 +33,8 @@ const CANTOS = [[-8, 13, -1, -1], [-27, 13, 1, -1], [1, -13, 1, 1], [23, -13, -1
 const naRua = (x, z) => (abs(z) < AV || (z < 0 ? x > NS.a && x < NS.b : x > SUL.a && x < SUL.b)) || CANTOS.some(([a, b, sx, sz]) => (x - a) * sx > 0 && (z - b) * sz > 0 && abs(x - a) < 3 && abs(z - b) < 3 && hypot(x - a, z - b) > 3);
 // a escada do metrô desce, a dos trens sobe; o resto é rua ou calçada
 const chao = (x, z) => { const g = Q.SAGUAO; if (x > g.subida[0] && z > g.z0 && z < g.z1) return .14 + min(1.05, (x - g.subida[0]) / (g.subida[1] - g.subida[0])) * g.alto; return naRua(x, z) ? .01 : .14; };
+// a escada para os trens em degraus, para as pessoas
+const degrausDaEstacao = (x, z) => { const { subida: [a, b], z0, z1, alto } = Q.SAGUAO; return x > a && z > z0 && z < z1 ? .14 + alto * min(1, Math.ceil((x - a) / (b - a) * 22) / 22) : chao(x, z); };
 
 // plantas dos prédios de esquina, que o jogador pode encostar
 const FRENTE = arco(-9.86, -29.5, 14.4, -32, 43.2, 14), VIDRO = [FRENTE, [FRENTE.at(-1), [.2, -42]], [[.2, -42], [-28, -42], gai(30, GAI.meia)], [gai(30, GAI.meia), FRENTE[0]]];
@@ -305,7 +307,7 @@ export function montar({ cena, renderer, sit }) {
     { n: parados.length, parado: true, pose: (t, i) => ({ x: parados[i][0], z: parados[i][1], giro: parados[i][2] + sin(t * .3 + i * 2) * .12, d: 0, anda: 0 }) },
     { pts: [gai(9, 0), gai(140, 0)], n: nn(36), larg: 2.1 }, { pts: [[-42, -12.7], [-98, -12.7]], n: nn(12), larg: .5 }, { pts: [[-42, 12.7], [-98, 12.7]], n: nn(12), larg: .5 }, { pts: [[1.6, -24], [1.6, -140]], n: nn(16), larg: .5 }, { pts: [[22.6, -32], [22.6, -140]], n: nn(16), larg: .4 },
     { pts: [[33, -12.7], [170, -12.7]], n: nn(16), larg: .5 }, { pts: [[40, 12.9], [170, 12.9]], n: nn(14), larg: .4 }, { pts: [[-25.6, 30], [-25.6, 165]], n: nn(12), larg: .3 }, 
-  ], { chao: (x, z) => x > Q.METRO.x0 && x < Q.METRO.fim[0] + .2 && z > Q.METRO.z0 && z < Q.METRO.z1 ? Q.degrau(x) : chao(x, z), semente: 21, chuva, neve, quimonos: .1 });
+  ], { chao: (x, z) => x > Q.METRO.x0 && x < Q.METRO.fim[0] + .2 && z > Q.METRO.z0 && z < Q.METRO.z1 ? Q.degrausDoMetro(x) : degrausDaEstacao(x, z), semente: 21, chuva, neve, quimonos: .1 });
   if (chuva) chover(cena, { luz: noite ? .55 : .85, coberto: [[39.75, 90, 14, 47, 5]] }); // não chove dentro da estação if (neve) B.caindo(cena, "neve", { n: 3400, area: [46, 12, 46], centro: [0, 0, 6] }).claridade(noite ? .5 : 1);
   B.pessoa(cena, retratoEm[0], .14, retratoEm[1], 2.1, { camisa: 0xe0b23c, calca: 0x2b2e3a, cabelo: 0x17110d }, { braco: chuva ? "guarda" : "solto", guardaChuva: chuva ? 0xe8e4f0 : null, cachecol: sit.estacao === 3 ? 0x7a2f3a : null });
 

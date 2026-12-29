@@ -63,20 +63,26 @@ export function vestir(tipo, r) {
 // marca (gravada em figurino.js): que junta dobra o vértice (PARTE), de quem é a cor (tom), qual tecido e se leva contorno
 // ia: passada (seno e cosseno, já com a força), pescoço (lado, cima); ib: ombro direito e esquerdo, cotovelo direito e esquerdo
 // ic: cintura; a mão direita (0 solta, 1 segura o celular ou a câmera, 2 faz o "paz", 3 aberta); braço direito aberto
+// na escada (degraus.js), ic.w: quanto a pessoa está nela, de 0 a 1; ie: quadril e joelho da perna direita e da esquerda (no quimono: o pé, frente e altura)
 // itom: roupa, calça, cabelo e pele, cada cor num número só; iest: estampa e a segunda cor
 // Braço e perna são peças inteiras, sem emenda: a força da dobra vem da altura do vértice, e cresce devagar em volta da junta.
+export const PERNA_RETA = { quad: C.quad, joelho: C.quad * .52, tornozelo: .075, escala: ESCALA };
 const m = (v) => (v * ESCALA).toFixed(4), JOELHO = C.quad * .52, COTOVELO = .999;
 // Cada metro andado gira a passada tantos radianos: é o que mantém o pé parado no chão enquanto o corpo passa. No quimono o passo é curto (passinho: metros à frente e atrás)
 const PASSINHO = .18; export const PASSADA = { solta: 4.4, quimono: 1.1 / PASSINHO };
 const JUNTAS_DEF = `#define PASSINHO ${PASSINHO}
-attribute vec4 marca; attribute vec4 ia; attribute vec4 ib; attribute vec3 ic;
+attribute vec4 marca; attribute vec4 ia; attribute vec4 ib; attribute vec4 ic; attribute vec4 ie;
 vec3 girX(vec3 p, vec3 o, float a) { float s = sin(a), c = cos(a); p -= o; return o + vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 vec3 girY(vec3 p, vec3 o, float a) { float s = sin(a), c = cos(a); p -= o; return o + vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
 vec3 girZ(vec3 p, vec3 o, float a) { float s = sin(a), c = cos(a); p -= o; return o + vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z); }
 vec3 juntar(vec3 g) { float q = floor(marca.x + .5), y = g.y, cintura = smoothstep(${m(.55)}, ${m(.9)}, y); bool braco = q > 4.5 && q < 6.5 || q > 9.5 && q < 11.5 || q > 12.5 && q < 14.5;
-  if (q > .5 && q < 2.5) { float k = q < 1.5 ? 1. : -1.; g = girX(g, vec3(0., ${m(JOELHO)}, 0.), .85 * max(0., -k * ia.y) * smoothstep(${m(JOELHO + .055)}, ${m(JOELHO - .055)}, y)); return girX(g, vec3(0., ${m(C.quad)}, 0.), .42 * k * ia.x * smoothstep(${m(C.quad + .05)}, ${m(C.quad - .1)}, y)); }
-  if (q > 14.5 && q < 16.5) { float k = q < 15.5 ? 1. : -1., sobe = max(0., -k * ia.y); g = girX(g, vec3(0., .02, -.05), .35 * sobe); return g + vec3(0., .035 * sobe, -k * PASSINHO * ia.x); }
-  if (q > 16.5) { float h = clamp(1. - y / ${m(C.quad)}, 0., 1.); g.z += .72 * PASSINHO * ia.x * clamp(g.x / ${m(.09)}, -1., 1.) * h * sqrt(h); }
+  if (q > .5 && q < 2.5) { float k = q < 1.5 ? 1. : -1.; vec2 e = k > 0. ? ie.xy : ie.zw; g = girX(g, vec3(0., ${m(.075)}, 0.), -.9 * (e.x + e.y) * ic.w * smoothstep(${m(.1)}, ${m(.05)}, y));
+    g = girX(g, vec3(0., ${m(JOELHO)}, 0.), mix(.85 * max(0., -k * ia.y), e.y, ic.w) * smoothstep(${m(JOELHO + .055)}, ${m(JOELHO - .055)}, y)); return girX(g, vec3(0., ${m(C.quad)}, 0.), mix(.42 * k * ia.x, e.x, ic.w) * smoothstep(${m(C.quad + .05)}, ${m(C.quad - .1)}, y)); }
+  if (q > 14.5 && q < 16.5) { float k = q < 15.5 ? 1. : -1., sobe = max(0., -k * ia.y) * (1. - ic.w); vec2 e = k > 0. ? ie.xy : ie.zw; g = girX(g, vec3(0., .02, -.05), .35 * sobe); return g + mix(vec3(0., .035 * sobe, -k * PASSINHO * ia.x), vec3(0., e.y, e.x), ic.w); }
+  if (q > 16.5) { float h = clamp(1. - y / ${m(C.quad)}, 0., 1.); float s = clamp(g.x / ${m(.09)}, -1., 1.); vec2 e = mix(ie.xy, ie.zw, s * .5 + .5);
+    g.yz += mix(vec2(0., .72 * PASSINHO * ia.x * s), vec2(e.y * (e.y > 0. ? .6 : 1.), .72 * e.x), ic.w) * h * sqrt(h); }
+  // saia e casaco comprido acompanham as coxas na escada
+  if (q < .5 && ic.w > 0.) { float a = mix(ie.x, ie.z, smoothstep(${m(-.08)}, ${m(.08)}, g.x)), frente = smoothstep(${m(-.12)}, ${m(.02)}, a < 0. ? g.z : -g.z); g = girX(g, vec3(0., ${m(C.quad)}, 0.), a * mix(.15, 1., frente) * ic.w * smoothstep(${m(C.quad + .05)}, ${m(C.quad - .1)}, y)); }
   if (braco) { float k = q > 5.5 && q < 6.5 ? -1. : 1., sobe = k > 0. ? ib.x : ib.y, dobra = k > 0. ? ib.z : ib.w, preso = max(smoothstep(${m(.07)}, ${m(.14)}, abs(g.x)), smoothstep(${m(C.omb.y - .03)}, ${m(C.omb.y - .09)}, y)); vec3 ombro = vec3(-k * ${m(C.omb.x)}, ${m(C.omb.y)}, 0.);
     g = girX(g, vec3(-k * ${m(.237)}, ${m(COTOVELO)}, ${m(-.009)}), (-dobra - .3 * max(0., k * ia.x)) * smoothstep(${m(COTOVELO + .055)}, ${m(COTOVELO - .055)}, y));
     g = girX(g, ombro, (-sobe - .34 * k * ia.x * max(0., 1. - sobe)) * preso); if (k > 0.) g = girZ(g, ombro, -ic.z * preso); cintura = 1.; }
@@ -111,7 +117,7 @@ const vestido = (nivel) => articular(new THREE.MeshStandardMaterial({ vertexColo
 // O contorno: a mesma malha, inchada e do avesso. Engrossa um pouco com a distância, para não sumir antes da pessoa trocar de versão
 const traco = articular(new THREE.MeshBasicMaterial({ color: TINTA_DO_TRACO, side: THREE.BackSide }), "traco", null, `transformed = guardado() ? vec3(-.2, 1.2, 0.) : juntar(position + normal * marca.w * ${TRACO} * clamp(length((modelViewMatrix * instanceMatrix * vec4(position, 1.)).xyz) * .6 / projectionMatrix[1][1], 1., 2.));`);
 const daSombra = articular(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "sombra"), panos = [0, 1, 2].map(vestido);
-const DA_PESSOA = [["ia", 4], ["ib", 4], ["ic", 3], ["itom", 4], ["iest", 2]];
+const DA_PESSOA = [["ia", 4], ["ib", 4], ["ic", 4], ["ie", 4], ["itom", 4], ["iest", 2]];
 // n lugares para o corpo op, na versão nivel. A de perto traz o contorno junto (o.traco), que usa os mesmos lugares e as mesmas poses
 export const lote = (op, nivel, n) => {
   const geo = corpoDe(op, nivel), o = new THREE.InstancedMesh(geo, panos[nivel], n); for (const [k, t] of DA_PESSOA) { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * t), t); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, a); }

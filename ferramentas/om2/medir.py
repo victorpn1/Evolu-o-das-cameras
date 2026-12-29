@@ -1,0 +1,21 @@
+"""Posições medidas nas fotos (coordenadas nos recortes ampliados). Uso: python3 medir.py, depois de camera_das_fotos.py"""
+from camera_das_fotos import *; Q=dict(np.load("/tmp/om2/poses.npz"))
+def t(k,eixo,val,l):
+    print("foto",k,"xyz"[eixo],"=",val)
+    for n,x,y in l: print("  ",n,plano(Q[k],k,(x,y),eixo,val))
+F,H=27.5,64.3
+t("1",2,F,[("couro topo e",60,452),("couro base e",75,855),("base prata topo e",78,885),("R trava c",334,395),("R trava raio",291,395),("OM-2 esq",192,378),("OM-2 dir",269,378),("OM-2 base",230,392),("OM-2 topo",230,366),("R letra",409,388),("alca e",45,450),("alca d",1372,522),("caixa preta d topo",975,335),("caixa preta d meio",1080,640),("caixa preta d base",1000,975),("timer eixo aprox",330,750),("timer topo alav",326,550),("timer anel esq",258,750),("timer anel topo",330,672)])
+t("1",2,38,[("prisma base e",450,335),("prisma base d",942,345),("prisma quebra e",505,248),("prisma quebra d",892,262),("letra O esq",520,290),("letra S dir",840,297),("letra topo",680,268),("letra base",680,318),("placa frontal topo e",440,350),("placa d topo",955,362),("placa d meio",1015,620),("placa base d",940,1030),("indice",920,990),("PC centro",1050,520),("PC topo",1040,460),("PC base",1040,590)])
+t("1",2,54.7,[("tampa esq",335,700),("tampa dir",945,735),("tampa topo",650,405),("tampa base",640,1065),("tampa face esq",385,725),("face dir",880,725)])
+t("1",2,45,[("anel vel topo",690,362),("aleta d topo",1020,645),("aleta d base",1010,830)])
+t("3",1,H,[("rebob c base",205,590),("rebob esq",92,590),("rebob dir",313,600),("alav c",382,632),("alav raio dir",428,632),("OM2 esq topo",308,487),("OM2 dir base",435,537),("CHECK e",378,550),("CHECK d",435,557),("MANUAL e",288,695),("MANUAL d",373,708),("AUTO e",428,597),("prisma e meio",455,560),("prisma d meio",770,640),("prisma d frente",810,515),("ocular e",690,815),("ocular d",765,820),("tampa frente e",97,440),("ponta e",50,560),("fundo e",80,690),("ponta d",1447,690)])
+t("3",1,H+7,[("comp c",893,680),("comp esq",775,665),("comp dir",990,690),("comp baixo",890,782),("comp cima",890,575)])
+t("3",1,H+5,[("disparo c",1062,628),("disparo e",1003,610),("disparo d",1138,630)])
+t("3",1,H+7,[("avanco c",1222,715),("avanco e",1128,700),("avanco d",1318,718)])
+t("3",1,H+2,[("alavanca bico",850,830),("junta cima",1040,770),("junta baixo",1100,850)])
+t("3",1,H,[("janela e",1328,707),("janela d",1372,707),("janela cima",1350,683),("janela baixo",1350,733)])
+t("3",1,H,[("R frente",990,475),("OM-2 fr esq",1137,490),("trava",1073,475)])
+t("2",2,0,[("porta topo d",1385,480),("moldura e topo",355,440),("moldura d topo",775,470),("moldura base e",360,855),("moldura base d",775,885),("dentro e topo",413,500),("dentro d topo",710,522),("dentro base d",710,828),("faixa preta topo e",32,350),("ocular e",443,270),("ocular d",683,290),("ocular topo",560,258),("ocular base",560,408),("vidro e",475,275),("vidro d",638,288),("vidro topo",560,278),("vidro base",560,392),("PCbotao e",268,335),("botao d",332,395),("base topo e",55,860),("base topo d",1390,970),("tranca",245,880),("prisma alto",590,30)])
+t("2",2,-4,[("ocular e",443,270),("ocular d",683,290),("ocular topo",560,258),("ocular base",560,408)])
+t("2",1,H,[("prisma pe d",690,292)])
+t("4",1,0,[("rosca",600,447),("rosca raio d",633,447),("paraf e",547,442),("paraf d",654,450),("motor e",897,462),("motor d",1051,462),("bateria e",1098,427),("bateria d",1294,427),("furo",1166,540),("cont base",331,357),("cont topo",331,293),("MADE d",590,330),("MADE e",370,318),("serie d",288,312),("serie e",196,304),("ponta e",50,335),("ponta d",1317,436),("canto",35,330),("canto d",1345,370),("frente e",105,487),("frente d",1290,563),("caixa preta e",400,505),("caixa d",990,550)])
