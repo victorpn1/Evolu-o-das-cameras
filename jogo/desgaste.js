@@ -131,7 +131,7 @@ const GASTAS = {
 };
 // Todas as outras: mapa de uso em volume (modelos/uso/<ficha>.webp, de medir3d.py), que não depende da malha nem dos materiais do modelo.
 //  base: o que há debaixo da tinta: latao (câmeras antigas), prata (liga de alumínio ou magnésio) ou plastico;  forca: quanto a tinta dela cede (1 = como a F-1)
-//  vidro: [x, y, raio] do vidro da frente;  tampa: [x, y, raio, z] da tampa de plástico no lugar da lente (na Zorki, as janelinhas do visor): o escuro ali não é metal pintado;  canto: [meia largura, altura] de onde o couro acaba embaixo;  corDoCouro: revestimento marrom ou caramelo
+//  vidro: [x, y, raio] do vidro da frente;  tampa: [x, y, raio, z] da tampa de plástico no lugar da lente (na Zorki, as janelinhas do visor; na SX-70, o fole e tudo o que é preto): o escuro ali não é metal pintado;  canto: [meia largura, altura] de onde o couro acaba embaixo;  corDoCouro: revestimento marrom ou caramelo
 const V = (base, forca, resto = {}) => ({ base, forca, ...resto });
 const VOLUMES = {
   a1: V("plastico", 1, { vidro: [.043, -.091, .1], canto: [.49, -.245] }), nf3: V("latao", 1, { tampa: [.05, -.148, .19, .1], canto: [.47, -.285] }), om2: V("latao", .9, { vidro: [.017, -.06, .1], canto: [.47, -.24] }),
@@ -140,7 +140,7 @@ const VOLUMES = {
   leicam3: V("latao", .9, { tampa: [.062, -.03, .17, .1], canto: [.48, -.225] }), leicam2: V("latao", .9, { vidro: [.067, -.05, .12], canto: [.48, -.21] }), zorki4: V("latao", .8, { vidro: [.039, -.067, .07], tampa: [.05, .22, .1, -9], canto: [.49, -.25] }), ql19: V("latao", .8, { vidro: [0, -.07, .155], canto: [.48, -.27] }),
   r28f: V("prata", .9, { vidro: [-.083, -.228, .165], canto: [.33, -.62] }), ymat124: V("prata", .9, { vidro: [-.023, -.305, .12], canto: [.4, -.62] }), mamc330: V("prata", .9, { vidro: [-.013, -.49, .085], canto: [.35, -.93] }),
   h503cx: V("prata", .9, { vidro: [.048, -.32, .18], canto: [.4, -.69] }), m645: V("prata", .85, { tampa: [.06, -.17, .25, .1], canto: [.32, -.45] }), kiev60: V("prata", 1, { vidro: [-.023, -.17, .095], canto: [.49, -.42] }),
-  polsx70: V("latao", .7, { vidro: [.02, -.19, .09], canto: [.4, -.29], corDoCouro: true }), lomolca: V("plastico", 1, { vidro: [.01, -.113, .052], canto: [.49, -.27] }), holga120: V("plastico", 1), instax8: V("plastico", 1, { vidro: [.125, -.1, .1] }),
+  polsx70: V("latao", .7, { vidro: [.02, -.19, .09], tampa: [0, 0, 9, -9], canto: [.4, -.29], corDoCouro: true }), lomolca: V("plastico", 1, { vidro: [.01, -.113, .052], canto: [.49, -.27] }), holga120: V("plastico", 1), instax8: V("plastico", 1, { vidro: [.125, -.1, .1] }),
   ss80: V("plastico", 1, { vidro: [.06, -.044, .055] }), yt4: V("plastico", .9, { vidro: [-.03, -.022, .035] }), e3000n: V("plastico", 1),
   "40d": V("prata", .75), "5d4": V("prata", .7, { vidro: [.096, -.062, .19] }), k1: V("prata", .7, { vidro: [.111, -.07, .273] }), nz6: V("prata", .65, { vidro: [.111, -.05, .175] }), xt2: V("prata", .75, { vidro: [.084, -.052, .11], canto: [.46, -.33] }), xt30: V("prata", .7, { vidro: [.062, -.067, .2], canto: [.46, -.285] }), g9x2: V("prata", .7, { vidro: [.074, -.027, .095], canto: [.49, -.32], corDoCouro: true }),
   "60d": V("plastico", .8, { vidro: [.096, -.104, .225] }), "4000d": V("plastico", .8, { vidro: [.092, -.103, .17] }), nd5200: V("plastico", .8),
