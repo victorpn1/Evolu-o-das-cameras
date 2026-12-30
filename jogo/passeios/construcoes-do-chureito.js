@@ -14,7 +14,7 @@ export const PAGODE = { x: -10.27, z: -216.14, giro: .08, y: 66.4, cerca: 6.9 };
 
 export function construir({ cena, L, m, duro, neve, noite }) {
   const pedidos = new Map(), solido = (x, z, g, w, d) => duro.por(x, z, g, w, d);
-  const por = (arquivo, grupo, x, y, z, g, e = 1) => { const k = arquivo + "/" + grupo; if (!pedidos.has(k)) pedidos.set(k, []); pedidos.get(k).push(B.matriz(x, y, z, 0, g, 0, e)); };
+  const por = (arquivo, grupo, x, y, z, g, e = 1, cores = null) => { const k = arquivo + "/" + grupo; if (!pedidos.has(k)) pedidos.set(k, []); const M = B.matriz(x, y, z, 0, g, 0, e); M.cores = cores; pedidos.get(k).push(M); }; // cores: [parede, telhado]
   // solidos no referencial da peça: [a, c, largura, fundo]
   const cerca = (x, z, g, l) => { for (const [a, c, w, d] of l) solido(x + a * Math.cos(g) + c * Math.sin(g), z - a * Math.sin(g) + c * Math.cos(g), g, w, d); };
 
@@ -31,17 +31,17 @@ export function construir({ cena, L, m, duro, neve, noite }) {
   peca("balcao", -8.1, -86, Q, [[0, 0, 7.9, 3.7]]); peca("painel", -6.6, -76.6, Q, [[0, .3, 5.5, 1]]);
   for (const [a, b] of [[-.4, -86], [5.2, -86], [-2.4, -69.6], [4.4, -69.6]]) peca("lanterna", a, b, 0, [[0, 0, .3, .3]]);
   for (const a of [.8, 4]) peca("toro", a, -86.6, 0, [[0, 0, .6, .6]]);
-  for (const [x, z, g] of [[-4.6, -3.2, .2 + Math.PI], [-12.6, -79.6, .6 + Math.PI]]) { por("adro", "santuarinho", x, chao(x, z) - .05, z, g); solido(x, z, g, 1.7, 1.7); }
+  // o santuário pequeno à esquerda do pé da escadaria, com o seu portão, e o de treliças entre o 1º e o 2º patamar
+  { const { x, z, y } = R.NICHO; por("adro", "santuarinho", x, y - .02, z, 0); solido(x, z, 0, 1.7, 1.7); por("portoes", "torii-pequeno", x, y, z + 3.1, 0); for (const s of [-1, 1]) { solido(x + s * 1.05, z + 3.1, 0, .26, .26); por("adro", "toro", x + s * 1.35, y - .02, z + 1.75, 0, .85); solido(x + s * 1.35, z + 1.75, 0, .5, .5); } }
+  { const { x, z, y } = R.NICHO_ALTO; por("portoes", "santuario-escada", x - .1, y - .02, z, Q); cerca(x - .1, z, Q, [[0, -1.05, 2.7, 1.7]]); }
+  por("adro", "santuarinho", ...((q) => [q[0], chao(q[0], q[1]) - .05, q[1], q[2]])([-12.6, -79.6, .6 + Math.PI])); solido(-12.6, -79.6, .6, 1.7, 1.7);
+  for (const { nome, x, z, g, w, d, y } of R.ANEXOS) { por("rua-japonesas", nome, x, y - .06, z, g); solido(x, z, g, w, d); }
   { const [x, z, g] = [26, -217.4, .72 + Q]; por("adro", "banheiro", x, chao(x, z) - .05, z, g + Math.PI); solido(x, z, .72, 8.8, 4.8); }
   const lampadas = [], lanternaDe = (grupo, h) => (x, z, g = 0) => { lampadas.push([x, chao(x, z) + h, z]); por("adro", grupo, x, chao(x, z) - .04, z, g); solido(x, z, 0, .22, .22); };
 
   // ---------- grande portão: vermelhão, colunas de apoio, placa 三国第一山 e corda ----------
-  { const [X, Z, g] = [-20.2, 16.4, .2], a = 6.5, k = a / 4, x = 1.47 * k, P = emL(L, X, chao(X, Z), Z, g), M = { ...m, vermelho: m.laca }; B.torii(P, 0, 0, 0, a, 0, M);
-    P.por(new THREE.BoxGeometry(4.75 * k, .1, .5 * k, 14, 1, 1), m.preto, B.matriz(0, 3.9 * k, 0));
-    for (const s of [-1, 1]) for (const t of [-1, 1]) { P.cilindro(s * x, 0, t * 1.15, .13, .15, 2.35, m.laca); P.cilindro(s * x, 0, t * 1.15, .18, .2, .4, m.preto); P.bloco(s * x, 2.35, t * 1.15, .42, .1, .42, m.preto); for (const h of [.95, 1.85]) P.bloco(s * x, h, t * .58, .1, .2, 1.3, m.laca); P.cilindro(s * x, -.25, t * 1.15, .3, .32, .3, m.pedra); }
-    const nome = new THREE.MeshStandardMaterial({ map: B.letreiro(["三国第一山"], { w: 160, h: 512, fundo: "#2a2320", cor: "#e2b64e", emPe: true, fonte: B.MINCHO, borda: "#d8482a" }), roughness: .6 }); P.bloco(0, 2.98 * k, 0, .62, 1.05, .3, m.laca); for (const r of [0, Math.PI]) P.por(new THREE.PlaneGeometry(.5, .95), nome, B.matriz(0, 3.3 * k, 0, 0, r, 0).multiply(B.matriz(0, 0, .16)));
-    const c = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return new THREE.Vector3((t * 2 - 1) * (x - .1), 2.72 * k - .5 * 4 * t * (1 - t), .22); })); P.por(new THREE.TubeGeometry(c, 28, .07, 8), m.palha); for (let i = 0; i < 4; i++) { const q = c.getPoint((i + 1) / 5); for (let j = 0; j < 3; j++) P.por(new THREE.BoxGeometry(.13, .15, .01), m.papel, B.matriz(q.x + (j % 2 ? .06 : -.02), q.y - .15 - j * .13, q.z, 0, 0, j % 2 ? .35 : -.35)); }
-    for (const s of [-1, 1]) for (const t of [-1.15, 0, 1.15]) solido(X + s * x * Math.cos(g) + t * Math.sin(g), Z - s * x * Math.sin(g) + t * Math.cos(g), g, .62, .62); }
+  { const [X, Z, g] = R.PORTAO; por("portoes", "torii-grande", X, chao(X, Z) - .02, Z, g); const nome = new THREE.MeshStandardMaterial({ map: B.letreiro(["三国第一山"], { w: 192, h: 512, fundo: "#2a2320", cor: "#e2b64e", emPe: true, fonte: B.MINCHO }), roughness: .6 }), P = emL(L, X, chao(X, Z), Z, g); P.por(new THREE.PlaneGeometry(.86, 1.14), nome, B.matriz(0, 5.05, .3, .06, 0, 0), { sombra: false });
+    cerca(X, Z, g, [-1, 1].flatMap(s => [-1.5, 0, 1.5].map(t => [s * 2.4, t, .66, .66]))); }
 
   // ---------- cães-leões, um de cada lado do piso de pedra ----------
   const caes = [[-1.4, -80.4, 1], [6.2, -80.4, -1]].map(([a, b, s]) => { const [x, z] = sant(a, b), y = chao(x, z), g = GIRO + s * .4, P = emL(L, x, y, z, g), G = B.matriz(0, 1, 0, 0, 0, 0, 1.15), bola = (a, c, d, e, f = e, h = e) => P.por(new THREE.SphereGeometry(1, 12, 9), m.pedra, G.clone().multiply(B.matriz(a, c, d, 0, 0, 0, e, f, h)));
@@ -58,8 +58,8 @@ export function construir({ cena, L, m, duro, neve, noite }) {
   { const P = emL(L, 7.4, chao(7.4, -250.6), -250.6, .2); solido(7.4, -250.6, 0, .8, .8); P.bloco(0, -.2, 0, .75, .5, .75, m.pedra); for (let i = 0; i < 5; i++) { P.bloco(0, .3 + i * .36, 0, .36 - i * .02, .3, .36 - i * .02, m.pedra); P.por(B.telhado(.84 - i * .08, .84 - i * .08, .16, { bico: .03, passos: 3 }), m.pedra, B.matriz(0, .56 + i * .36, 0)); } P.cilindro(0, 2.1, 0, .03, .06, .35, m.pedra); }
 
   // ---------- os modelos, quando chegarem: cada malha vira uma só, com todas as cópias ----------
-  const vestido = new Map(), arruma = (mt) => { if (!vestido.has(mt.uuid)) { const c = mt.clone(); if (neve && !/luz|vidro|letras/.test(mt.name)) nevar(c); if (/luz/.test(mt.name)) { c.emissive.set(0xffb860); c.emissiveMap = null; c.emissiveIntensity = noite ? 2.4 : .07; } vestido.set(mt.uuid, c); } return vestido.get(mt.uuid); };
+  const vestido = new Map(), arruma = (mt) => { if (!vestido.has(mt.uuid)) { const c = mt.clone(); if (neve && !/luz|vidro|letras/.test(mt.name)) nevar(c); if (/luz/.test(mt.name)) { c.emissive.set(0xffb860); c.emissiveMap = null; c.emissiveIntensity = noite ? 2.4 : .07; } if (noite && mt.name === "cortina") { c.emissive.set(0xffb870); c.emissiveIntensity = .55; } vestido.set(mt.uuid, c); } return vestido.get(mt.uuid); };
   const entra = () => Promise.all([...pedidos].map(async ([k, l]) => { const [arquivo, grupo] = k.split("/"), s = await abrir(arquivo), no = grupo ? s.getObjectByName(grupo) : s; if (!no) throw new Error("sem " + k); s.updateMatrixWorld(true); const M = new THREE.Matrix4(); // a posição do nó faz parte da compactação do arquivo
-    no.traverse(o => { if (!o.isMesh) return; const f = o.matrixWorld, i = new THREE.InstancedMesh(o.geometry, arruma(o.material), l.length); l.forEach((g, j) => i.setMatrixAt(j, M.multiplyMatrices(g, f))); i.castShadow = !/luz|vidro/.test(o.material.name); i.receiveShadow = true; i.userData.glb = true; i.computeBoundingSphere(); cena.add(i); }); }));
+    no.traverse(o => { if (!o.isMesh) return; const f = o.matrixWorld, i = new THREE.InstancedMesh(o.geometry, arruma(o.material), l.length); l.forEach((g, j) => i.setMatrixAt(j, M.multiplyMatrices(g, f))); { const q = /^parede/.test(o.material.name) ? 0 : /^telhado/.test(o.material.name) ? 1 : -1; if (q >= 0 && l.some(g => g.cores)) l.forEach((g, j) => i.setColorAt(j, new THREE.Color(g.cores?.[q] ?? 0xffffff))); } i.castShadow = !/luz|vidro/.test(o.material.name); i.receiveShadow = true; i.userData.glb = true; i.computeBoundingSphere(); cena.add(i); }); }));
   return { entra, por, lanternaVermelha: lanternaDe("lanterna-vermelha", 2.3), lanternaLaranja: lanternaDe("lanterna", 2.1), toro: (x, z, g = 0) => { por("adro", "toro", x, chao(x, z) - .04, z, g); solido(x, z, 0, .6, .6); }, caes, lampadas };
 }

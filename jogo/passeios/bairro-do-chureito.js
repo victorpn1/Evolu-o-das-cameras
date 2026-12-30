@@ -1,22 +1,14 @@
-// O bairro ao pé do morro: cada casa no lugar, no tamanho e com a altura que o laser mediu. As que ficam junto do caminho têm porta,
-// muro, portão e caixa de correio (sobrado, em chegada.js); as outras são volumes com janelas, calha e telhado de duas águas.
+// O bairro ao pé do morro: cada casa no lugar que o laser mediu. As que ficam junto do caminho são os modelos de
+// ferramentas/casas-japonesas, com o piso no nível da rua (LOTES, em relevo-do-chureito.js); as outras, volumes com janelas e telhado.
 import * as THREE from "three";
 import * as B from "./base.js";
-import * as C from "./chegada.js";
 import * as R from "./relevo-do-chureito.js";
-import { emL } from "./materiais-do-chureito.js";
 import { CASAS } from "./terreno-do-chureito.js";
-import { gerador } from "../estoque.js";
 
-export function bairro({ cena, L, duro, neve, noite, rnd, prontos }) {
-  const caminho = (x, z) => { let m = [1e9]; for (const l of [R.CHEGADA, R.PRIMEIRA.l]) { const q = R.perto(l, x, z); if (q[0] < m[0]) m = [q[0], R.em(l, q[1])]; } return m; }, nao = ([x, z]) => x > -72 && x < 2 && z > -84 && z < 2 && R.medido(x, z) > -3 || x > 14 && x < 38 && z < -205;
-  const casas = CASAS.filter(([x, z, w, d]) => R.perto(R.CHEGADA, x, z)[0] > 3 + Math.min(w, d) / 2 || x < -30 && z > 85 && z < 100).filter(c => !nao(c)), detalhe = [], longe = [], M = C.materiais({ noite, neve, rnd }), vasos = [];
-  for (const [x, z, w0, d0, g0, h, , c] of casas) { let [w, d, a] = w0 < d0 ? [d0, w0, g0 + 90] : [w0, d0, g0]; const y = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => R.medido(x + i * w * .4, z + j * d * .4))); (caminho(x, z)[0] < 27 && h < 9.5 && d > 5 && w > 4.5 ? detalhe : longe).push({ x, z, w: w - .9, d: d - .9, a: -a * Math.PI / 180, h, c, y }); duro.por(x, z, -a * Math.PI / 180, w - .9, d - .9); }
-  detalhe.forEach((k, i) => { const [, [px, pz]] = caminho(k.x, k.z), r = gerador(300 + i); let g = k.a, melhor = -2; const q = Math.hypot(px - k.x, pz - k.z); for (let j = 0; j < 4; j++) { const t = k.a + j * Math.PI / 2, v = (-(px - k.x) * Math.sin(t) - (pz - k.z) * Math.cos(t)) / q; if (v > melhor) { melhor = v; g = t; } } const vira = Math.abs(Math.sin(g - k.a)) > .5, w = vira ? k.d : k.w, d = vira ? k.w : k.d, meu = { cena, vasos: [], lojas: [], casas: [], gente: 0 };
-    // o piso fica na altura do chão em frente à porta; no lado de baixo do terreno aparece a fundação
-    const frente = Math.max(...[-.4, 0, .4].map(f => R.chao(k.x + f * w * Math.cos(g) - (d / 2 + .5) * Math.sin(g), k.z - f * w * Math.sin(g) - (d / 2 + .5) * Math.cos(g)))), sobe = Math.min(1.7, Math.max(0, frente - k.y)); k.y += sobe; const P = emL(L, k.x, k.y - .1, k.z, g);
-    P.bloco(0, -1.6 - sobe, 0, w, 1.7 + sobe, d, M.laje); C.sobrado(P, M, r, 0, 0, -d / 2, w, d, k.h > 5.6 ? 2 : 1, false, d > 6 ? meu : null); for (const [a, b, c, e] of meu.vasos) vasos.push([k.x + a * Math.cos(g) + c * Math.sin(g), k.y - .1 + b, k.z - a * Math.sin(g) + c * Math.cos(g), e]); });
-  prontos.varios("vaso-folhas", vasos);
+export function bairro({ cena, duro, neve, noite, obras }) {
+  const nao = (x, z, r) => x > -72 && x < 2 && z > -84 && z < 2 && R.medido(x, z) > -3 || x > 14 && x < 38 && z < -205 || R.folga(x, z) < r || R.LOTES.some(l => Math.hypot(l.x - x, l.z - z) < 3.5 + r + Math.min(l.w, l.d) / 2), longe = [];
+  for (const { modelo, x, z, g, w, d, y, cor, telhado } of R.LOTES) { obras.por("casas-japonesas", modelo, x, y - .02, z, g, 1, [cor, telhado]); duro.por(x, z, g, w + .1, d + .1); }
+  for (const [x, z, w0, d0, g0, h, , c] of CASAS) { const [w, d, a] = w0 < d0 ? [d0, w0, g0 + 90] : [w0, d0, g0]; if (nao(x, z, Math.min(w, d) / 2 + .5)) continue; const y = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => R.medido(x + i * w * .4, z + j * d * .4))); longe.push({ x, z, w: w - .9, d: d - .9, a: -a * Math.PI / 180, h, c, y }); duro.por(x, z, -a * Math.PI / 180, w - .9, d - .9); }
 
   // as de longe
   const mp = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }); mp.onBeforeCompile = (s) => {
@@ -37,5 +29,5 @@ export function bairro({ cena, L, duro, neve, noite, rnd, prontos }) {
       { float f = 1. - smoothstep(25., 75., vQ), fiada = fract(abs(vT.z) / .27), coluna = fract(vT.x / .3 + floor(abs(vT.z) / .27) * .5), n = fract(sin(dot(vec2(floor(vT.x / .3 + floor(abs(vT.z) / .27) * .5), floor(abs(vT.z) / .27)), vec2(12.9, 78.2))) * 43758.5);
         diffuseColor.rgb *= mix(1., (.62 + .38 * smoothstep(0., .22, fiada)) * (.8 + .2 * smoothstep(0., .1, min(coluna, 1. - coluna))) * (.9 + .2 * n), f${neve ? " * .25" : ""}); }`); };
   for (const l of grupos.values()) { const a = new THREE.InstancedMesh(caixa, mp, l.length), b = new THREE.InstancedMesh(duas, mt, l.length); l.forEach(([{ x, y, z, w, d, a: g, h, c }, i], j) => { const t = h > 12 ? .3 : Math.min(1.9, d * .24), H = h - t + 1.6; a.setMatrixAt(j, B.matriz(x, y - 1.6 + H / 2, z, 0, g, 0, w, H, d)); a.setColorAt(j, cor.set(CORES[i * 5 % 7])); b.setMatrixAt(j, B.matriz(x, y + h - t - .06, z, 0, g, 0, w + .9, t, d + .9)); b.setColorAt(j, neve ? cor.set(0xf1f5f9) : cor.set("#" + c).lerp(new THREE.Color(0x4a5056), .45)); }); for (const o of [a, b]) { o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); cena.add(o); } }
-  return { detalhe: detalhe.length, longe: longe.length };
+  return { longe: longe.length };
 }

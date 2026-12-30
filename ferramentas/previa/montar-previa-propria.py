@@ -11,10 +11,14 @@ indice = {}
 def pacote(nome, arquivos, base):
     pos, saida = 0, bytearray()
     for a in sorted(arquivos): b = a.read_bytes(); indice[str(a.relative_to(base))] = [nome, pos, len(b)]; saida += b; pos += len(b)
-    assert pos < 31e6, nome; (F / nome).write_bytes(saida)
+    assert pos < 31e6, nome; g = gzip.compress(bytes(saida), 6, mtime=0)
+    if len(g) < pos * .96:   # compacta o pacote inteiro quando vale a pena
+        saida = g
+        for i in indice.values(): i += [1] if i[0] == nome else []
+    (F / nome).write_bytes(saida)
 J = R / "jogo"
 pacote("longe.bin", [*J.glob("modelos/longe/*.glb"), *J.glob("modelos/distante/*.glb")], J)
-for n in ("casa", "rua"): pacote(f"{n}.bin", J.glob(f"modelos/{n}/*.glb"), J)
+for n in ("casa", "rua", "lugares"): pacote(f"{n}.bin", J.glob(f"modelos/{n}/*.glb"), J)
 pacote("sons.bin", J.glob("sons/*.mp3"), J); pacote("ambiente.bin", J.glob("sons/ambiente/*.mp3"), J)
 for a in [x for x in F.rglob("*.mp3") if "sons" in x.parts]: a.unlink()
 for p in ("", "perto/"):   # estes são grandes e entram um a um, só quando a câmera chega perto ou vai para a mão

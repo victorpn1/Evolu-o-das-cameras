@@ -57,10 +57,12 @@ export function materiais({ neve, chuva, noite, est, sakura, momiji, rnd }) {
     asfalto: P(tx(T("#76726b", ["#8d8980", "#605c56", "#9f9a90", "#524f4a", "#7f786c"], { graos: 110000, n: 700 }), 2.6, { roughness: .95 })),
     brita: P(tx(T("#837f76", ["#a8a49a", "#67635b", "#bab5aa", "#7a756a", "#524f49"], { graos: 110000, n: 500 }), 2.2, { roughness: .98 })),
     terra: P(tx(T(est === 2 ? "#87664a" : "#8d7152", ["#a48462", "#6d5540", "#b0946e", "#77603f"], { graos: 42000 }), 2.8, { roughness: .97 })),
-    laje: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb3a99c, roughness: .92 }), "calcada", { relevo: .8 })), concreto: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb4b2aa, roughness: .92 }), "reboco", { relevo: .5 })),
+    laje: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb3a99c, roughness: .92 }), "calcada", { relevo: .8 })), concreto: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8f8d85, roughness: .92 }), "reboco", { relevo: .5 })),
     pedra: P(vestir(new THREE.MeshStandardMaterial({ color: 0xb0aca2, roughness: .92 }), "granito")), lajota: P(vestir(new THREE.MeshStandardMaterial({ color: 0xa39d91, roughness: .92 }), "laje")),
     pedraE: P(tx(pedras("#2e2b27", ["#7d786e", "#8b857a", "#6c675f", "#968f82", "#77705f"], 7), 2.4)), rocha: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8b867a, roughness: .96 }), "granito", { relevo: 1.3 })),
-    degrau: P(noMundo(vestir(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92 }), "granito"), 1.5)),
+    pedrisco: P(tx(T(est === 2 ? "#6f5e48" : "#6e6555", ["#8d8370", "#544a3c", "#9d927d", "#5f5644", "#7c6a50"], { graos: 90000, n: 800 }), 2.3, { roughness: .97 })), saibro: P(tx(T("#a89a82", ["#c2b69e", "#8c7e67", "#d0c6b0", "#9b8d75", "#7d705b"], { graos: 90000, n: 700 }), 2.6, { roughness: .97 })),
+    guia: P(tx(T("#a3a099", ["#b8b5ad", "#87847c", "#94918a"], { graos: 30000 }), 1, { roughness: .94 })), cordao: P(tx(T("#9a968c", ["#b0aca1", "#7d7a70", "#8a8e78", "#a5a196"], { graos: 40000, n: 500 }), 1, { roughness: .95 })), concretoVelho: P(tx(T("#98958c", ["#aeaba2", "#7b786f", "#86836a", "#6d6a62"], { graos: 40000, n: 420 }), 1, { roughness: .95 })), ferrugem: P(B.mat(0x8a5236, .82, .25)), tora: P(vestir(new THREE.MeshStandardMaterial({ color: 0x4a3a2e, roughness: .9 }), "tabua")),
+    muro: null, pisoVelho: null, degrau: P(noMundo(vestir(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .92 }), "granito"), 1.5)),
     // madeira, metal e tinta
     madeira: P(vestir(new THREE.MeshStandardMaterial({ color: 0x7a604a, roughness: .88 }), "tabua")), deck: P(vestir(new THREE.MeshStandardMaterial({ color: 0x8a6a55, roughness: .85 }), "tabua")), escuro: P(vestir(new THREE.MeshStandardMaterial({ color: 0x43352b, roughness: .85 }), "tabua")), claraMad: P(vestir(new THREE.MeshStandardMaterial({ color: 0xa88f6c, roughness: .85 }), "tabua")),
     vermelho: P(vestir(new THREE.MeshStandardMaterial({ color: 0xd5421c, roughness: .55 }), "laca", { relevo: .5 })), zarcao: P(vestir(new THREE.MeshStandardMaterial({ color: 0xdc7422, roughness: .6 }), "laca", { relevo: .5 })), preto: P(B.mat(0x24211f, .6)), pilar: P(B.mat(0x2a2523, .55, .15)), corte: B.mat(0x8f8778, .7),
@@ -68,8 +70,10 @@ export function materiais({ neve, chuva, noite, est, sakura, momiji, rnd }) {
     parede: P(vestir(new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: .92 }), "reboco")), telha: P(B.mat(0x474a4d, .65, 0, { side: THREE.DoubleSide })),
     agua: B.mat(neve ? 0x3f5358 : 0x4b666a, .1, .2), aviso: B.mat(0xe9a92c, .55), vidro: noite ? B.aceso(0xffd9a0, 1.3) : B.mat(0x36454c, .1, .4), luz: noite ? B.aceso(0xffc478, 2.6) : new THREE.MeshStandardMaterial({ color: 0xf6e6c4, roughness: .7, emissive: 0xffb050, emissiveIntensity: .05 }),
   };
+  M.muro = M.pedraE.clone(); M.muro.map = M.pedraE.map; M.muro.bumpMap = M.pedraE.map; M.muro.bumpScale = 2.2; if (neve) nevar(M.muro);
+  M.pisoVelho = P(noMundo(new THREE.MeshStandardMaterial({ map: M.pedrisco.map, roughness: .97 }), 2.3));
   M.laca = M.vermelho; M.pedraE.bumpMap = M.pedraE.map; M.pedraE.bumpScale = 2.2;
-  if (chuva) for (const k of ["asfalto", "brita", "laje", "concreto", "pedra", "lajota", "degrau", "deck", "terra"]) { M[k].roughness *= k === "terra" || k === "brita" ? .62 : .4; M[k].color.multiplyScalar(.62); } // molhado: mais escuro e com brilho
+  if (chuva) for (const k of ["asfalto", "brita", "laje", "concreto", "pedra", "lajota", "degrau", "deck", "terra", "pedrisco", "saibro", "guia", "cordao"]) { M[k].roughness *= k === "terra" || k === "brita" ? .62 : .4; M[k].color.multiplyScalar(.62); } // molhado: mais escuro e com brilho
   return M;
 }
 
