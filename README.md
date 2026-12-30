@@ -1,6 +1,6 @@
 # Minha Câmera (My Camera)
 
-Mapa interativo da genealogia de **536 câmeras de 25 marcas**, de 1901 a 2025: árvore por família, lista ordenável, linha do tempo, lentes e adaptadores, preços de usado no Brasil, Japão e EUA, busca da câmera ideal, coleção pessoal, lista de desejos que dá para compartilhar por link e exportação para Excel.
+Mapa interativo da genealogia de **544 câmeras de 26 marcas**, de 1901 a 2025: árvore por família, lista ordenável, linha do tempo, lentes e adaptadores, preços de usado no Brasil, Japão e EUA, busca da câmera ideal, coleção pessoal, lista de desejos que dá para compartilhar por link e exportação para Excel.
 
 Site no ar: https://victorpn1.github.io/Evolu-o-das-cameras/
 
@@ -11,6 +11,7 @@ Site no ar: https://victorpn1.github.io/Evolu-o-das-cameras/
 | `index.html`, `lista/`, `linha-do-tempo/`, `lentes/`, `busca/`, `colecao/`, `desejos/`, `fotografar/`, `guia/`, `assets/`, `sitemap.xml` | **O site pronto**, gerado pelo `construir.py`. Cada aba tem a sua página (ex.: `…/lista/`, `…/lentes/`); o código e os dados ficam em `assets/` e são baixados uma vez só. O Fotografar só é baixado quando a pessoa abre a aba. Não edite à mão. |
 | `cameras/` | **Uma página por câmera** (ex.: `…/cameras/canon-ae-1/`) e o índice de todas. Gerado pelo `construir.py`, com o código em `ferramentas/paginas_cameras.py` e `src/camera/`. Não edite à mão. |
 | `kamera-mori/`, `creditos/` | Apresentação do jogo e créditos. Gerado por `ferramentas/paginas_extras.py`, que lê os créditos das tabelas do jogo (`jogo/modelos/CATALOGO.md`, `CREDITOS.md` de `modelos/casa`, `modelos/rua` e `sons`). Não edite à mão. |
+| `sugerir/` | Página para o visitante sugerir correção, inclusão ou ideia. Gerado por `ferramentas/paginas_extras.py` e `src/camera/sugerir.js`. Para onde as sugestões vão fica em `dados/sugestoes.json`. Não edite à mão. |
 | `dados/enderecos.json` | O endereço de cada câmera em `cameras/`. Câmera nova entra sozinha; **não mude um endereço já publicado**, senão os links compartilhados quebram. |
 | `dados/cameras.json` | Todas as câmeras (nome, ano, família, preço de referência, concorrentes…). |
 | `dados/fichas.json` | Ficha técnica (megapixels, foco, ISO, vídeo, estabilização, peso, rajada, vedação, preço de lançamento). Formato em `docs/FICHAS.md`. |
@@ -28,6 +29,12 @@ Site no ar: https://victorpn1.github.io/Evolu-o-das-cameras/
 | `ferramentas/calibrar.js` | Recalcula `dados/fatores.json` a partir das âncoras. |
 | `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA). O `sw.js` é **gerado** pelo `construir.py`. Veja `docs/PWA.md`. |
 | `preview.jpg` | Imagem que aparece quando alguém compartilha o link no WhatsApp ou no Instagram. |
+
+## Versão de celular
+
+O site tem duas montagens no mesmo endereço, com os mesmos dados. Até 600 px de largura vale a de celular: lista em linhas, ficha e filtros em folhas que sobem de baixo, busca na tela inicial e barra de atalhos também nas páginas das câmeras. O botão "voltar" do aparelho fecha a folha aberta.
+
+Código em `src/js/21-celular.js` e `src/css/zz-celular.css` (carregado por último); nas páginas das câmeras, fim de `src/camera/camera.css` e `barra()` em `ferramentas/paginas_cameras.py`. Em aparelhos de toque, os links do jogo abrem antes o aviso de `src/js/22-aviso-jogo.js`. Ao criar uma tela nova, confira em 375 px e em 1280 px.
 
 ## Quem atualiza o quê
 

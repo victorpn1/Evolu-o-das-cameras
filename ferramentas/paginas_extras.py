@@ -1,11 +1,11 @@
-"""Gera a página de apresentação do jogo (kamera-mori/) e a de créditos (creditos/). Chamado pelo construir.py.
+"""Gera a página de apresentação do jogo (kamera-mori/), a de créditos (creditos/) e a de sugestões (sugerir/). Chamado pelo construir.py.
 Usa a mesma moldura das páginas de câmera (src/camera/pagina.html). Os créditos vêm das tabelas do próprio jogo:
 modelos/CATALOGO.md, modelos/casa/CREDITOS.md, modelos/rua/CREDITOS.md e sons/CREDITOS.md. Item novo do jogo: ponha a
 linha na tabela dele e rode `python3 construir.py`."""
-import html as _html, re
+import html as _html, json, re
 
 esc = lambda t: _html.escape(str(t))
-PASTAS = ["kamera-mori/", "creditos/"]
+PASTAS = ["kamera-mori/", "creditos/", "sugerir/"]
 FOTOS = [("loja", "A loja do Mori-san, com vitrines por marca e caixotes de junk"), ("shibuya", "Shibuya à noite, a poucos passos da loja"),
          ("tecnica", "A oficina do Tanaka-san, que avalia e conserta"), ("casa", "O seu apartamento, com a estante da coleção"),
          ("parque", "Passeio ao castelo de Hirosaki"), ("santuario", "Passeio ao pagode de Chureito, com o Fuji ao fundo")]
@@ -97,6 +97,7 @@ def pagina_creditos(P, assets):
 <p><b>{link("https://github.com/mintdotgg/free-3d-models", "Mint")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. {len(mint)} modelos, gerados por IA segundo o próprio catálogo.</p>
 <details><summary>Ver os {len(mint)} modelos</summary><ul class="ll cod">{nomes(mint, lambda n: link("https://mint.gg/free-3d-models/" + n, n.replace("-", " ")))}</ul></details>
 <p><b>{link("https://www.clevelandart.org", "Museu de Arte de Cleveland")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. Os dois guardiões Niō do portão do Sensō-ji ({link("https://sketchfab.com/3d-models/edc2b197b0114e11b5815eb07cbf5f7a", "1972.158.1")} e {link("https://sketchfab.com/3d-models/e639779b520a415d982d77e3823687d4", "1972.158.2")}), pintados e reduzidos para o jogo.</p>
+<p><b>Estátua de Danjūrō IX no Sensō-ji</b>, modelo gerado com o {link("https://www.meshy.ai", "Meshy")} a partir da {link("https://en.wikipedia.org/wiki/File:Ichikawa_Danjuro_%E2%85%A8_Statue_01.JPG", "foto de Tak1701d")}, licença {link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. Fundo da foto retirado, modelo reduzido. O modelo segue a mesma licença.</p>
 <p><b>{link("https://polyhaven.com", "Poly Haven")}</b>, licença {link("https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0")}. {len(haven)} modelos, nas versões leves da coleção {link("https://github.com/ChrisWu132/real-3d-models", "real-3d-models")}. Também as 9 texturas da casa do jogo (tatame, reboco, madeiras, piso, pedra, concreto e linho) e as 5 do Sensō-ji (madeira, reboco, granito, calçamento e laje).</p>
 <details><summary>Ver os {len(haven)} modelos</summary><ul class="ll cod">{nomes(haven, lambda n: link("https://polyhaven.com/a/" + n, n.replace("_", " ")))}</ul></details></section>
 <section><h2>Músicas e sons do jogo</h2><p>As músicas são originais, escritas para o jogo. Os sons que não estão nesta lista também foram criados para ele.</p>{sons}</section>
@@ -105,5 +106,43 @@ def pagina_creditos(P, assets):
     return "creditos/", P.moldura("creditos/", "Créditos", "Autores e licenças das fotos, modelos 3D, músicas e sons usados no site Minha Câmera e no jogo Kamera Mori.", corpo, assets, ld)
 
 
+def js_sugerir(P):
+    """assets/sugerir.js: para onde vão as sugestões (dados/sugestoes.json), nomes das câmeras e o código da página."""
+    cfg = json.loads((P.R / "dados/sugestoes.json").read_text(encoding="utf-8"))
+    chave = cfg["web3forms"].strip()
+    assert not chave or re.fullmatch(r"[0-9a-fA-F-]{36}", chave), "dados/sugestoes.json: a chave do Web3Forms tem 36 letras e números (nunca ponha o e-mail aqui)"
+    assert cfg["github"].startswith("https://github.com/"), "dados/sugestoes.json: endereço do GitHub inválido"
+    cams = [[c["id"], c["nome"], c["y"], c["url"].rstrip("/")] for c in sorted(P.C, key=lambda c: c["nome"].lower())]
+    sug = json.dumps({"chave": chave, "github": cfg["github"], "cams": cams}, ensure_ascii=False, separators=(",", ":"))
+    return "const SUG=" + sug + ";\n" + (P.R / "src/camera/sugerir.js").read_text(encoding="utf-8")
+
+
+def pagina_sugerir(P, assets):
+    tri, ld = P.trilha([("Início", "../", P.SITE), ("Sugerir", "", P.SITE + "sugerir/")])
+    op = '<span class="op">(opcional)</span>'
+    campo = lambda n, rot, ctl, ajuda="", err=False: (f'<div class="cp"><label for="sg-{n}">{rot}</label>{ctl}{ajuda}' + (f'<p class="er" id="sg-{n}-e" role="alert" hidden></p>' if err else "") + "</div>")
+    area = lambda n, dica: f'<textarea id="sg-{n}" name="{n}" maxlength="1200" aria-describedby="sg-{n}-e" placeholder="{dica}"></textarea>'
+    sel = lambda n, ops: f'<select id="sg-{n}" name="{n}">' + "".join(f"<option>{o}</option>" for o in ops) + "</select>"
+    corpo = f'''{tri}<h1>Sugerir uma mudança</h1><p class="res">Achou um dado errado ou sentiu falta de uma câmera? Conte aqui. Cada sugestão é conferida em uma fonte antes de entrar no site.</p>
+<noscript><p>Esta página precisa de JavaScript. Você também pode <a href="https://github.com/victorpn1/Evolu-o-das-cameras/issues/new">sugerir pelo GitHub</a>.</p></noscript>
+<form id="sg" class="sg" novalidate hidden>
+<fieldset><legend>O que você quer fazer?</legend><div class="tp"><label><input type="radio" name="tipo" value="corrigir" checked>Corrigir uma câmera</label><label><input type="radio" name="tipo" value="incluir">Incluir o que falta</label><label><input type="radio" name="tipo" value="ideia">Dar uma ideia</label></div></fieldset>
+<fieldset data-t="corrigir">{campo("camera", "Câmera", '<input id="sg-camera" name="camera" list="sg-cams" maxlength="100" autocomplete="off" placeholder="Ex.: Canon AE-1" aria-describedby="sg-camera-e sg-cam-h"><datalist id="sg-cams"></datalist>', '<p class="sub" id="sg-cam-h" role="status"></p>', True)}
+{campo("campo", "O que está errado", sel("campo", ["Ano", "Preço", "Encaixe ou formato", "Ficha técnica", "Nome ou texto", "Foto", "Outra coisa"]))}
+{campo("certo", "Como deveria ser", area("certo", "Ex.: foi lançada em 1976, não em 1978"), "", True)}</fieldset>
+<fieldset data-t="incluir">{campo("falta", "O que falta", sel("falta", ["Câmera", "Lente"]))}
+{campo("modelo", "Marca e modelo", '<input id="sg-modelo" name="modelo" maxlength="100" autocomplete="off" placeholder="Ex.: Mamiya C330" aria-describedby="sg-modelo-e sg-novo-h">', '<p class="sub" id="sg-novo-h" role="status"></p>', True)}
+{campo("ano", "Ano de lançamento " + op, '<input id="sg-ano" name="ano" inputmode="numeric" maxlength="20" autocomplete="off">')}
+{campo("detalhes", "Detalhes " + op, '<textarea id="sg-detalhes" name="detalhes" maxlength="1200" placeholder="Ex.: formato, encaixe, por que ela é importante"></textarea>')}</fieldset>
+<fieldset data-t="corrigir incluir">{campo("fonte", "Fonte " + op, '<input id="sg-fonte" name="fonte" maxlength="300" autocomplete="off" placeholder="Link, livro ou manual">')}</fieldset>
+<fieldset data-t="ideia">{campo("ideia", "Sua ideia para o site ou para o jogo", area("ideia", "Ex.: um filtro por peso na lista"), "", True)}</fieldset>
+<div data-canal="direto" hidden>{campo("email", "Seu e-mail " + op, '<input id="sg-email" name="email" type="email" maxlength="120" autocomplete="email" aria-describedby="sg-email-e sg-email-h">', '<p class="sub" id="sg-email-h">Só para responder a você, se for preciso. O envio passa pelo serviço Web3Forms.</p>', True)}</div>
+<div class="bt" aria-hidden="true"><label>Deixe em branco <input type="checkbox" name="botcheck" tabindex="-1"></label></div>
+<p class="sub" data-canal="github" hidden>As sugestões são publicadas no GitHub, onde todos podem ler. É preciso ter uma conta lá. Não escreva dados pessoais.</p>
+<p><button class="btn p" id="sg-ok" type="submit">Enviar sugestão</button></p></form>
+<section id="sg-fim" hidden></section><script src="../assets/{assets["sugerir.js"]}" defer></script>'''
+    return "sugerir/", P.moldura("sugerir/", "Sugerir correção ou inclusão", "Avise sobre um dado errado, sugira uma câmera ou lente que falta no Minha Câmera ou dê uma ideia para o site.", corpo, assets, ld)
+
+
 def todas(P, assets):
-    return [pagina_jogo(P, assets), pagina_creditos(P, assets)]
+    return [pagina_jogo(P, assets), pagina_creditos(P, assets), pagina_sugerir(P, assets)]

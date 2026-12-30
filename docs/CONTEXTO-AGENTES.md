@@ -1,6 +1,6 @@
 # Contexto comum do projeto (leia antes de começar)
 
-**Site:** "Minha Câmera" (em inglês, "My Camera"; até 23/12/2026 se chamava "A Evolução das Câmeras") — enciclopédia interativa de câmeras (536 câmeras, 25 marcas, 1901–2025): mapa genealógico, Lista, Linha do tempo, Lentes, Busca ideal, Minha coleção, Desejos, Guia. Dono: Victor (brasileiro). **Toda a interface e todos os textos são em português do Brasil**, diretos e curtos. Quem mantém o site tem pouca experiência de programação: o Claude faz as atualizações e o GitHub.
+**Site:** "Minha Câmera" (em inglês, "My Camera"; até 23/12/2026 se chamava "A Evolução das Câmeras") — enciclopédia interativa de câmeras (544 câmeras, 26 marcas, 1901–2025): mapa genealógico, Lista, Linha do tempo, Lentes, Busca ideal, Minha coleção, Desejos, Guia. Dono: Victor (brasileiro). **Toda a interface e todos os textos são em português do Brasil**, diretos e curtos. Quem mantém o site tem pouca experiência de programação: o Claude faz as atualizações e o GitHub.
 
 **Estilo visual atual (V15):** "acervo / gabinete de curiosidades": papel marfim e preto quente, latão como destaque, vermelho só na ação principal; fontes Fraunces (títulos), DM Sans (texto), Space Grotesk (números). Modo claro e escuro. Variáveis CSS e componentes em `src/css/*.css` (veja `visual.css`, `hero.css`, `novo.css`). Ícones são SVG inline (traço linear). Nada de emoji como ícone.
 

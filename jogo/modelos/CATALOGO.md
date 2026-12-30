@@ -101,3 +101,8 @@ Licença de todos: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), co
 Descartados depois de baixar: [Nikon D7100](https://sketchfab.com/models/7496348a0eb944c183d0185860cc9982) (sem logo, cor errada) e as câmeras de
 [5 Versions Of Camera](https://sketchfab.com/models/c585f0f389184b4a8dfda4bb179b328f) (parecem a AE-1, mas trazem "Smile" no lugar do nome).
 Descartada pela imagem: [Nikon FM2](https://sketchfab.com/models/3e8386792c334c5189e0c589979df232) (sem textura).
+
+## Feitas por código
+| Câmera | Arquivo | Receita | Tamanho | Situação |
+|---|---|---|---|---|
+| Olympus OM-2 (1975) | `om2.glb` | [`ferramentas/om2`](../../ferramentas/om2/LEIAME.md), sem Meshy; número de série inventado | 0,7 MB | em teste na prévia |

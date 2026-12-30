@@ -104,7 +104,8 @@ def montar(aba, pasta, titulo, desc, assets):
     if not UNICO:  # tira os <script> vazios que guardavam o código e põe os arquivos de assets/
         html = re.sub(r"<script>\s*</script>", "", html)
         a = lambda k: pre + "assets/" + assets[k]
-        html = html.replace("</body>", f'<script>window.RAIZ="{pre}";window.FOTOGRAFAR_SRC=new URL("{a("fotografar.js")}",location.href).href</script>'
+        # O site troca de pasta sem recarregar (pushState): fixa já aqui a raiz e os links relativos (Jogo, Créditos, Todas as câmeras), senão eles quebram ao mudar de aba
+        html = html.replace("</body>", f'<script>window.RAIZ=new URL("{pre}"||"./",location.href).href;document.querySelectorAll(\'a[href]:not([href^="#"])\').forEach(a=>{{a.href=a.href}});window.FOTOGRAFAR_SRC=new URL("{a("fotografar.js")}",location.href).href</script>'
                             f'<script src="{a("dados.js")}"></script><script src="{a("base.js")}"></script><script src="{a("site.js")}"></script></body>', 1)
         html = html.replace("</head>", f'<link rel="stylesheet" href="{a("site.css")}"></head>', 1)
     t = titulo if aba == "tree" else titulo + " · Minha Câmera"
@@ -152,6 +153,9 @@ if not UNICO:
     _sp = importlib.util.spec_from_file_location("paginas_extras", R / "ferramentas/paginas_extras.py")   # kamera-mori/ e creditos/
     _px = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_px)
     _P = _pc.Paginas(R, dados, dados["enderecos"], SITE, pwa)
+    _js_sug = _px.js_sugerir(_P)   # formulário da página sugerir/; destino das sugestões em dados/sugestoes.json
+    (R / "assets/sugerir.js").write_text(_js_sug, encoding="utf-8")
+    assets["sugerir.js"] = "sugerir.js?v=" + hashlib.sha256(_js_sug.encode("utf-8")).hexdigest()[:10]
     for pasta, html in _px.todas(_P, assets) + _P.todas(assets):
         (R / pasta).mkdir(parents=True, exist_ok=True)
         (R / pasta / "index.html").write_text(html, encoding="utf-8")
