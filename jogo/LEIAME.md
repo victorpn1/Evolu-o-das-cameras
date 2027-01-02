@@ -5,6 +5,13 @@ Link: https://victorpn-ai.github.io/Evolu-o-das-cameras/jogo/
 
 Fica separado do site: nada aqui passa pelo `construir.py`. O service worker do site ignora a pasta `jogo/`.
 
+## Versão
+O número aparece na tela de entrada e nos ajustes (tecla K); clicando nele, abre o que mudou. Vem de `versoes.js`.
+- Mudou o jogo e vai para o site: entrada nova no topo de `versoes.js`, no mesmo PR, com a data da publicação. Rodada sobe o primeiro número (10.0), ajuste avulso sobe o segundo (9.3). Se dois PRs usarem o mesmo número, quem publica depois sobe o seu.
+- Antes do merge: `python3 ferramentas/conferir_versao.py`. Reclama se o jogo mudou e a versão não.
+- `versao.js` confere o site ao abrir, a cada 5 minutos e ao voltar para a aba. Se há versão mais nova que a que está rodando (o navegador guarda os arquivos por uns 10 minutos), avisa e mostra o botão "Atualizar agora".
+- Na prévia aparece "Prévia da versão", sem conferir o site.
+
 ## Arquivos
 - `index.html`: tela de entrada e estilos dos painéis.
 - `jogo.js`: a loja (armários de vidro, ilha no meio, caixotes de junk, balcão, bandeirinhas, papéis, luzes) e o andar em primeira pessoa. Se o navegador não deixar travar o mouse, olha-se arrastando.

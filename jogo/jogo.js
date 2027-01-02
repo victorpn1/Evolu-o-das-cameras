@@ -20,6 +20,7 @@ import { desenharBalcao, buscarNaOficina, socorro, vender, consertar, contaTroca
 import { montarCasa, CABEM } from "./casa.js";
 import { montarGuia } from "./guia.js";
 import { montarAjustes, sensibilidade } from "./ajustes.js";
+import { vigiarVersao } from "./versao.js";
 import * as qualidade from "./qualidade.js";
 import { montarEscada, naPortaDaOficina, SAIDA_DA_OFICINA, ESTACAO, naPortaDaEstacao, degrausDaEstacao } from "./escada.js";
 import { criarPiso } from "./degraus.js";
@@ -1583,6 +1584,7 @@ function abrirAjustes() {
   if (casa?.expondo) return; for (const k in teclas) teclas[k] = false;
   ajustes.abrir(); dica.classList.remove("ver"); if (controles.isLocked) controles.unlock(); // aberta antes de soltar o mouse, como o guia
 }
+vigiarVersao(n => { if (controles.isLocked || arrasto) avisar(`Saiu a versão ${n} do jogo. Aperte K para atualizar.`, 8000); }); // versao.js: depois dos ajustes, que têm um lugar para ela
 document.getElementById("ler-ajustes").addEventListener("click", e => { e.stopPropagation(); abrirAjustes(); });
 {
   const b = document.createElement("button"); b.type = "button"; b.id = "abrir-ajustes"; b.innerHTML = "<kbd>K</kbd> Ajustes"; document.getElementById("musica").append(b);
