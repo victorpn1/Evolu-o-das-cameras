@@ -182,7 +182,7 @@ export function solSegue(cena, { sol, dir }, ate) {
 }
 
 // ---------- vento nas folhas e panos ----------
-function aoVento(m, forca) {
+export function aoVento(m, forca) {
   m.onBeforeCompile = (s) => {
     s.uniforms.tempo = TEMPO;
     s.vertexShader = "uniform float tempo;\n" + s.vertexShader.replace("#include <project_vertex>", `
@@ -200,7 +200,7 @@ function aoVento(m, forca) {
 }
 
 // ---------- árvores ----------
-const FOLHAS = {
+export const FOLHAS = {
   sakura: { cores: ["#fff4f7", "#ffe3ec", "#fbcfdd", "#f7bccf"], tinta: [0xffffff, 0xffeef3, 0xffe2ea] },
   momiji: { cores: ["#d8301c", "#e8502a", "#b81f18", "#f07a2c"], tinta: [0xffffff, 0xffd9b0, 0xffb9a0, 0xffe7a0] },
   verde: { cores: ["#5f8f3a", "#7aa648", "#466f2c", "#94b85c"], tinta: [0xffffff, 0xdfeccf, 0xcfe0c0] },
@@ -212,7 +212,7 @@ const FOLHAS = {
   azul: { cores: ["#6fb0ff", "#3d86ff", "#a9d0ff", "#2f6cf0"], tinta: [0xffffff] },
 };
 const cacheFolha = {};
-function texFolha(tipo) {
+export function texFolha(tipo) {
   if (cacheFolha[tipo]) return cacheFolha[tipo];
   const r = gerador(tipo.length * 991 + 5), rnd = (a, b) => a + r() * (b - a), { cores } = FOLHAS[tipo], N = 256;
   const c = tela(N, N, (g) => {
@@ -238,7 +238,7 @@ function texFolha(tipo) {
   return cacheFolha[tipo] = t;
 }
 // Uma árvore modelo: galhos que se dividem e tufos de folhas nas pontas. forma: sakura (larga), alta, bordo, pinho.
-function moldeDeArvore(forma, semente, densidade) {
+export function moldeDeArvore(forma, semente, densidade) {
   const r = gerador(semente), rnd = (a, b) => a + r() * (b - a), tubos = [], pontas = [];
   const Y = new THREE.Vector3(0, 1, 0);
   function galho(p, d, c, raio, nivel) {
@@ -332,7 +332,7 @@ export function capim(cena, n, [x0, x1, z0, z1], chao, aceita, cores, { alto = .
 }
 
 // ---------- partículas que caem: pétalas, folhas e neve (posição só depende do tempo); a chuva está em chuva.js ----------
-export function caindo(cena, tipo, { n = 700, area = [36, 12, 36], centro = [0, 0, -12] } = {}) {
+export function caindo(cena, tipo, { n = 700, area = [36, 12, 36], centro = [0, 0, -12], segue = false } = {}) { // segue: cai em volta da câmera, preso ao mundo, onde quer que ela vá
   const r = gerador(tipo.length * 71 + n);
   const geo = new THREE.InstancedBufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
   const s = new Float32Array(n * 4); for (let i = 0; i < s.length; i++) s[i] = r(); geo.setAttribute("sorte", new THREE.InstancedBufferAttribute(s, 4)); geo.instanceCount = n;
@@ -342,7 +342,7 @@ export function caindo(cena, tipo, { n = 700, area = [36, 12, 36], centro = [0, 
       void main(){ q = position.xy; float v = ${V.cai.toFixed(2)} * (.75 + .5 * sorte.w), t = tempo * v + sorte.y * area.y;
         vec3 p = vec3((sorte.x - .5) * area.x, area.y - mod(t, area.y), (sorte.z - .5) * area.z);
         p.x += sin(tempo * (.8 + sorte.w) + sorte.x * 40.) * .5; p.z += cos(tempo * (.6 + sorte.x) + sorte.z * 40.) * .4;
-        p += centro; vec4 mv = viewMatrix * vec4(p, 1.); a = smoothstep(.4, 1.6, -mv.z);
+        ${segue ? "p = cameraPosition + mod(p - cameraPosition, area) - area * vec3(.5, .4, .5);" : "p += centro;"} vec4 mv = viewMatrix * vec4(p, 1.); a = smoothstep(.4, 1.6, -mv.z);
         float g = tempo * (1.5 + sorte.w * 2.) + sorte.x * 9.; vec2 e = position.xy * ${V.tam.toFixed(3)} * (.7 + .7 * sorte.w); e.x *= ${tipo === "neve" ? "1." : "(.35 + .65 * abs(cos(g)))"}; mv.xy += mat2(cos(g), -sin(g), sin(g), cos(g)) * e;
         gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 cor; uniform float luz; varying vec2 q; varying float a;
