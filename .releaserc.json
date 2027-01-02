@@ -1,0 +1,23 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", {
+      "releaseRules": [
+        { "type": "rodada", "release": "major" },
+        { "scope": "site", "release": false }
+      ]
+    }],
+    "./ferramentas/versao/versoes.mjs",
+    ["@semantic-release/git", {
+      "assets": ["jogo/versoes.js"],
+      "message": "chore(release): versão ${nextRelease.version} do jogo"
+    }],
+    ["@semantic-release/github", {
+      "successComment": false,
+      "failComment": false,
+      "failTitle": false,
+      "releasedLabels": false
+    }]
+  ]
+}

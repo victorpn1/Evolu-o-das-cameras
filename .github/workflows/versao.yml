@@ -1,0 +1,45 @@
+name: Versão do jogo
+# Na main: o semantic-release lê os commits, escolhe o número, grava em jogo/versoes.js e cria a tag e o release.
+# Nos pull requests: confere se quem mexeu no jogo deixou um commit que gera versão.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - run: python3 ferramentas/conferir_versao.py
+  publicar:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: versao
+    permissions:
+      contents: write # a tag, o release e o commit do número
+      pages: write # pedir a publicação do site com o número novo
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - name: Ponto de partida da contagem (só na primeira vez)
+        run: git rev-parse -q --verify refs/tags/v9.2.0 || { git tag v9.2.0 26caf2b7c5b8dc7335adc931a2a69b9db59f21eb && git push origin v9.2.0; }
+      - run: npm ci --prefix ferramentas/versao
+      - name: semantic-release
+        id: versao
+        run: |
+          antes=$(git rev-parse HEAD)
+          ferramentas/versao/node_modules/.bin/semantic-release
+          [ "$antes" = "$(git rev-parse HEAD)" ] || echo "nova=sim" >> "$GITHUB_OUTPUT"
+      # commit feito por um workflow pode não disparar a publicação do GitHub Pages sozinho
+      - name: Publicar o site com o número novo
+        if: steps.versao.outputs.nova == 'sim'
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

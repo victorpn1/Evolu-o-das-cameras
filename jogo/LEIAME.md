@@ -7,8 +7,14 @@ Fica separado do site: nada aqui passa pelo `construir.py`. O service worker do 
 
 ## Versão
 O número aparece na tela de entrada e nos ajustes (tecla K); clicando nele, abre o que mudou. Vem de `versoes.js`.
-- Mudou o jogo e vai para o site: entrada nova no topo de `versoes.js`, no mesmo PR, com a data da publicação. Rodada sobe o primeiro número (10.0), ajuste avulso sobe o segundo (9.3). Se dois PRs usarem o mesmo número, quem publica depois sobe o seu.
-- Antes do merge: `python3 ferramentas/conferir_versao.py`. Reclama se o jogo mudou e a versão não.
+- Quem numera é o semantic-release, no GitHub, depois de cada merge na main (`.github/workflows/versao.yml`, `.releaserc.json`). Ele lê os títulos dos commits, grava a entrada em `versoes.js`, cria a tag `vX.Y.Z` e a página em Releases. Ninguém edita `versoes.js` à mão.
+- O título do commit decide o número, e vira a frase de "o que mudou" no jogo, então escreva para quem joga:
+  - `rodada: loja e templo refeitos`: sobe o primeiro número (10.0.0).
+  - `feat: chuva em Kamakura`: novidade, sobe o segundo (9.3.0).
+  - `fix: porta da oficina abria ao contrário`: conserto, sobe o terceiro (9.2.1). `perf:` também.
+  - `docs:`, `chore:`, `ci:` ou título sem prefixo: não gera versão. Mudança só do site (catálogo, páginas): `feat(site): ...`, que também não gera.
+  - Um merge com vários commits gera uma versão só, pelo maior deles. Use merge comum, não squash, para os títulos chegarem à main.
+- Antes do merge: `python3 ferramentas/conferir_versao.py` (roda também em todo PR). Reclama se o jogo mudou e nenhum commit gera versão.
 - `versao.js` confere o site ao abrir, a cada 5 minutos e ao voltar para a aba. Se há versão mais nova que a que está rodando (o navegador guarda os arquivos por uns 10 minutos), avisa e mostra o botão "Atualizar agora".
 - Na prévia aparece "Prévia da versão", sem conferir o site.
 
