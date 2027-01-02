@@ -23,7 +23,7 @@ export function montarAjustes(caixa, aoFechar) {
       <p class="aj-texto" aria-live="polite"></p><p class="aj-fraco">As câmeras na mão e as fotos ficam iguais em qualquer nível.</p></fieldset>
     <fieldset><legend>Som</legend><div class="aj-barras">${barra("musica", "Música", 0, 100, 5)}${barra("sons", "Sons", 0, 100, 5)}</div></fieldset>
     <fieldset><legend>Mouse</legend><div class="aj-barras">${barra("mouse", "Velocidade do olhar", 30, 250, 10)}</div></fieldset>
-    <footer><button type="button" class="aj-pronto">Voltar ao jogo</button></footer></div>`;
+    <footer><button type="button" class="aj-pronto">Voltar ao jogo</button></footer><div class="versao" data-versao></div></div>`;
   const texto = caixa.querySelector(".aj-texto"), aberto = () => caixa.classList.contains("ver");
   function atualizar() {
     const e = qualidade.escolha(), m = musica.gosto(), s = sons.gosto(); caixa.querySelector(`[value="${e}"]`).checked = true;
@@ -49,7 +49,7 @@ export function montarAjustes(caixa, aoFechar) {
   function tecla(e) {
     if (e.code === "Escape" || e.code === "KeyK") { if (!e.repeat) fechar(); return; }
     if (e.code !== "Tab") return;
-    const l = [...caixa.querySelectorAll("button, input[type=range], input:checked")], i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + l.length) % l.length].focus();
+    const l = [...caixa.querySelectorAll("button, summary, input[type=range], input:checked")], i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + l.length) % l.length].focus();
   }
   return { abrir, fechar, aberto, tecla, atualizar };
 }

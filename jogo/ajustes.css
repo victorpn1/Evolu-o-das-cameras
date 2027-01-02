@@ -31,3 +31,11 @@
 #ler-ajustes { margin-top: 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid #6b6153; background: transparent; color: #d8cfc0; font: inherit; font-size: 13px; cursor: pointer; } #ler-ajustes:hover { border-color: #e9b44c; }
 @media (max-width: 480px) { #ajustes .aj-caixa { padding: 16px; } #ajustes .aj-barras { grid-template-columns: 1fr 76px; gap: 4px 12px; } #ajustes .aj-barras label { grid-column: 1 / -1; } }
 #musica #abrir-ajustes { padding-left: 10px; border-left: 1px solid #6b6153; }
+/* A versão do jogo, na entrada e nos ajustes (versao.js) */
+.versao { margin-top: 18px; color: #a89e90; font-size: 13px; line-height: 1.45; cursor: default; }
+.versao summary { display: inline-block; padding: 4px 0; cursor: pointer; text-decoration: underline; text-decoration-color: #6b6153; text-underline-offset: 3px; } .versao summary:hover { color: #f3ece0; }
+.versao summary:focus-visible { outline: 2px solid #f3ece0; outline-offset: 3px; }
+.versao ul { margin: 6px 0 0; padding: 0; list-style: none; color: #d8cfc0; }
+.versao .ve-nova { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 10px; padding: 10px 14px; border-radius: 9px; background: #2b2418; color: #f5d21a; font-size: 14px; text-align: left; }
+.versao .ve-nova button { padding: 6px 14px; border: 0; border-radius: 999px; background: #e9b44c; color: #1b1610; font: inherit; font-weight: 600; cursor: pointer; } .versao .ve-nova button:disabled { opacity: .6; cursor: default; }
+.versao .ve-nova small { flex-basis: 100%; color: #b9ae9d; font-size: 13px; }
