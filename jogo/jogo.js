@@ -2008,7 +2008,7 @@ function frame() {
   escada.desenhar(camera);
   ajustarResolucao(agora);
 }
-// mede ~1 s de quadros; abaixo de ~45/s baixa a resolução, acima de ~58/s sobe de novo
+// mede ~1 s de quadros; abaixo de ~45/s baixa a resolução, acima de ~55/s sobe de novo
 let qMedidos = 0, inicioMedida = performance.now();
 function ajustarResolucao(agora) {
   if (document.hidden || !(controles.isLocked || arrasto || segurando)) { qMedidos = 0; inicioMedida = agora; return; }
@@ -2016,7 +2016,7 @@ function ajustarResolucao(agora) {
   const fps = qMedidos * 1000 / (agora - inicioMedida); qMedidos = 0; inicioMedida = agora;
   const [min, max] = limites(); qualidade.medir(fps, resAtual <= min);
   if (fps < 45 && resAtual > min) mudarResolucao(Math.max(min, resAtual - .15));
-  else if (fps > 58 && resAtual < max) mudarResolucao(Math.min(max, resAtual + .1));
+  else if (fps > 55 && resAtual < max) mudarResolucao(Math.min(max, resAtual + .1));
   if (medidor) medidor.textContent = `${qualidade.Q().nome}${qualidade.escolha() === "auto" ? " (automática)" : ""} · ${Math.round(fps)} quadros/s · resolução ${resAtual.toFixed(2)}× · ${(renderer.info.render.triangles / 1e6).toFixed(2)} mi triângulos`;
 }
 function mudarResolucao(nova) { if (nova === resAtual) return; resAtual = nova; renderer.setPixelRatio(resAtual); renderer.setSize(innerWidth, innerHeight); }
@@ -2028,7 +2028,14 @@ function alternarMedidor() {
   medidor.style.cssText = "position:fixed;top:8px;left:8px;z-index:9;font:12px system-ui;color:#fff;background:#0009;padding:4px 8px;border-radius:4px;pointer-events:none";
   document.body.append(medidor);
 }
-renderer.setAnimationLoop(frame);
+// No máximo 60 quadros/s, também em tela de 120 ou 144 Hz: os quadros a mais são pulados inteiros, sem conta nem desenho.
+// Nas telas em que 60 cabe certinho (60, 120, 240 Hz) o compasso acompanha a tela, para não engasgar; nas outras, a média fica em 60.
+const COMPASSO = 1000 / 60; let proximoQuadro = 0, ultimoQuadro = 0;
+renderer.setAnimationLoop(ts => {
+  if (ts < proximoQuadro - 3) return;
+  proximoQuadro = Math.abs(ts - ultimoQuadro - COMPASSO) < 1 ? ts + COMPASSO : Math.max(proximoQuadro + COMPASSO, ts); ultimoQuadro = ts;
+  frame();
+});
 // Fim da montagem: depois de dormir você acorda em casa; nos outros casos, na entrada da loja.
 if (SAVE.acordou) irParaCasa({ acordou: true });
 aquecer().finally(carga.fechar).then(() => { if (chegada) setTimeout(() => avisar(chegada, 5000 + chegada.length * 25), 600); });

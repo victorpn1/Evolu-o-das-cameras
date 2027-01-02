@@ -309,6 +309,7 @@ Quem mexer na loja não precisa mexer lá: `jogo.js` só usa `livre` (onde dá p
     Sai do original com `optimize --simplify-ratio 0.08 --simplify-error 0.001 --compress meshopt --texture-compress webp --texture-size 1024`.
   - `modelos/*.glb`: a completa, só enquanto a câmera está na sua mão; ao devolver, volta a comprimida.
 - A mira testa uma caixa invisível em volta de cada modelo, não os triângulos dele, e só quando você se mexe.
+- Limite de 60 quadros/s em qualquer tela (fim do `jogo.js`), a pedido do Victor. O que se move usa o tempo (`dt`), nunca a conta de quadros.
 - Resolução adaptativa: anda entre a maior e a menor do nível de qualidade (na Alta, 1,5× e 0,75×); baixa se o jogo cair de ~45 quadros/s.
   Aperte P para ver quadros por segundo, resolução e triângulos.
 - Qualidade gráfica (`qualidade.js`): cada parte pergunta por `Q()` a cada quadro, então a troca vale na hora.
